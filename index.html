@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IVE Calc" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Ctext x='90' y='108' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='64' font-weight='800' fill='white'%3EIVE%3C/text%3E%3C/svg%3E" />
+  <title>PUBG: THE SQUAD (IVE) Calculator</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --error: #dc2626;
+      --badge-bg: rgba(37, 99, 235, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --card-2: #0f172a;
+        --border: #263244;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --success: #4ade80;
+        --error: #f87171;
+        --badge-bg: rgba(59, 130, 246, 0.18);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.4; }
+    button, input { font-family: inherit; touch-action: manipulation; }
+    .container { max-width: 500px; margin: 0 auto; padding: 0 12px calc(32px + env(safe-area-inset-bottom)); }
+    .sticky-header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 0 12px;
+      margin-bottom: 14px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .title { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .subtitle { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      font-size: 12px; font-weight: 600;
+      padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card); color: var(--text);
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn-sm { padding: 5px 10px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    @media (min-width: 440px) { .metrics { grid-template-columns: repeat(4, 1fr); } }
+    .metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .metric-sub { font-size: 12px; color: var(--muted); }
+    .text-ok { color: var(--success); }
+    .text-err { color: var(--error); font-weight: 600; }
+    .text-prim { color: var(--primary); }
+    .bar-wrap { margin-top: 10px; }
+    .bar-track { width: 100%; height: 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--primary); transition: width 0.2s ease; }
+    .bar-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; margin-top: 4px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin: 10px 0 14px; }
+    .tab-btn { border: none; border-radius: 7px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .card-head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 12px; }
+    .stack > * + * { margin-top: 12px; }
+    .slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+    .slider-label { font-weight: 600; }
+    .slider-hint { color: var(--muted); font-weight: 400; }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .step-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .step-val { min-width: 66px; text-align: right; font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); height: 24px; margin: 0; }
+    .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pack-btn { text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); cursor: pointer; }
+    .pack-btn.active { border-color: var(--primary); background: var(--badge-bg); }
+    .pack-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .check-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+    .seg-row { display: flex; gap: 6px; }
+    .seg-btn { flex: 1; padding: 8px 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); cursor: pointer; }
+    .seg-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .inp-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .inp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inp { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; margin-top: 4px; }
+    .col-span-2 { grid-column: span 2; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); font-size: 12px; }
+    .chip-x { border: none; background: transparent; color: var(--muted); font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 2px; }
+    .timeline-item { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); }
+    .badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--badge-bg); color: var(--primary); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
+    .divider { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--text); color: var(--bg);
+      padding: 9px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; z-index: 50;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .copy-modal {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,0.6);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .copy-box {
+      width: 100%; max-width: 420px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .copy-area {
+      width: 100%; height: 180px; margin: 10px 0;
+      padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="sticky-header">
+      <div class="row-between">
+        <div>
+          <h1 class="title">THE SQUAD (IVE) Pull Calculator</h1>
+          <p class="subtitle">PUBG PC &bull; Ends Jan 6, 2027 (8:00 AM PHT)</p>
+        </div>
+        <div class="btn-row">
+          <button id="btnCopy" type="button" class="btn btn-primary btn-sm">Copy Progress</button>
+          <button id="btnReset" type="button" class="btn btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">Total Pulls</div>
+          <div id="sumPulls" class="metric-val">0</div>
+          <div id="sumMilestones" class="metric-sub text-ok">+0 milestone</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tickets Ready</div>
+          <div id="sumTickets" class="metric-val">0</div>
+          <div id="sumBpTickets" class="metric-sub">0/50 BP cap</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">IVE Tokens</div>
+          <div id="sumTokens" class="metric-val">0</div>
+          <div id="sumTokenGoal" class="metric-sub">750 Emote</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">G-Coin Balance</div>
+          <div id="sumGCoin" class="metric-val">0</div>
+          <div id="sumGCoinStatus" class="metric-sub text-ok">Covered</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="row-between subtitle">
+          <span>Supply Bay Milestones (85 = Member Selection)</span>
+          <span id="milestonePct" class="mono">0 / 85</span>
+        </div>
+        <div class="bar-track"><div id="milestoneFill" class="bar-fill" style="width:0%"></div></div>
+        <div class="bar-ticks">
+          <span id="m15">15 (+1)</span>
+          <span id="m30">30 (10k Cr)</span>
+          <span id="m55">55 (+2)</span>
+          <span id="m85">85 (An Yujin)</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="btn-row">
+      <button data-preset="f2p" type="button" class="btn preset-btn">100% F2P</button>
+      <button data-preset="passes" type="button" class="btn preset-btn">With Both Passes</button>
+      <button data-preset="passes_step3" type="button" class="btn preset-btn">Passes + Step 3</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabCalc" type="button" class="tab-btn active">Calculator</button>
+      <button id="tabTimeline" type="button" class="tab-btn">Days &amp; Events</button>
+    </div>
+
+    <main id="panelCalc">
+      <section class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 class="card-head" style="margin:0;">1. Current Progress</h2>
+          <span class="subtitle" style="margin:0;">Saved on device</span>
+        </div>
+        <div id="progressControls" class="stack"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 class="card-head" style="margin:0;">2. Step-Up Packs</h2>
+          <span class="subtitle" style="margin:0;">Step 1 in inventory</span>
+        </div>
+        <div id="stepUpGrid" class="step-grid"></div>
+        <label class="row-between divider" style="font-size:12px; cursor:pointer;">
+          <span>Spend leftover G-Coin on 250 G-Coin single draws</span>
+          <input id="chkDirectGCoin" type="checkbox" style="width:18px;height:18px;accent-color:var(--primary);" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head">3. Events, BP &amp; Guaranteed G-Coin</h2>
+        <div id="eventControls" class="stack"></div>
+      </section>
+
+      <section class="card stack">
+        <h2 class="card-head" style="margin-bottom:0;">4. Passes &amp; Token Trades</h2>
+        <label class="check-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
+            <div class="subtitle">Ends Dec 16 &bull; +78,500 BP &amp; +300 G-Coin</div>
+          </div>
+          <input id="chkPassPgc" type="checkbox" />
+        </label>
+        <label class="check-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
+            <div class="subtitle">Ends Dec 30 &bull; +45,500 BP &amp; +600 G-Coin (900 combined)</div>
+          </div>
+          <input id="chkPassFestive" type="checkbox" />
+        </label>
+        <div class="divider">
+          <div class="row-between" style="font-size:12px;margin-bottom:8px;">
+            <span>Trade Earned Tokens (200 tok = 1 tix)</span>
+            <span id="lblTokenTrades" class="mono" style="font-weight:700;">+0 pulls</span>
+          </div>
+          <div class="seg-row">
+            <button data-trade="none" type="button" class="seg-btn trade-btn">Keep Tokens</button>
+            <button data-trade="keep750" type="button" class="seg-btn trade-btn">Save 750 (Emote)</button>
+            <button data-trade="all" type="button" class="seg-btn trade-btn">Trade All</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head">5. Custom / Missed Events</h2>
+        <div class="inp-grid-3">
+          <label style="font-size:12px;color:var(--muted);">
+            Extra Tickets
+            <input id="inpExtraTickets" type="number" min="0" max="200" value="0" class="inp mono" />
+          </label>
+          <label style="font-size:12px;color:var(--muted);">
+            Extra BP
+            <input id="inpExtraBp" type="number" min="0" step="1000" value="0" class="inp mono" />
+          </label>
+          <label style="font-size:12px;color:var(--muted);">
+            Extra G-Coin
+            <input id="inpExtraGCoin" type="number" min="0" step="50" value="0" class="inp mono" />
+          </label>
+        </div>
+
+        <form id="customEventForm" class="divider">
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px;">+ Add Named Event</div>
+          <div class="inp-grid-2">
+            <input id="ceName" type="text" placeholder="Event name (e.g. Golden Egg Spin)" class="inp col-span-2" />
+            <input id="ceTickets" type="number" min="0" placeholder="Tickets" class="inp mono" />
+            <input id="ceBp" type="number" min="0" step="1000" placeholder="BP" class="inp mono" />
+            <input id="ceGCoin" type="number" min="0" step="50" placeholder="G-Coin" class="inp mono" />
+            <button type="submit" class="btn btn-primary" style="margin-top:4px;">Add Event</button>
+          </div>
+        </form>
+        <div id="customChips" class="chips"></div>
+      </section>
+    </main>
+
+    <main id="panelTimeline" class="hidden">
+      <section class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 class="card-head" style="margin:0;">Days Remaining</h2>
+          <span class="subtitle mono" style="margin:0;color:var(--primary);">PHT (UTC+8)</span>
+        </div>
+        <div id="countdownGrid" class="inp-grid-2"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head">Dec 2026 – Jan 2027 Verified Checklist</h2>
+        <div id="timelineList" class="stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  <div id="copyModal" class="copy-modal hidden">
+    <div class="copy-box">
+      <div class="row-between">
+        <strong style="font-size:14px;">Copy Progress Summary</strong>
+        <button id="closeCopyModal" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <p class="subtitle">Paste this into your Gemini iPhone chat or Antigravity:</p>
+      <textarea id="copyTextArea" class="copy-area" readonly></textarea>
+      <button id="modalCopyBtn" type="button" class="btn btn-primary" style="width:100%;">Select &amp; Copy</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v2";
+
+    const DEFAULT_STATE = {
+      invTickets: 4,
+      openedPulls: 0,
+      ownedTokens: 16,
+      step1: false,
+      step2: true,
+      step3: false,
+      step4: false,
+      directGCoin: false,
+      weeklyEventTickets: 6,
+      decCheckinTickets: 4,
+      bornToSurviveTickets: 1,
+      weeklySupplyWeeks: 5,
+      eventBp: 15000,
+      matchBp: 20000,
+      christmasDinnerGCoin: 500,
+      heatwaveGCoin: 300,
+      passPgc: false,
+      passFestive: false,
+      tradeMode: "all",
+      extraTickets: 0,
+      extraBp: 0,
+      extraGCoin: 0,
+      customEvents: []
+    };
+
+    const STEP_PACKS = [
+      { id: "step1", label: "Step 1", cost: 200, tickets: 4, tokens: 16, note: "4 tix + 16 tok" },
+      { id: "step2", label: "Step 2", cost: 800, tickets: 8, tokens: 32, note: "8 tix + 32 tok" },
+      { id: "step3", label: "Step 3", cost: 1875, tickets: 15, tokens: 60, note: "15 tix + 60 tok" },
+      { id: "step4", label: "Step 4", cost: 3750, tickets: 25, tokens: 100, note: "25 tix + 100 tok" }
+    ];
+
+    const TIMELINE_EVENTS = [
+      { date: "Dec 2 – Dec 30 (8:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ mins) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault for extra BP." },
+      { date: "Dec 3 (3:00 PM) – Dec 31", title: "Golden Egg Web Event", tag: "Weekly Draws", detail: "Earn Golden Eggs from in-game missions (resets Wednesdays 10:00 AM PHT) for prize draws/exchanges (50–5,000 G-Coin or 10 Polymer)." },
+      { date: "Dec 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only buy if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
+      { date: "Dec 9 (10:00 AM)", title: "Wednesday Weekly Reset", tag: "23k BP + 4 Tickets", detail: "Weekly Supply resets + Dec Check-in 2 (2 tix + 2.5k BP) + THE SQUAD missions (2 tix)." },
+      { date: "Dec 12 – Dec 24 (10:00 AM)", title: "Born to SurvIVE", tag: "1 Ticket + Camo Chic", detail: "Form 2+ friend team & send 7 Duo/Squad compliments (daily reset 10:00 AM PHT)." },
+      { date: "Dec 16 (8:00 AM)", title: "Original IVE Cutoff & PGC Pass Ends", tag: "Hard Cutoff", detail: "Open all remaining Original IVE tickets before 8:00 AM PHT. Check-in 3 (10:00 AM) gives 20 Contraband Coupons + 2.5k BP." },
+      { date: "Dec 24 – Dec 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
+      { date: "Dec 25 (7:00 PM – 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 mins in the 6-hour window (+100 Contraband Coupons). Overlaps with Christmas Dinner! G-Coin for Step 2." },
+      { date: "Dec 30 (8:00 AM)", title: "Festive Fiasco Pass Ends", tag: "Pass Cutoff", detail: "Finish level 30 for 45,500 BP + 600 G-Coin. Wrapping up 2026 event runs Dec 30 – Jan 6." },
+      { date: "Jan 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets and open Supply Bay crates." },
+      { date: "Jan 11, 2027 (8:00 AM)", title: "Special Crafting Closes", tag: "Token Expiry", detail: "750 = Renegade Emote Set, 500 = ACE32/Helmet/Backpack, 2,000 = Member Set." }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function makeSliderRow({ key, label, min, max, step = 1, hint = "" }) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <div class="slider-head">
+          <span class="slider-label">${label}${hint ? ` <span class="slider-hint">${hint}</span>` : ""}</span>
+          <div class="stepper">
+            <button data-dec="${key}" type="button" class="step-btn">-</button>
+            <span id="val_${key}" class="step-val"></span>
+            <button data-inc="${key}" type="button" class="step-btn">+</button>
+          </div>
+        </div>
+        <input id="rng_${key}" type="range" min="${min}" max="${max}" step="${step}" />
+      `;
+      const rng = wrap.querySelector(`#rng_${key}`);
+      rng.value = state[key];
+      rng.addEventListener("input", (e) => {
+        state[key] = Number(e.target.value);
+        updateAll();
+      });
+      wrap.querySelector(`[data-dec="${key}"]`).addEventListener("click", () => {
+        state[key] = Math.max(min, state[key] - step);
+        rng.value = state[key];
+        updateAll();
+      });
+      wrap.querySelector(`[data-inc="${key}"]`).addEventListener("click", () => {
+        state[key] = Math.min(max, state[key] + step);
+        rng.value = state[key];
+        updateAll();
+      });
+      return wrap;
+    }
+
+    function buildControls() {
+      const prog = document.getElementById("progressControls");
+      prog.innerHTML = "";
+      [
+        { key: "invTickets", label: "Tickets in Inventory Now", min: 0, max: 60 },
+        { key: "openedPulls", label: "Pulls Already Opened", min: 0, max: 120 },
+        { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000 }
+      ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
+
+      const stepGrid = document.getElementById("stepUpGrid");
+      stepGrid.innerHTML = "";
+      STEP_PACKS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `btn_${p.id}`;
+        btn.className = "pack-btn";
+        btn.innerHTML = `
+          <div class="row-between" style="font-size:12px;font-weight:700;">
+            <span>${p.label}</span>
+            <span class="mono">${p.cost} G</span>
+          </div>
+          <div class="pack-sub">${p.note}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state[p.id] = !state[p.id];
+          updateAll();
+        });
+        stepGrid.appendChild(btn);
+      });
+
+      const evt = document.getElementById("eventControls");
+      evt.innerHTML = "";
+      [
+        { key: "weeklyEventTickets", label: "THE SQUAD Weekly Missions", min: 0, max: 6, hint: "(max 6)" },
+        { key: "decCheckinTickets", label: "Dec Check-ins 1 & 2", min: 0, max: 4, hint: "(Check-in 3 = Coupons)" },
+        { key: "bornToSurviveTickets", label: "Born to SurvIVE (Dec 12–24)", min: 0, max: 1 },
+        { key: "weeklySupplyWeeks", label: "Weekly Supply Resets", min: 0, max: 5, hint: "(23k BP/wk)" },
+        { key: "eventBp", label: "Check-ins (10k) + Demolition (5k) BP", min: 0, max: 30000, step: 2500 },
+        { key: "matchBp", label: "Match, Weapon Vault & Dupe BP", min: 0, max: 200000, step: 5000 },
+        { key: "christmasDinnerGCoin", label: "Christmas Dinner! G-Coin (Dec 24–31)", min: 0, max: 500, step: 100 },
+        { key: "heatwaveGCoin", label: "Weekend Heatwave G-Coin (Dec 25)", min: 0, max: 300, step: 300 }
+      ].forEach((cfg) => evt.appendChild(makeSliderRow(cfg)));
+    }
+
+    function calculate() {
+      const customTickets = state.customEvents.reduce((s, e) => s + e.tickets, 0) + state.extraTickets;
+      const customBp = state.customEvents.reduce((s, e) => s + e.bp, 0) + state.extraBp;
+      const customGCoin = state.customEvents.reduce((s, e) => s + e.gcoin, 0) + state.extraGCoin;
+
+      const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 45500 : 0);
+      const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
+
+      const totalBp = (state.weeklySupplyWeeks * 23000) + state.eventBp + state.matchBp + passBp + customBp;
+      const bpTickets = Math.min(50, Math.floor(totalBp / 10000));
+
+      const availableGCoin = state.christmasDinnerGCoin + state.heatwaveGCoin + passGCoin + customGCoin;
+      let stepTickets = 0, stepTokens = 0, stepCost = 0;
+      STEP_PACKS.forEach((p) => {
+        if (state[p.id]) {
+          stepTickets += p.tickets;
+          stepTokens += p.tokens;
+          stepCost += p.cost;
+        }
+      });
+
+      const gCoinDiff = availableGCoin - stepCost;
+      const directGCoinTickets = (state.directGCoin && gCoinDiff >= 250) ? Math.floor(gCoinDiff / 250) : 0;
+      const gCoinRemaining = gCoinDiff - (directGCoinTickets * 250);
+
+      const baseTickets =
+        state.invTickets + state.weeklyEventTickets + state.decCheckinTickets +
+        state.bornToSurviveTickets + bpTickets + stepTickets + directGCoinTickets + customTickets;
+
+      let totalPulls = state.openedPulls + baseTickets;
+      let got15 = state.openedPulls >= 15;
+      let got55 = state.openedPulls >= 55;
+      let milestoneBonus = 0;
+
+      function applyMilestones() {
+        let added = 0;
+        if (!got15 && totalPulls >= 15) { got15 = true; added += 1; }
+        if (!got55 && totalPulls >= 55) { got55 = true; added += 2; }
+        totalPulls += added;
+        milestoneBonus += added;
+        return added;
+      }
+
+      applyMilestones();
+      const pullsFromNewDraws = totalPulls - state.openedPulls;
+      const tokensEarned = state.ownedTokens + stepTokens + (pullsFromNewDraws * 15);
+
+      let tokenTrades = 0;
+      if (state.tradeMode === "all") {
+        tokenTrades = Math.floor(tokensEarned / 200);
+      } else if (state.tradeMode === "keep750" && tokensEarned > 750) {
+        tokenTrades = Math.floor((tokensEarned - 750) / 200);
+      }
+
+      totalPulls += tokenTrades;
+      const extraMilestoneFromTrade = applyMilestones();
+      const totalTokensAfterTrade = tokensEarned - (tokenTrades * 200) + (extraMilestoneFromTrade * 15);
+      const ticketsToOpen = totalPulls - state.openedPulls;
+
+      return { totalBp, bpTickets, availableGCoin, stepCost, gCoinDiff, gCoinRemaining, milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade };
+    }
+
+    function updateAll() {
+      saveState();
+
+      const units = {
+        invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok",
+        weeklyEventTickets: " tix", decCheckinTickets: " tix", bornToSurviveTickets: " tix",
+        weeklySupplyWeeks: " wks", eventBp: " BP", matchBp: " BP",
+        christmasDinnerGCoin: " G", heatwaveGCoin: " G"
+      };
+      Object.entries(units).forEach(([k, u]) => {
+        const span = document.getElementById(`val_${k}`);
+        const rng = document.getElementById(`rng_${k}`);
+        if (span) span.textContent = Number(state[k]).toLocaleString() + u;
+        if (rng) rng.value = state[k];
+      });
+
+      STEP_PACKS.forEach((p) => {
+        document.getElementById(`btn_${p.id}`).className = state[p.id] ? "pack-btn active" : "pack-btn";
+      });
+
+      document.getElementById("chkDirectGCoin").checked = state.directGCoin;
+      document.getElementById("chkPassPgc").checked = state.passPgc;
+      document.getElementById("chkPassFestive").checked = state.passFestive;
+      document.getElementById("inpExtraTickets").value = state.extraTickets;
+      document.getElementById("inpExtraBp").value = state.extraBp;
+      document.getElementById("inpExtraGCoin").value = state.extraGCoin;
+
+      document.querySelectorAll(".trade-btn").forEach((b) => {
+        b.className = b.dataset.trade === state.tradeMode ? "seg-btn trade-btn active" : "seg-btn trade-btn";
+      });
+
+      const res = calculate();
+      document.getElementById("lblTokenTrades").textContent = `+${res.tokenTrades} pulls`;
+      document.getElementById("sumPulls").textContent = res.totalPulls;
+      document.getElementById("sumMilestones").textContent = `+${res.milestoneBonus} milestone`;
+      document.getElementById("sumTickets").textContent = res.ticketsToOpen;
+      document.getElementById("sumBpTickets").textContent = `${res.bpTickets}/50 BP cap`;
+      document.getElementById("sumTokens").textContent = res.totalTokensAfterTrade.toLocaleString();
+
+      const tokGoal = document.getElementById("sumTokenGoal");
+      if (res.totalTokensAfterTrade >= 2000) {
+        tokGoal.textContent = "Member Set Ready!"; tokGoal.className = "metric-sub text-ok";
+      } else if (res.totalTokensAfterTrade >= 750) {
+        tokGoal.textContent = "Emote Set Ready"; tokGoal.className = "metric-sub text-ok";
+      } else if (res.totalTokensAfterTrade >= 500) {
+        tokGoal.textContent = "Gear/ACE32 Ready"; tokGoal.className = "metric-sub text-prim";
+      } else {
+        tokGoal.textContent = `${Math.max(0, 750 - res.totalTokensAfterTrade)} to Emote`; tokGoal.className = "metric-sub";
+      }
+
+      document.getElementById("sumGCoin").textContent = res.gCoinRemaining.toLocaleString();
+      const gStatus = document.getElementById("sumGCoinStatus");
+      if (res.gCoinDiff < 0) {
+        gStatus.textContent = `Need ${Math.abs(res.gCoinDiff).toLocaleString()} more`;
+        gStatus.className = "metric-sub text-err";
+      } else {
+        gStatus.textContent = `${res.availableGCoin.toLocaleString()} - ${res.stepCost.toLocaleString()}`;
+        gStatus.className = "metric-sub text-ok";
+      }
+
+      const pct = Math.min(100, Math.round((res.totalPulls / 85) * 100));
+      document.getElementById("milestoneFill").style.width = `${pct}%`;
+      document.getElementById("milestonePct").textContent = `${res.totalPulls} / 85`;
+
+      [15, 30, 55, 85].forEach((m) => {
+        const el = document.getElementById(`m${m}`);
+        el.className = res.totalPulls >= m ? "text-ok" : "";
+      });
+
+      renderCustomChips();
+    }
+
+    function renderCustomChips() {
+      const box = document.getElementById("customChips");
+      box.innerHTML = "";
+      state.customEvents.forEach((ev, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        const parts = [];
+        if (ev.tickets) parts.push(`+${ev.tickets} tix`);
+        if (ev.bp) parts.push(`+${ev.bp.toLocaleString()} BP`);
+        if (ev.gcoin) parts.push(`+${ev.gcoin} G`);
+        chip.innerHTML = `<strong>${ev.name}</strong><span class="mono" style="color:var(--muted);">${parts.join(" ")}</span><button type="button" class="chip-x">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          state.customEvents.splice(idx, 1);
+          updateAll();
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function renderTimeline() {
+      const now = new Date();
+      const targets = [
+        { label: "Original IVE Cutoff", date: "2026-12-16T08:00:00+08:00" },
+        { label: "PGC Event Pass Ends", date: "2026-12-16T08:00:00+08:00" },
+        { label: "THE SQUAD Ticket Cutoff", date: "2027-01-06T08:00:00+08:00" },
+        { label: "Token Crafting Expires", date: "2027-01-11T08:00:00+08:00" }
+      ];
+      const grid = document.getElementById("countdownGrid");
+      grid.innerHTML = "";
+      targets.forEach((t) => {
+        const diffDays = Math.max(0, Math.ceil((new Date(t.date) - now) / (1000 * 60 * 60 * 24)));
+        const card = document.createElement("div");
+        card.className = "timeline-item";
+        card.innerHTML = `<div class="subtitle" style="margin:0;">${t.label}</div><div class="mono" style="font-size:16px;font-weight:700;margin-top:2px;">${diffDays} days left</div>`;
+        grid.appendChild(card);
+      });
+
+      const list = document.getElementById("timelineList");
+      list.innerHTML = "";
+      TIMELINE_EVENTS.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "timeline-item";
+        row.innerHTML = `
+          <div class="row-between" style="flex-wrap:wrap;gap:4px;">
+            <strong style="font-size:12px;">${item.title}</strong>
+            <span class="badge">${item.tag}</span>
+          </div>
+          <div class="mono subtitle" style="margin-top:3px;">${item.date}</div>
+          <div class="subtitle" style="margin-top:3px;">${item.detail}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function buildProgressSummary() {
+      const res = calculate();
+      const activeSteps = STEP_PACKS.filter((p) => state[p.id]).map((p) => p.label).join(", ") || "None";
+      const passes = [
+        state.passPgc ? "PGC 2026 ($3.99)" : null,
+        state.passFestive ? "Festive Fiasco ($4.99)" : null
+      ].filter(Boolean).join(", ") || "None";
+      const customLine = state.customEvents.length
+        ? state.customEvents.map((e) => `${e.name} (+${e.tickets} tix, +${e.bp} BP, +${e.gcoin} G)`).join("; ")
+        : "None";
+
+      return [
+        "PUBG PC — THE SQUAD (IVE) Progress Update",
+        `• Projected Total Pulls: ${res.totalPulls} / 85 (Tickets Ready: ${res.ticketsToOpen}, Milestone Bonus: +${res.milestoneBonus})`,
+        `• Current Inventory: ${state.invTickets} tickets | Opened Pulls: ${state.openedPulls} | Tokens Owned: ${state.ownedTokens}`,
+        `• Projected Tokens Left: ${res.totalTokensAfterTrade} (Trade Mode: ${state.tradeMode}, +${res.tokenTrades} pulls)`,
+        `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (${res.bpTickets}/50 store BP cap)`,
+        `• G-Coin: ${res.availableGCoin} available - ${res.stepCost} Step-Ups = ${res.gCoinRemaining} remaining`,
+        `• Step-Up Toggles: ${activeSteps} | Passes: ${passes}`,
+        `• Extra Inputs: +${state.extraTickets} tix, +${state.extraBp} BP, +${state.extraGCoin} G | Custom: ${customLine}`
+      ].join("\n");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
+
+    async function copyProgress() {
+      const text = buildProgressSummary();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Progress copied! Paste into Gemini.");
+          return;
+        } catch {}
+      }
+      const ta = document.getElementById("copyTextArea");
+      ta.value = text;
+      document.getElementById("copyModal").classList.remove("hidden");
+      ta.focus();
+      ta.select();
+    }
+
+    document.getElementById("btnCopy").addEventListener("click", copyProgress);
+    document.getElementById("closeCopyModal").addEventListener("click", () => {
+      document.getElementById("copyModal").classList.add("hidden");
+    });
+    document.getElementById("copyModal").addEventListener("click", (e) => {
+      if (e.target.id === "copyModal") {
+        document.getElementById("copyModal").classList.add("hidden");
+      }
+    });
+    document.getElementById("modalCopyBtn").addEventListener("click", () => {
+      const ta = document.getElementById("copyTextArea");
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      try {
+        if (document.execCommand("copy")) {
+          document.getElementById("copyModal").classList.add("hidden");
+          showToast("Progress copied! Paste into Gemini.");
+          return;
+        }
+      } catch {}
+      showToast("Long-press the text box -> Copy");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state = { ...DEFAULT_STATE, customEvents: [] };
+      updateAll();
+      showToast("Reset to verified defaults");
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        state.step1 = false; state.step2 = true; state.step4 = false; state.directGCoin = false;
+        if (p === "f2p") {
+          state.passPgc = false; state.passFestive = false; state.step3 = false;
+        } else if (p === "passes") {
+          state.passPgc = true; state.passFestive = true; state.step3 = false; state.directGCoin = true;
+        } else if (p === "passes_step3") {
+          state.passPgc = true; state.passFestive = true; state.step3 = true;
+        }
+        updateAll();
+      });
+    });
+
+    document.getElementById("chkDirectGCoin").addEventListener("change", (e) => { state.directGCoin = e.target.checked; updateAll(); });
+    document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
+    document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
+
+    ["inpExtraTickets", "inpExtraBp", "inpExtraGCoin"].forEach((id) => {
+      const map = { inpExtraTickets: "extraTickets", inpExtraBp: "extraBp", inpExtraGCoin: "extraGCoin" };
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[map[id]] = Math.max(0, Number(e.target.value) || 0);
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".trade-btn").forEach((b) => {
+      b.addEventListener("click", () => { state.tradeMode = b.dataset.trade; updateAll(); });
+    });
+
+    document.getElementById("customEventForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("ceName").value.trim() || "Custom Event";
+      const tickets = Math.max(0, Number(document.getElementById("ceTickets").value) || 0);
+      const bp = Math.max(0, Number(document.getElementById("ceBp").value) || 0);
+      const gcoin = Math.max(0, Number(document.getElementById("ceGCoin").value) || 0);
+      if (!tickets && !bp && !gcoin) return;
+      state.customEvents.push({ name, tickets, bp, gcoin });
+      document.getElementById("ceName").value = "";
+      document.getElementById("ceTickets").value = "";
+      document.getElementById("ceBp").value = "";
+      document.getElementById("ceGCoin").value = "";
+      updateAll();
+    });
+
+    const tabCalc = document.getElementById("tabCalc");
+    const tabTimeline = document.getElementById("tabTimeline");
+    const panelCalc = document.getElementById("panelCalc");
+    const panelTimeline = document.getElementById("panelTimeline");
+
+    tabCalc.addEventListener("click", () => {
+      panelCalc.classList.remove("hidden"); panelTimeline.classList.add("hidden");
+      tabCalc.classList.add("active"); tabTimeline.classList.remove("active");
+    });
+    tabTimeline.addEventListener("click", () => {
+      panelTimeline.classList.remove("hidden"); panelCalc.classList.add("hidden");
+      tabTimeline.classList.add("active"); tabCalc.classList.remove("active");
+    });
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    buildControls();
+    renderTimeline();
+    updateAll();
+  </script>
+</body>
+</html>
