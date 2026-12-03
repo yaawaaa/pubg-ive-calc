@@ -235,7 +235,7 @@
 
       <div id="goalPill" class="goal-pill">
         <span id="gap85Text">Need 85 pulls for An Yujin guarantee</span>
-        <span id="nextBpText" class="mono" style="color:var(--muted);">10,000 BP to next ticket</span>
+        <span id="nextBpText" class="mono" style="color:var(--muted);">10,000 BP to next tix • 250 G to next draw</span>
       </div>
     </header>
 
@@ -271,18 +271,28 @@
         <div id="progressControls" class="stack"></div>
       </section>
 
-      <!-- 2. Step-Up Packs -->
+      <!-- 2. Step-Up Packs & G-Coin Tracker -->
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">2. Step-Up Packs</h2>
+          <h2 class="card-head" style="margin:0;">2. Step-Up Packs &amp; G-Coin Tracker</h2>
           <span class="subtitle" style="margin:0;">Step 1 in inventory</span>
         </div>
         <div id="stepUpGrid" class="step-grid"></div>
         <div id="gcoinWindowNote" class="subtitle" style="margin-top:8px;"></div>
-        <label class="row-between divider" style="font-size:12px; cursor:pointer;">
-          <span>Spend leftover G-Coin on 250 G-Coin single draws</span>
-          <input id="chkDirectGCoin" type="checkbox" style="width:18px;height:18px;accent-color:var(--primary);" />
-        </label>
+
+        <div class="divider stack">
+          <div class="row-between" style="font-size:12px;">
+            <strong>G-Coin Single Draws (250 G each)</strong>
+            <span id="lblGCoinDraws" class="mono" style="font-weight:700;">+0 pulls</span>
+          </div>
+          <div id="gcoinTrackerInfo" class="subtitle" style="margin:0;"></div>
+          <div class="seg-row">
+            <button data-gmode="none" type="button" class="seg-btn gmode-btn">Save G-Coin</button>
+            <button data-gmode="custom" type="button" class="seg-btn gmode-btn">Custom</button>
+            <button data-gmode="max" type="button" class="seg-btn gmode-btn">Max Auto</button>
+          </div>
+          <div id="customGCoinDrawWrap" class="hidden"></div>
+        </div>
       </section>
 
       <!-- 3. Weekly Checklists & Events -->
@@ -483,12 +493,14 @@
       openedPulls: 0,
       ownedTokens: 16,
       currentBp: 0,
+      currentGCoin: 0,
       bpBought: 0,
       step1: false,
       step2: true,
       step3: false,
       step4: false,
-      directGCoin: true,
+      gcoinDrawMode: "max",
+      customGCoinDraws: 0,
       goldenEggWeeks: [true, true, true, true],
       renegadeWeeks: [true, true, true],
       checkinWeeks: [true, true, true, true],
@@ -554,17 +566,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pubg_the_squad_ive_calc_v4");
         if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
-          renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
-          checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
-          supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
-          customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : [],
-          doneTimeline: parsed.doneTimeline && typeof parsed.doneTimeline === "object" ? parsed.doneTimeline : {}
-        };
+        return normalizeState(JSON.parse(raw));
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -644,8 +646,13 @@
         { key: "openedPulls", label: "Pulls Already Opened", min: 0, max: 120, editable: true },
         { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000, editable: true },
         { key: "currentBp", label: "Current BP Owned Now", min: 0, max: 200000, step: 500, editable: true },
+        { key: "currentGCoin", label: "Current G-Coin Owned Now", min: 0, max: 20000, step: 50, editable: true },
         { key: "bpBought", label: "Store BP Tickets Already Bought", min: 0, max: 50, editable: true, hint: "(50 cap)" }
       ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
+
+      const gWrap = document.getElementById("customGCoinDrawWrap");
+      gWrap.innerHTML = "";
+      gWrap.appendChild(makeSliderRow({ key: "customGCoinDraws", label: "Single Draws to Buy", min: 0, max: 50, editable: true, hint: "(250 G each)" }));
 
       const stepGrid = document.getElementById("stepUpGrid");
       stepGrid.innerHTML = "";
@@ -744,7 +751,7 @@
       const bpToNextTicket = bpTickets >= remainingBpCap ? 0 : (10000 - (bpRemainder % 10000));
 
       const lateDecGCoin = eggLateGCoin + state.christmasDinnerGCoin + heatwaveGCoin;
-      const availableGCoin = eggMidGCoin + lateDecGCoin + passGCoin + customGCoin;
+      const availableGCoin = state.currentGCoin + eggMidGCoin + lateDecGCoin + passGCoin + customGCoin;
 
       let stepTickets = 0, stepTokens = 0, stepCost = 0;
       STEP_PACKS.forEach((p) => {
@@ -755,9 +762,21 @@
         }
       });
 
-      const gCoinDiff = availableGCoin - stepCost;
-      const directGCoinTickets = (state.directGCoin && gCoinDiff >= 250) ? Math.floor(gCoinDiff / 250) : 0;
-      const gCoinRemaining = gCoinDiff - (directGCoinTickets * 250);
+      const afterStepGCoin = availableGCoin - stepCost;
+      const maxSingleDraws = afterStepGCoin >= 250 ? Math.floor(afterStepGCoin / 250) : 0;
+      let directGCoinTickets = 0;
+      if (state.gcoinDrawMode === "max") {
+        directGCoinTickets = maxSingleDraws;
+      } else if (state.gcoinDrawMode === "custom") {
+        directGCoinTickets = Math.max(0, state.customGCoinDraws);
+      }
+      const singleDrawCost = directGCoinTickets * 250;
+      const totalGCoinSpent = stepCost + singleDrawCost;
+      const gCoinDiff = availableGCoin - totalGCoinSpent;
+      const gCoinRemaining = gCoinDiff;
+      const gCoinToNextDraw = gCoinRemaining <= 0
+        ? (250 - Math.min(0, gCoinRemaining))
+        : (250 - (gCoinRemaining % 250));
 
       const eventTickets = renegadeTickets + checkinTickets + bornTickets;
       const baseTickets = state.invTickets + eventTickets + bpTickets + stepTickets + directGCoinTickets + customTickets;
@@ -799,7 +818,7 @@
         totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket,
         eggCount, eggBp, eggGCoin, eggMidGCoin, lateDecGCoin,
         renegadeTickets, checkinTickets, checkinBp, supplyBp,
-        availableGCoin, stepCost, gCoinDiff, gCoinRemaining,
+        availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
         eventTickets, stepTickets, directGCoinTickets, customTickets,
         milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade: tokenPool
       };
@@ -814,7 +833,8 @@
 
       const units = {
         invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok",
-        currentBp: " BP", bpBought: " tix",
+        currentBp: " BP", currentGCoin: " G", bpBought: " tix",
+        customGCoinDraws: " pulls",
         christmasDinnerGCoin: " G", weaponVaultBp: " BP"
       };
       Object.entries(units).forEach(([k, u]) => {
@@ -845,7 +865,10 @@
         document.getElementById(`btn_${k}`).className = state[k] ? "pill-toggle active" : "pill-toggle";
       });
 
-      document.getElementById("chkDirectGCoin").checked = state.directGCoin;
+      document.getElementById("customGCoinDrawWrap").classList.toggle("hidden", state.gcoinDrawMode !== "custom");
+      document.querySelectorAll(".gmode-btn").forEach((b) => {
+        b.className = b.dataset.gmode === state.gcoinDrawMode ? "seg-btn gmode-btn active" : "seg-btn gmode-btn";
+      });
       document.getElementById("chkPassPgc").checked = state.passPgc;
       document.getElementById("chkPassFestive").checked = state.passFestive;
       document.getElementById("inpExtraTickets").value = state.extraTickets;
@@ -862,6 +885,11 @@
       document.getElementById("lblCheckins").textContent = `+${res.checkinTickets} tix • +${res.checkinBp.toLocaleString()} BP`;
       document.getElementById("lblSupply").textContent = `+${res.supplyBp.toLocaleString()} BP`;
       document.getElementById("lblTokenTrades").textContent = `+${res.tokenTrades} pulls`;
+      document.getElementById("lblGCoinDraws").textContent = `+${res.directGCoinTickets} pulls (-${res.singleDrawCost.toLocaleString()} G)`;
+      document.getElementById("gcoinTrackerInfo").textContent =
+        res.afterStepGCoin >= 0
+          ? `After Step-Ups: ${res.afterStepGCoin.toLocaleString()} G left (can buy up to ${res.maxSingleDraws} × 250 G draws)`
+          : `Short ${Math.abs(res.afterStepGCoin).toLocaleString()} G for selected Step-Ups`;
 
       document.getElementById("gcoinWindowNote").innerHTML =
         `G-Coin timing: <span class="mono">${res.eggMidGCoin} G</span> mid-Dec (15d) &bull; <span class="mono">${res.lateDecGCoin} G</span> late-Dec (7–15d)`;
@@ -889,7 +917,7 @@
         gStatus.textContent = `Need ${Math.abs(res.gCoinDiff).toLocaleString()} more`;
         gStatus.className = "metric-sub text-err";
       } else {
-        gStatus.textContent = `${res.availableGCoin.toLocaleString()} - ${res.stepCost.toLocaleString()}`;
+        gStatus.textContent = `${res.availableGCoin.toLocaleString()} - ${res.totalGCoinSpent.toLocaleString()}`;
         gStatus.className = "metric-sub text-ok";
       }
 
@@ -910,10 +938,9 @@
         gapEl.className = "";
         gapEl.style.fontWeight = "600";
       }
-      document.getElementById("nextBpText").textContent =
-        res.bpTickets >= res.remainingBpCap
-          ? "50/50 BP cap maxed"
-          : `${res.bpToNextTicket.toLocaleString()} BP to next ticket`;
+      const bpHint = res.bpTickets >= res.remainingBpCap ? "50/50 BP maxed" : `${res.bpToNextTicket.toLocaleString()} BP to tix`;
+      const gHint = `${res.gCoinToNextDraw.toLocaleString()} G to 250G draw`;
+      document.getElementById("nextBpText").textContent = `${bpHint} • ${gHint}`;
 
       document.getElementById("miniStats").textContent =
         `${res.totalPulls} / 85 Pulls • ${res.totalTokensAfterTrade} Tok • ${res.gCoinRemaining} G`;
@@ -1037,10 +1064,10 @@
       return [
         "PUBG PC — THE SQUAD (IVE) Progress Update",
         `• Projected Total Pulls: ${res.totalPulls} / 85 (Tickets Ready: ${res.ticketsToOpen}, Milestone Bonus: +${res.milestoneBonus})`,
-        `• Current Progress: ${state.invTickets} tix | ${state.openedPulls} opened | ${state.ownedTokens} tok | ${state.currentBp.toLocaleString()} BP | ${state.bpBought}/50 BP bought`,
+        `• Current Progress: ${state.invTickets} tix | ${state.openedPulls} opened | ${state.ownedTokens} tok | ${state.currentBp.toLocaleString()} BP | ${state.currentGCoin.toLocaleString()} G | ${state.bpBought}/50 BP bought`,
         `• Projected Tokens Left: ${res.totalTokensAfterTrade} (Trade Mode: ${state.tradeMode}, +${res.tokenTrades} pulls)`,
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (+${res.bpTickets} more, ${res.totalBpUsedCap}/50 cap)`,
-        `• G-Coin: ${res.availableGCoin} available - ${res.stepCost} Step-Ups = ${res.gCoinRemaining} remaining`,
+        `• G-Coin: ${res.availableGCoin} total - ${res.stepCost} Step-Ups - ${res.singleDrawCost} (${res.directGCoinTickets} single draws) = ${res.gCoinRemaining} remaining`,
         `• Step-Up Toggles: ${activeSteps} | Passes: ${passes}`,
         `• Golden Egg: ${res.eggCount}/4 wks (+${res.eggGCoin} G, +${res.eggBp.toLocaleString()} BP) | Weapon Vault: ${state.weaponVaultBp.toLocaleString()} BP`,
         `• Extra Inputs: +${state.extraTickets} tix, +${state.extraBp} BP, +${state.extraGCoin} G | Custom: ${customLine}`
@@ -1102,7 +1129,7 @@
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
-        state.step1 = false; state.step2 = true; state.step4 = false; state.directGCoin = true;
+        state.step1 = false; state.step2 = true; state.step4 = false; state.gcoinDrawMode = "max";
         if (p === "f2p") {
           state.passPgc = false; state.passFestive = false; state.step3 = false;
         } else {
@@ -1112,7 +1139,15 @@
       });
     });
 
-    document.getElementById("chkDirectGCoin").addEventListener("change", (e) => { state.directGCoin = e.target.checked; updateAll(); });
+    document.querySelectorAll(".gmode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.gcoinDrawMode = b.dataset.gmode;
+        if (state.gcoinDrawMode === "custom" && state.customGCoinDraws === 0) {
+          state.customGCoinDraws = calculate().maxSingleDraws;
+        }
+        updateAll();
+      });
+    });
     document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
     document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
 
@@ -1252,9 +1287,13 @@
     }
 
     function normalizeState(parsed) {
+      const migratedMode = parsed.gcoinDrawMode
+        ? parsed.gcoinDrawMode
+        : (parsed.directGCoin === false ? "none" : "max");
       return {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
+        gcoinDrawMode: migratedMode,
         goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
         renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
         checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
