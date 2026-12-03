@@ -58,7 +58,9 @@
 | **Demolition Veteran (Arcade)** | Dec 2 – Dec 30 (8:00 AM) | **5,000 BP** (play 1 Demolition match for 3+ mins) |
 | **Golden Egg Exchange Shop (LIVE NOW)** | Dec 3 – Dec 31 (resets Thu 10:00 AM PHT) | **5,000 BP/week × 4 = 20,000 BP** (100 Golden Eggs/week) + 300-Egg weekly outfit/emblem sets |
 | **Wrapping up 2026** | Dec 30 – Jan 6 (10:00 AM) | 3 Hunter's Chests, 30 Contraband Coupons, 1 Supply Loot Cache, Lightning Splatter - S1897 |
-| **Weapon Vault (Update 44.2)** | Ongoing (`Event Center > Weapon Vault`) | Up to 10 free "Rookie" weapon skins from play missions that can be **disassembled for extra BP** |
+| **Weapon Vault (Update 44.2)** | Dec 2, 2026 – ~1 year (`Event Center > Weapon Vault`) | Up to 10 free "Rookie" weapon skins (missions count in **Casual Mode** too) that can be **disassembled for extra BP without losing Veteran Mk14 unlock** |
+| **PUBG Fantasy: PGC 2026** | Survival Dec 2–6; Finals Dec 11–13; **Claim Dec 14 (10:00 AM) – Dec 21 (8:00 AM)** | Lock 4-team rosters before **6:59 PM PHT** (`4:59 PM` Dec 13): Top 50% = **100 G**, Top 25% = **200 G**, Top 10% = **300 G** (up to 25,000 G) |
+| **Your Shop** | Dec 23 (10:00 AM) – Jan 20, 2027 (8:00 AM) | Personalized store discounts |
 
 ### Special Crafting Token Costs (Closes Jan 11, 2027, 8:00 AM PHT)
 - **2,000 Tokens:** Specific Member Set (`THE SQUAD ANYUJIN SET`, `GAEUL`, `REI`, `JANGWONYOUNG`, `LIZ`, `LEESEO`)
@@ -87,7 +89,7 @@
 ---
 
 ## 5. Upcoming Checkpoints & Weekly Reminder
-- **Weekly Reminder Requested (Turn 70):** Every **Wednesday at 10:00 AM PHT** (starting **Dec 9, 2026**) for active events, Weekly Supply resets, and upcoming deadlines *(note: Golden Egg Exchange Shop resets **Thursdays at 10:00 AM PHT**)*.
+- **Weekly Reminder Requested (Turn 70):** Every **Wednesday at 10:00 AM PHT** (starting **Dec 9, 2026**) for active events, Weekly Supply resets, and upcoming deadlines *(note: `notice/11422` mentions Wednesday 10:00 AM for Golden Egg, whereas the live `2026goldenegg` page schedules weekly resets on **Thursdays at 10:00 AM PHT** — check both Wed & Thu)*.
 - **Immediate Next Checkpoints:**
   - **Dec 3 (3:00 PM PHT) – Dec 10 (9:59 AM PHT):** Golden Egg Week 1 (claim 400 G-Coin around Dec 9 + 5,000 BP before Thursday reset).
   - **Dec 7:** PUBG Mobile IVE collaboration launches.
