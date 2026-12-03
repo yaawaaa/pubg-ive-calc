@@ -334,6 +334,8 @@
       weeklySupplyWeeks: 5,
       eventBp: 15000,
       matchBp: 20000,
+      goldenEggBp: 0,
+      goldenEggGCoin: 0,
       christmasDinnerGCoin: 500,
       heatwaveGCoin: 300,
       passPgc: false,
@@ -354,7 +356,7 @@
 
     const TIMELINE_EVENTS = [
       { date: "Dec 2 – Dec 30 (8:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ mins) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault for extra BP." },
-      { date: "Dec 3 (3:00 PM) – Dec 31", title: "Golden Egg Web Event", tag: "Weekly Draws", detail: "Earn Golden Eggs from in-game missions (resets Wednesdays 10:00 AM PHT) for prize draws/exchanges (50–5,000 G-Coin or 10 Polymer)." },
+      { date: "LIVE NOW • Dec 3 (3:00 PM) – Dec 31", title: "Golden Egg Web Event", tag: "LIVE NOW", detail: "Join via lobby banner or KRAFTON ID. Daily logins & Erangel missions (bonus weekends/Dec 25–27; resets Wed 10:00 AM PHT) for draws (50–5,000+ G-Coin / Progressive skins) & Exchange Shop (BP, Polymer, cosmetics)." },
       { date: "Dec 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only buy if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
       { date: "Dec 9 (10:00 AM)", title: "Wednesday Weekly Reset", tag: "23k BP + 4 Tickets", detail: "Weekly Supply resets + Dec Check-in 2 (2 tix + 2.5k BP) + THE SQUAD missions (2 tix)." },
       { date: "Dec 12 – Dec 24 (10:00 AM)", title: "Born to SurvIVE", tag: "1 Ticket + Camo Chic", detail: "Form 2+ friend team & send 7 Duo/Squad compliments (daily reset 10:00 AM PHT)." },
@@ -453,6 +455,8 @@
         { key: "weeklySupplyWeeks", label: "Weekly Supply Resets", min: 0, max: 5, hint: "(23k BP/wk)" },
         { key: "eventBp", label: "Check-ins (10k) + Demolition (5k) BP", min: 0, max: 30000, step: 2500 },
         { key: "matchBp", label: "Match, Weapon Vault & Dupe BP", min: 0, max: 200000, step: 5000 },
+        { key: "goldenEggBp", label: "Golden Egg Exchange BP", min: 0, max: 50000, step: 1000, hint: "(LIVE)" },
+        { key: "goldenEggGCoin", label: "Golden Egg Draw G-Coin", min: 0, max: 5000, step: 50, hint: "(LIVE, 50–5k G)" },
         { key: "christmasDinnerGCoin", label: "Christmas Dinner! G-Coin (Dec 24–31)", min: 0, max: 500, step: 100 },
         { key: "heatwaveGCoin", label: "Weekend Heatwave G-Coin (Dec 25)", min: 0, max: 300, step: 300 }
       ].forEach((cfg) => evt.appendChild(makeSliderRow(cfg)));
@@ -466,10 +470,10 @@
       const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 45500 : 0);
       const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
 
-      const totalBp = (state.weeklySupplyWeeks * 23000) + state.eventBp + state.matchBp + passBp + customBp;
+      const totalBp = (state.weeklySupplyWeeks * 23000) + state.eventBp + state.matchBp + state.goldenEggBp + passBp + customBp;
       const bpTickets = Math.min(50, Math.floor(totalBp / 10000));
 
-      const availableGCoin = state.christmasDinnerGCoin + state.heatwaveGCoin + passGCoin + customGCoin;
+      const availableGCoin = state.goldenEggGCoin + state.christmasDinnerGCoin + state.heatwaveGCoin + passGCoin + customGCoin;
       let stepTickets = 0, stepTokens = 0, stepCost = 0;
       STEP_PACKS.forEach((p) => {
         if (state[p.id]) {
@@ -527,6 +531,7 @@
         invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok",
         weeklyEventTickets: " tix", decCheckinTickets: " tix", bornToSurviveTickets: " tix",
         weeklySupplyWeeks: " wks", eventBp: " BP", matchBp: " BP",
+        goldenEggBp: " BP", goldenEggGCoin: " G",
         christmasDinnerGCoin: " G", heatwaveGCoin: " G"
       };
       Object.entries(units).forEach(([k, u]) => {
@@ -665,6 +670,7 @@
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (${res.bpTickets}/50 store BP cap)`,
         `• G-Coin: ${res.availableGCoin} available - ${res.stepCost} Step-Ups = ${res.gCoinRemaining} remaining`,
         `• Step-Up Toggles: ${activeSteps} | Passes: ${passes}`,
+        `• Golden Egg Web Event: +${state.goldenEggBp.toLocaleString()} BP, +${state.goldenEggGCoin} G`,
         `• Extra Inputs: +${state.extraTickets} tix, +${state.extraBp} BP, +${state.extraGCoin} G | Custom: ${customLine}`
       ].join("\n");
     }

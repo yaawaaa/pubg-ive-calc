@@ -43,7 +43,7 @@
 | --- | --- | --- | --- |
 | **Christmas Dinner! (Year-End Roulette)** | Dec 24 (10:00 AM) – Dec 31 (10:00 AM) | Daily missions (Erangel 3+ mins, heal 100 HP, 2 kills/assists, 4 Duo/Squad compliments, 2+ friend team) | Cumulative spins: 10 spins = **200 G-Coin**, 20 spins = **300 G-Coin** (7-day expiry), 30 spins = Autumn Camo Coat *(individual spins drop 50–5,000 G-Coin or 10 Polymer)* |
 | **Weekend Heatwave** | Dec 25 (7:00 PM) – Dec 26 (1:00 AM) | Survive 60 mins total (including spectating) | **300 G-Coin** (7-day expiry) + 100 Contraband Coupons |
-| **Golden Egg Web Event** | Dec 3 (3:00 PM) – Dec 31 (10:00 AM) | Complete in-game missions for Golden Eggs (resets Wednesdays at 10:00 AM PHT; page open until Jan 7) | Weekly prize draws / exchanges (variable G-Coin & items; separate from the guaranteed 500 G-Coin above) |
+| **Golden Egg Web Event (LIVE NOW)** | Dec 3 (3:00 PM) – Dec 31 (10:00 AM) | Daily logins & Erangel missions (bonus on weekends & Dec 25–27; resets Wednesdays at 10:00 AM PHT; page open until Jan 7) | Weekly lucky draws (50–5,000+ G-Coin 7-day tiers, Progressive skins) & Exchange Shop (guaranteed BP, Polymer, cosmetics) |
 
 > **Timing Note:** Since **Christmas Dinner!** (Dec 24–31) and **Weekend Heatwave** (Dec 25) happen in the same week, their 7-day G-Coin expiry timers naturally overlap — giving **800 guaranteed G-Coin** for Step 2 without risking early expiration.
 
