@@ -1,4 +1,4 @@
-const CACHE_NAME = "pubg-ive-calc-v13";
+const CACHE_NAME = "pubg-ive-calc-v14";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

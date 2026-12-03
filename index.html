@@ -315,6 +315,47 @@
             <span id="lblGoldenEgg" class="mono subtitle" style="margin:0;"></span>
           </div>
           <div id="goldenEggGrid" class="week-grid"></div>
+          <details open style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+            <summary>
+              <span>Golden Egg Event Tracker (Until December 30)</span>
+              <span id="lblEggBalanceSummary" class="mono subtitle" style="margin:0;">0 Golden Eggs</span>
+            </summary>
+            <div class="stack" style="margin-top:10px;">
+              <div id="eggBalanceControl"></div>
+              <label class="check-row" style="padding:8px 10px;">
+                <div>
+                  <div style="font-size:12px;font-weight:600;">Include Today's Remaining Check-in and Play Missions</div>
+                  <div id="lblEggTodayHint" class="subtitle" style="margin:0;">Uncheck if you already claimed today's Golden Eggs into your balance</div>
+                </div>
+                <input id="chkEggIncludeToday" type="checkbox" />
+              </label>
+              <div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Daily Erangel Play Count Mission</div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                  <button data-eggplay="0" type="button" class="seg-btn eggplay-btn">0 Matches (+0 per day)</button>
+                  <button data-eggplay="100" type="button" class="seg-btn eggplay-btn">1 Match (+100 per day)</button>
+                  <button data-eggplay="200" type="button" class="seg-btn eggplay-btn">3 Matches (+200 per day)</button>
+                  <button data-eggplay="400" type="button" class="seg-btn eggplay-btn">5 Matches (+400 per day)</button>
+                </div>
+              </div>
+              <details style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
+                <summary>
+                  <span>28-Day Check-in Calendar (Tap Days to Skip)</span>
+                  <span id="lblEggDaysActive" class="mono subtitle" style="margin:0;">0 days</span>
+                </summary>
+                <div id="eggCalendarGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px;"></div>
+              </details>
+              <div class="divider">
+                <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Extra Exchange Shop Rewards (Guaranteed)</div>
+                <div id="eggExtraControls" class="stack"></div>
+                <div id="eggSetGrid" class="week-grid" style="margin-top:8px;"></div>
+              </div>
+              <div id="eggTrackerStatus" class="subtitle" style="margin:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);"></div>
+              <div class="subtitle" style="margin:0;">
+                <strong>BP Conversion Tip:</strong> In PUBG PC, the Exchange for BP option in Customize was removed in Update 20.1, and these event outfits go directly to Customize. Redeeming clothing sets or the Golden Egg Emblem does <strong>not</strong> give extra BP — buy all 4 weeks of <strong>400 G-Coin (15-day expiry)</strong> and <strong>5,000 BP</strong> first (2,000 Golden Eggs total), then spend extra Golden Eggs on Hunter's Chests, Polymer, outfits you want to wear, or Lucky Draws.
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="divider">
@@ -510,6 +551,13 @@
       step4: false,
       gcoinDrawMode: "max",
       customGCoinDraws: 0,
+      goldenEggBalance: 0,
+      goldenEggIncludeToday: true,
+      goldenEggPlayTier: 100,
+      goldenEggSkipDays: {},
+      goldenEggChests: 0,
+      goldenEggPolymers: 0,
+      goldenEggSets: [false, false, false, false],
       goldenEggWeeks: [true, true, true, true],
       renegadeWeeks: [true, true, true],
       checkinWeeks: [true, true, true, true],
@@ -541,6 +589,42 @@
       { title: "Golden Egg Week 2", sub: "December 10 to December 17 • 400 G-Coin + 5,000 BP" },
       { title: "Golden Egg Week 3", sub: "December 17 to December 24 • 400 G-Coin + 5,000 BP" },
       { title: "Golden Egg Week 4", sub: "December 24 to December 31 • 400 G-Coin + 5,000 BP" }
+    ];
+    const GOLDEN_EGG_CALENDAR = [
+      { date: "2026-12-03", label: "December 3", eggs: 50, note: "Weekday" },
+      { date: "2026-12-04", label: "December 4", eggs: 50, note: "Weekday" },
+      { date: "2026-12-05", label: "December 5", eggs: 200, note: "Weekend" },
+      { date: "2026-12-06", label: "December 6", eggs: 200, note: "Weekend" },
+      { date: "2026-12-07", label: "December 7", eggs: 50, note: "Weekday" },
+      { date: "2026-12-08", label: "December 8", eggs: 50, note: "Weekday" },
+      { date: "2026-12-09", label: "December 9", eggs: 50, note: "Weekday" },
+      { date: "2026-12-10", label: "December 10", eggs: 50, note: "Weekday" },
+      { date: "2026-12-11", label: "December 11", eggs: 50, note: "Weekday" },
+      { date: "2026-12-12", label: "December 12", eggs: 200, note: "Weekend" },
+      { date: "2026-12-13", label: "December 13", eggs: 200, note: "Weekend" },
+      { date: "2026-12-14", label: "December 14", eggs: 50, note: "Weekday" },
+      { date: "2026-12-15", label: "December 15", eggs: 50, note: "Weekday" },
+      { date: "2026-12-16", label: "December 16", eggs: 50, note: "Weekday" },
+      { date: "2026-12-17", label: "December 17", eggs: 50, note: "Weekday" },
+      { date: "2026-12-18", label: "December 18", eggs: 50, note: "Weekday" },
+      { date: "2026-12-19", label: "December 19", eggs: 200, note: "Weekend" },
+      { date: "2026-12-20", label: "December 20", eggs: 200, note: "Weekend" },
+      { date: "2026-12-21", label: "December 21", eggs: 50, note: "Weekday" },
+      { date: "2026-12-22", label: "December 22", eggs: 50, note: "Weekday" },
+      { date: "2026-12-23", label: "December 23", eggs: 50, note: "Weekday" },
+      { date: "2026-12-24", label: "December 24", eggs: 50, note: "Weekday" },
+      { date: "2026-12-25", label: "December 25", eggs: 400, note: "Christmas" },
+      { date: "2026-12-26", label: "December 26", eggs: 400, note: "Christmas" },
+      { date: "2026-12-27", label: "December 27", eggs: 400, note: "Christmas" },
+      { date: "2026-12-28", label: "December 28", eggs: 50, note: "Weekday" },
+      { date: "2026-12-29", label: "December 29", eggs: 50, note: "Weekday" },
+      { date: "2026-12-30", label: "December 30", eggs: 50, note: "Weekday" }
+    ];
+    const GOLDEN_EGG_SETS = [
+      { title: "Stranded Pilot Set", sub: "Week 1 • 300 Golden Eggs" },
+      { title: "Beach Bum Set", sub: "Week 2 • 300 Golden Eggs" },
+      { title: "Agent Hopper Set", sub: "Week 3 • 300 Golden Eggs" },
+      { title: "Golden Egg Emblem", sub: "Week 4 • 300 Golden Eggs" }
     ];
     const RENEGADE_WEEKS = [
       { title: "RENEGADE Week 1", sub: "December 2 to December 9 • +2 tickets" },
@@ -681,6 +765,35 @@
       const gWrap = document.getElementById("customGCoinDrawWrap");
       gWrap.innerHTML = "";
       gWrap.appendChild(makeSliderRow({ key: "customGCoinDraws", label: "Single Draws to Buy", min: 0, max: 50, editable: true, hint: "(250 G-Coin each)" }));
+
+      const eggBalBox = document.getElementById("eggBalanceControl");
+      eggBalBox.innerHTML = "";
+      eggBalBox.appendChild(makeSliderRow({ key: "goldenEggBalance", label: "Golden Eggs Owned Now", min: 0, max: 15000, step: 50, editable: true }));
+
+      const eggExtraBox = document.getElementById("eggExtraControls");
+      eggExtraBox.innerHTML = "";
+      [
+        { key: "goldenEggChests", label: "Hunter's Chest x 1", min: 0, max: 4, step: 1, hint: "(100 Golden Eggs each, 1 per week)" },
+        { key: "goldenEggPolymers", label: "Polymer x 30", min: 0, max: 4, step: 1, hint: "(100 Golden Eggs each, 1 per week)" }
+      ].forEach((cfg) => eggExtraBox.appendChild(makeSliderRow(cfg)));
+
+      buildWeekToggleGrid("eggSetGrid", GOLDEN_EGG_SETS, "goldenEggSets");
+
+      const eggCal = document.getElementById("eggCalendarGrid");
+      eggCal.innerHTML = "";
+      GOLDEN_EGG_CALENDAR.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `eggday_${d.date}`;
+        btn.className = "pill-toggle";
+        btn.innerHTML = `<strong>${d.label}</strong><span>+${d.eggs} Check-in (${d.note})</span>`;
+        btn.addEventListener("click", () => {
+          if (state.goldenEggSkipDays[d.date]) delete state.goldenEggSkipDays[d.date];
+          else state.goldenEggSkipDays[d.date] = true;
+          updateAll();
+        });
+        eggCal.appendChild(btn);
+      });
 
       const stepGrid = document.getElementById("stepUpGrid");
       stepGrid.innerHTML = "";
@@ -846,9 +959,26 @@
 
       const ticketsToOpen = totalPulls - state.openedPulls;
 
+      const activeMissionDate = new Date(Date.now() - 2 * 3600 * 1000).toISOString().slice(0, 10);
+      const activeEggDaysList = GOLDEN_EGG_CALENDAR.filter((d) => {
+        if (d.date < activeMissionDate) return false;
+        if (d.date === activeMissionDate && !state.goldenEggIncludeToday) return false;
+        return !state.goldenEggSkipDays[d.date];
+      });
+      const remainingCheckinEggs = activeEggDaysList.reduce((s, d) => s + d.eggs, 0);
+      const remainingPlayEggs = activeEggDaysList.length * (Number(state.goldenEggPlayTier) || 0);
+      const projectedGoldenEggs = (Number(state.goldenEggBalance) || 0) + remainingCheckinEggs + remainingPlayEggs;
+      const weeklyCoreEggCost = eggCount * 500;
+      const chestEggCost = (Number(state.goldenEggChests) || 0) * 100;
+      const polymerEggCost = (Number(state.goldenEggPolymers) || 0) * 100;
+      const setEggCost = state.goldenEggSets.filter(Boolean).length * 300;
+      const plannedGoldenEggCost = weeklyCoreEggCost + chestEggCost + polymerEggCost + setEggCost;
+      const goldenEggSurplus = projectedGoldenEggs - plannedGoldenEggCost;
+
       return {
         totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket,
         eggCount, eggBp, eggGCoin, eggMidGCoin, lateDecGCoin, limitedBucket,
+        activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
         renegadeTickets, checkinTickets, checkinBp, supplyBp,
         availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
         eventTickets, stepTickets, directGCoinTickets, customTickets,
@@ -874,6 +1004,7 @@
         invTickets: " tickets", openedPulls: " pulls", ownedTokens: " tokens",
         currentBp: " BP", currentGCoin: " G-Coin", limitedGCoin: " G-Coin", bpBought: " tickets",
         customGCoinDraws: " pulls",
+        goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
         christmasDinnerGCoin: " G-Coin", weaponVaultBp: " BP"
       };
       Object.entries(units).forEach(([k, u]) => {
@@ -890,6 +1021,14 @@
       });
       state.goldenEggWeeks.forEach((on, i) => {
         document.getElementById(`goldenEggWeeks_${i}`).className = on ? "pill-toggle active" : "pill-toggle";
+      });
+      state.goldenEggSets.forEach((on, i) => {
+        const el = document.getElementById(`goldenEggSets_${i}`);
+        if (el) el.className = on ? "pill-toggle active" : "pill-toggle";
+      });
+      document.getElementById("chkEggIncludeToday").checked = !!state.goldenEggIncludeToday;
+      document.querySelectorAll(".eggplay-btn").forEach((b) => {
+        b.className = Number(b.dataset.eggplay) === Number(state.goldenEggPlayTier) ? "seg-btn eggplay-btn active" : "seg-btn eggplay-btn";
       });
       state.renegadeWeeks.forEach((on, i) => {
         document.getElementById(`renegadeWeeks_${i}`).className = on ? "pill-toggle active" : "pill-toggle";
@@ -920,6 +1059,29 @@
 
       const res = calculate();
       document.getElementById("lblGoldenEgg").textContent = `+${res.eggGCoin} G-Coin • +${res.eggBp.toLocaleString()} BP`;
+      document.getElementById("lblEggBalanceSummary").textContent = `${res.projectedGoldenEggs.toLocaleString()} Projected Golden Eggs`;
+      document.getElementById("lblEggDaysActive").textContent = `${res.activeEggDaysCount} active days`;
+      GOLDEN_EGG_CALENDAR.forEach((d) => {
+        const el = document.getElementById(`eggday_${d.date}`);
+        if (!el) return;
+        const past = d.date < res.activeMissionDate || (d.date === res.activeMissionDate && !state.goldenEggIncludeToday);
+        const skipped = !!state.goldenEggSkipDays[d.date];
+        if (past) {
+          el.className = "pill-toggle";
+          el.style.opacity = "0.4";
+        } else {
+          el.style.opacity = "1";
+          el.className = skipped ? "pill-toggle" : "pill-toggle active";
+        }
+      });
+      const surplusLine = res.goldenEggSurplus >= 0
+        ? `<strong class="text-ok">+${res.goldenEggSurplus.toLocaleString()} Golden Eggs extra</strong> (enough for ${Math.floor(res.goldenEggSurplus / 300)} Lucky Draw entries at 300 Golden Eggs each or extra Exchange Shop items)`
+        : `<strong class="text-err">Short by ${Math.abs(res.goldenEggSurplus).toLocaleString()} Golden Eggs</strong> for your selected rewards (play more Erangel matches or uncheck optional rewards)`;
+      document.getElementById("eggTrackerStatus").innerHTML = `
+        <div><strong>Projected Golden Eggs Until December 30:</strong> <span class="mono">${res.projectedGoldenEggs.toLocaleString()} Golden Eggs</span> (${state.goldenEggBalance.toLocaleString()} owned now + ${res.remainingCheckinEggs.toLocaleString()} Check-in + ${res.remainingPlayEggs.toLocaleString()} Erangel Play Count)</div>
+        <div style="margin-top:4px;"><strong>Selected Rewards Cost:</strong> <span class="mono">${res.plannedGoldenEggCost.toLocaleString()} Golden Eggs</span> (${res.eggCount * 500} for ${res.eggCount} checked weeks of 400 G-Coin and 5,000 BP + ${res.plannedGoldenEggCost - (res.eggCount * 500)} optional extras)</div>
+        <div style="margin-top:4px;"><strong>Remaining Balance After Redemptions:</strong> ${surplusLine}</div>
+      `;
       document.getElementById("lblRenegade").textContent = `+${res.renegadeTickets} tickets`;
       document.getElementById("lblCheckins").textContent = `+${res.checkinTickets} tickets • +${res.checkinBp.toLocaleString()} BP`;
       document.getElementById("lblSupply").textContent = `+${res.supplyBp.toLocaleString()} BP`;
@@ -1156,7 +1318,7 @@
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (+${res.bpTickets} more, ${res.totalBpUsedCap}/50 Store limit)`,
         `• G-Coin: ${res.availableGCoin} total - ${res.stepCost} Step-Up Packs - ${res.singleDrawCost} (${res.directGCoinTickets} single draws) = ${res.gCoinRemaining} remaining`,
         `• Step-Up Pack Toggles: ${activeSteps} | Passes: ${passes}`,
-        `• Golden Egg: ${res.eggCount}/4 weeks (+${res.eggGCoin} G-Coin, +${res.eggBp.toLocaleString()} BP) | Weapon Vault: ${state.weaponVaultBp.toLocaleString()} BP`,
+        `• Golden Egg: ${res.eggCount}/4 weeks (+${res.eggGCoin} G-Coin, +${res.eggBp.toLocaleString()} BP) | Projected Golden Eggs: ${res.projectedGoldenEggs.toLocaleString()} (Cost: ${res.plannedGoldenEggCost.toLocaleString()}, Balance: ${res.goldenEggSurplus >= 0 ? "+" : ""}${res.goldenEggSurplus.toLocaleString()}) | Weapon Vault: ${state.weaponVaultBp.toLocaleString()} BP`,
         `• Extra Inputs: +${state.extraTickets} tickets, +${state.extraBp} BP, +${state.extraGCoin} G-Coin | Custom: ${customLine}`
       ].join("\n");
     }
@@ -1237,6 +1399,10 @@
     });
     document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
     document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
+    document.getElementById("chkEggIncludeToday").addEventListener("change", (e) => { state.goldenEggIncludeToday = e.target.checked; updateAll(); });
+    document.querySelectorAll(".eggplay-btn").forEach((b) => {
+      b.addEventListener("click", () => { state.goldenEggPlayTier = Number(b.dataset.eggplay) || 0; updateAll(); });
+    });
 
     ["inpExtraTickets", "inpExtraBp", "inpExtraGCoin"].forEach((id) => {
       const map = { inpExtraTickets: "extraTickets", inpExtraBp: "extraBp", inpExtraGCoin: "extraGCoin" };
@@ -1311,6 +1477,8 @@
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
         goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
+        goldenEggSets: Array.isArray(parsed.goldenEggSets) ? parsed.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],
+        goldenEggSkipDays: parsed.goldenEggSkipDays && typeof parsed.goldenEggSkipDays === "object" ? parsed.goldenEggSkipDays : {},
         renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
         checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
         supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
@@ -1382,6 +1550,8 @@
         ...parsed,
         gcoinDrawMode: migratedMode,
         goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
+        goldenEggSets: Array.isArray(parsed.goldenEggSets) ? parsed.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],
+        goldenEggSkipDays: parsed.goldenEggSkipDays && typeof parsed.goldenEggSkipDays === "object" ? parsed.goldenEggSkipDays : {},
         renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
         checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
         supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
