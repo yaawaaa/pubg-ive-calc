@@ -38,14 +38,14 @@
 
 ## 3. Guaranteed December 2026 PC Events & Rewards (Verified vs. `pubg.com`, No Raffles)
 
-### Guaranteed Free G-Coin (800 Total → Covers Step 2: 8 Tickets + 32 Tokens)
+### Guaranteed Free G-Coin (2,400 Total → Covers Step 2 + 6 Direct Draws, or Step 2 + Step 3 with +275 G)
 | Event | Window (PHT) | Requirement | Guaranteed Reward |
 | --- | --- | --- | --- |
+| **Golden Egg Web Event (LIVE NOW)** | Dec 3 (3:00 PM) – Dec 31 (10:00 AM) | Daily check-in (50/day, 200 weekends, 400 Dec 25–27) + 1/3/5 Erangel matches/day (up to 400 Eggs/day). **Weekly shop resets Thursdays at 10:00 AM PHT** (Weeks 1–4: Dec 3, Dec 10, Dec 17, Dec 24). | **Exchange Shop (once/week × 4):** **400 G-Coin (15d)** for 400 Eggs (**1,600 G-Coin** total) + **5,000 BP** for 100 Eggs (**20,000 BP** total) + Hunter's Chest x1 + Polymer x30. *(Weekly draws: 5,000 / 50,000 G-Coin 30d & Progressive weapon skins.)* |
 | **Christmas Dinner! (Year-End Roulette)** | Dec 24 (10:00 AM) – Dec 31 (10:00 AM) | Daily missions (Erangel 3+ mins, heal 100 HP, 2 kills/assists, 4 Duo/Squad compliments, 2+ friend team) | Cumulative spins: 10 spins = **200 G-Coin**, 20 spins = **300 G-Coin** (7-day expiry), 30 spins = Autumn Camo Coat *(individual spins drop 50–5,000 G-Coin or 10 Polymer)* |
 | **Weekend Heatwave** | Dec 25 (7:00 PM) – Dec 26 (1:00 AM) | Survive 60 mins total (including spectating) | **300 G-Coin** (7-day expiry) + 100 Contraband Coupons |
-| **Golden Egg Web Event (LIVE NOW)** | Dec 3 (3:00 PM) – Dec 31 (10:00 AM) | Daily logins & Erangel missions (bonus on weekends & Dec 25–27; resets Wednesdays at 10:00 AM PHT; page open until Jan 7) | Weekly lucky draws (50–5,000+ G-Coin 7-day tiers, Progressive skins) & Exchange Shop (guaranteed BP, Polymer, cosmetics) |
 
-> **Timing Note:** Since **Christmas Dinner!** (Dec 24–31) and **Weekend Heatwave** (Dec 25) happen in the same week, their 7-day G-Coin expiry timers naturally overlap — giving **800 guaranteed G-Coin** for Step 2 without risking early expiration.
+> **Timing Note (15-Day Expiry on Golden Egg G-Coin):** Claim Week 1's 400 G-Coin near Dec 9 (expires Dec 24) + Week 2's 400 G-Coin on Dec 10–17 → **800 G-Coin** buys **Step 2**. Then Week 3 (Dec 17–24: 400) + Week 4 (Dec 24–31: 400) + **Christmas Dinner!** (500) + **Weekend Heatwave** (300) = **1,600 G-Coin** overlapping Dec 25–31 (only 275 G short of Step 3, or 6 direct draws!).
 
 ### Guaranteed Ticket & BP Events
 | Event | Window (PHT) | Guaranteed Rewards |
@@ -56,6 +56,7 @@
 | **December Check-in 4 (Holiday)** | Dec 23 – Dec 30 (10:00 AM) | **2,500 BP** + North Pole Employee Uniform + Tactical Vest Hoodie |
 | **Born to SurvIVE** | Dec 12 – Dec 24 (10:00 AM) | **1 ticket** + Camo Chic 4-piece outfit set (Duo/Squad party + 7 compliments) |
 | **Demolition Veteran (Arcade)** | Dec 2 – Dec 30 (8:00 AM) | **5,000 BP** (play 1 Demolition match for 3+ mins) |
+| **Golden Egg Exchange Shop (LIVE NOW)** | Dec 3 – Dec 31 (resets Thu 10:00 AM PHT) | **5,000 BP/week × 4 = 20,000 BP** (100 Golden Eggs/week) + 300-Egg weekly outfit/emblem sets |
 | **Wrapping up 2026** | Dec 30 – Jan 6 (10:00 AM) | 3 Hunter's Chests, 30 Contraband Coupons, 1 Supply Loot Cache, Lightning Splatter - S1897 |
 | **Weapon Vault (Update 44.2)** | Ongoing (`Event Center > Weapon Vault`) | Up to 10 free "Rookie" weapon skins from play missions that can be **disassembled for extra BP** |
 
@@ -75,25 +76,26 @@
 | THE SQUAD feat. IVE Weekly Missions | 6 tickets | 6 tickets |
 | December Check-ins 1 & 2 | 4 tickets | 4 tickets |
 | Born to SurvIVE | 1 ticket | 1 ticket |
-| Guaranteed Event G-Coin (800 → Step 2) | 8 tickets (+32 tokens) | 8 tickets (+32 tokens) |
-| F2P BP (Weekly Supply + Events + Match/Vault BP) | 14–16 tickets | 14–16 tickets |
+| Guaranteed Event G-Coin (2,400 total) | 8 (Step 2) + 6 direct (1,500 G) = 14 pulls | 8 (Step 2) + 15 (Step 3) + 2 direct (500 G, from 3,300 total) = 25 pulls |
+| F2P BP (Weekly Supply + Events + Golden Egg 20k + Match/Vault) | 16–18 tickets | 16–18 tickets |
 | Passes BP (124,000 BP combined) | 0 | 12 tickets (+4,000 BP) |
-| Passes G-Coin (900 G-Coin combined) | 0 | 3 direct draws (or toward Step 3) |
-| Supply Bay Draw Milestones | +1 ticket (15-draw) | +1 at 15-draw (+2 at 55-draw once tokens reach 55) |
-| **Direct Pulls Before Token Trades** | **38–40 pulls** | **53–55 pulls** |
-| Token Trades (200 tokens = 1 ticket) | +3 pulls | +4 to +5 pulls (+2 at 55-draw milestone) |
-| **Total Maximum Pulls** | **41–43 pulls** | **59–62 pulls** |
+| Supply Bay Draw Milestones | +1 ticket (15-draw) | +3 tickets (15-draw +1, 55-draw +2) |
+| **Direct Pulls Before Token Trades** | **45–47 pulls** | **70–72 pulls** |
+| Token Trades (200 tokens = 1 ticket) | +3 pulls | +5 pulls |
+| **Total Maximum Pulls** | **48–50 pulls** | **75–77 pulls** *(8 shy of 85-draw guarantee!)* |
 
 ---
 
 ## 5. Upcoming Checkpoints & Weekly Reminder
-- **Weekly Reminder Requested (Turn 70):** Every **Wednesday at 10:00 AM PHT** (starting **Dec 9, 2026**) for active events, Weekly Supply resets, Golden Egg resets, and upcoming deadlines.
+- **Weekly Reminder Requested (Turn 70):** Every **Wednesday at 10:00 AM PHT** (starting **Dec 9, 2026**) for active events, Weekly Supply resets, and upcoming deadlines *(note: Golden Egg Exchange Shop resets **Thursdays at 10:00 AM PHT**)*.
 - **Immediate Next Checkpoints:**
-  - **Dec 3 (3:00 PM PHT):** Golden Egg Web Event opens.
+  - **Dec 3 (3:00 PM PHT) – Dec 10 (9:59 AM PHT):** Golden Egg Week 1 (claim 400 G-Coin around Dec 9 + 5,000 BP before Thursday reset).
   - **Dec 7:** PUBG Mobile IVE collaboration launches.
   - **Dec 9 (10:00 AM PHT):** Weekly Supply reset + Dec Check-in 2 (2 tickets) + Week 2 THE SQUAD missions (2 tickets).
+  - **Dec 10 (10:00 AM PHT):** Golden Egg Week 2 opens (400 G-Coin + 5,000 BP).
   - **Dec 12 (10:00 AM PHT):** Born to SurvIVE opens (1 ticket + Camo Chic set; runs through Dec 24).
   - **Dec 16 (8:00 AM PHT):** Original IVE tickets cutoff & Event Pass: PGC 2026 ends (Check-in 3 starts at 10:00 AM with 20 Contraband Coupons + 2,500 BP).
+  - **Dec 17 & Dec 24 (10:00 AM PHT):** Golden Egg Weeks 3 & 4 open (400 G-Coin + 5,000 BP each).
   - **Dec 24 (10:00 AM PHT) & Dec 25 (7:00 PM PHT):** Christmas Dinner! (500 guaranteed G-Coin at 20 spins) + Weekend Heatwave (300 guaranteed G-Coin).
   - **Dec 30 (8:00 AM PHT):** Survivor Pass: Festive Fiasco & Demolition Veteran end.
   - **Jan 6, 2027 (8:00 AM PHT):** THE SQUAD ticket sales & Supply Bay close.

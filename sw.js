@@ -1,4 +1,4 @@
-const CACHE_NAME = "pubg-ive-calc-v2";
+const CACHE_NAME = "pubg-ive-calc-v3";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -17,8 +17,18 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first when online so updates show immediately; falls back to cache offline.
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
   );
 });
