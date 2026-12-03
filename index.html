@@ -190,7 +190,8 @@
           <p class="subtitle">PUBG PC &bull; Ends Jan 6, 2027 (8:00 AM PHT)</p>
         </div>
         <div class="btn-row">
-          <button id="btnCopy" type="button" class="btn btn-primary btn-sm">Copy Progress</button>
+          <button id="btnSync" type="button" class="btn btn-sm">Sync</button>
+          <button id="btnCopy" type="button" class="btn btn-primary btn-sm">Copy</button>
           <button id="btnReset" type="button" class="btn btn-sm">Reset</button>
         </div>
       </div>
@@ -423,6 +424,29 @@
       <p class="subtitle">Paste this into your Gemini iPhone chat or Antigravity:</p>
       <textarea id="copyTextArea" class="copy-area" readonly></textarea>
       <button id="modalCopyBtn" type="button" class="btn btn-primary" style="width:100%;">Select &amp; Copy</button>
+    </div>
+  </div>
+
+  <div id="syncModal" class="copy-modal hidden">
+    <div class="copy-box stack">
+      <div class="row-between">
+        <strong style="font-size:14px;">Sync Between iPhone &amp; PC</strong>
+        <button id="closeSyncModal" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">1. Send from this device</div>
+        <p class="subtitle" style="margin-bottom:6px;">Open the Sync Link on PC, or paste the Sync Code inside your iPhone Home Screen app.</p>
+        <div class="btn-row">
+          <button id="btnCopySyncLink" type="button" class="btn btn-primary" style="flex:1;">Copy Sync Link</button>
+          <button id="btnCopySyncCode" type="button" class="btn" style="flex:1;">Copy Sync Code</button>
+        </div>
+        <input id="syncOutPreview" type="text" readonly class="inp mono" style="font-size:12px;" />
+      </div>
+      <div class="divider">
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">2. Load on this device</div>
+        <input id="syncInInput" type="text" placeholder="Paste Sync Link or IVE1:... code here" class="inp mono" style="font-size:12px;" />
+        <button id="btnLoadSync" type="button" class="btn btn-primary" style="width:100%;margin-top:8px;">Load Synced Progress</button>
+      </div>
     </div>
   </div>
 
@@ -1111,10 +1135,117 @@
       }, { threshold: 0 }).observe(heroEl);
     }
 
+    function encodeSyncToken(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeSyncToken(raw) {
+      let token = String(raw || "").trim();
+      const hashMatch = token.match(/#s=([A-Za-z0-9\-_]+)/);
+      if (hashMatch) token = hashMatch[1];
+      else if (token.startsWith("IVE1:")) token = token.slice(5);
+      const pad = token.length % 4 ? "=".repeat(4 - (token.length % 4)) : "";
+      const b64 = token.replace(/-/g, "+").replace(/_/g, "/") + pad;
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || typeof parsed !== "object") throw new Error("Invalid sync data");
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
+        renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
+        checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
+        supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
+        customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : [],
+        doneTimeline: parsed.doneTimeline && typeof parsed.doneTimeline === "object" ? parsed.doneTimeline : {}
+      };
+    }
+
+    function getSyncUrl() {
+      return `${location.origin}${location.pathname}#s=${encodeSyncToken(state)}`;
+    }
+
+    function getSyncCode() {
+      return `IVE1:${encodeSyncToken(state)}`;
+    }
+
+    function openSyncModal() {
+      document.getElementById("syncOutPreview").value = getSyncUrl();
+      document.getElementById("syncInInput").value = "";
+      document.getElementById("syncModal").classList.remove("hidden");
+    }
+
+    async function copyTextSafe(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(msg);
+          return true;
+        } catch {}
+      }
+      return false;
+    }
+
+    document.getElementById("btnSync").addEventListener("click", openSyncModal);
+    document.getElementById("closeSyncModal").addEventListener("click", () => {
+      document.getElementById("syncModal").classList.add("hidden");
+    });
+    document.getElementById("syncModal").addEventListener("click", (e) => {
+      if (e.target.id === "syncModal") document.getElementById("syncModal").classList.add("hidden");
+    });
+    document.getElementById("btnCopySyncLink").addEventListener("click", async () => {
+      const url = getSyncUrl();
+      document.getElementById("syncOutPreview").value = url;
+      if (!(await copyTextSafe(url, "Sync Link copied!"))) {
+        const inp = document.getElementById("syncOutPreview");
+        inp.focus(); inp.select();
+        showToast("Long-press box -> Copy");
+      }
+    });
+    document.getElementById("btnCopySyncCode").addEventListener("click", async () => {
+      const code = getSyncCode();
+      document.getElementById("syncOutPreview").value = code;
+      if (!(await copyTextSafe(code, "Sync Code copied!"))) {
+        const inp = document.getElementById("syncOutPreview");
+        inp.focus(); inp.select();
+        showToast("Long-press box -> Copy");
+      }
+    });
+    document.getElementById("btnLoadSync").addEventListener("click", () => {
+      try {
+        const next = decodeSyncToken(document.getElementById("syncInInput").value);
+        state = next;
+        buildControls();
+        renderTimeline();
+        updateAll();
+        document.getElementById("syncModal").classList.add("hidden");
+        showToast("Progress synced!");
+      } catch {
+        showToast("Invalid Sync Link or Code");
+      }
+    });
+
+    function checkUrlHashSync() {
+      if (location.hash && location.hash.startsWith("#s=")) {
+        try {
+          state = decodeSyncToken(location.hash);
+          saveState();
+          history.replaceState(null, "", location.pathname + location.search);
+          showToast("Synced from link!");
+        } catch {}
+      }
+    }
+
     if ("serviceWorker" in navigator && location.protocol === "https:") {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
+    checkUrlHashSync();
     buildControls();
     renderTimeline();
     updateAll();
