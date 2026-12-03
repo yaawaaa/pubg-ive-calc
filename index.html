@@ -222,7 +222,10 @@
       </section>
 
       <section class="card">
-        <h2 class="card-head">3. Events, BP &amp; Guaranteed G-Coin</h2>
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 class="card-head" style="margin:0;">3. Events, BP &amp; Guaranteed G-Coin</h2>
+          <a href="https://pubg.com/en/events/2026goldenegg" target="_blank" rel="noopener noreferrer" class="badge" style="text-decoration:none;">Golden Egg ↗</a>
+        </div>
         <div id="eventControls" class="stack"></div>
       </section>
 
@@ -317,7 +320,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v3";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v4";
 
     const DEFAULT_STATE = {
       invTickets: 4,
@@ -332,7 +335,9 @@
       decCheckinTickets: 4,
       bornToSurviveTickets: 1,
       weeklySupplyWeeks: 5,
-      eventBp: 15000,
+      checkinBp: 10000,
+      demolitionBp: 5000,
+      weaponVaultBp: 0,
       matchBp: 20000,
       goldenEggBp: 20000,
       goldenEggGCoin: 1600,
@@ -356,7 +361,7 @@
 
     const TIMELINE_EVENTS = [
       { date: "Dec 2 – Dec 30 (8:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ mins) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault for extra BP." },
-      { date: "LIVE NOW • Dec 3 (3:00 PM) – Dec 31 (10:00 AM)", title: "Golden Egg Web Event (2026goldenegg)", tag: "1,600 G + 20k BP", detail: "Weekly Exchange Shop (resets Thursdays 10:00 AM PHT): 400 G-Coin (15d) for 400 Eggs + 5,000 BP for 100 Eggs each week (×4 weeks = 1,600 G + 20k BP). Earn Eggs via daily check-in (50/day; 200 weekends; 400 Dec 25–27) + up to 400/day from 1/3/5 Erangel matches. Draws: 5,000/50,000 G-Coin (30d) & Progressive skins." },
+      { date: "LIVE NOW • Dec 3 (3:00 PM) – Dec 31 (10:00 AM)", title: "Golden Egg Web Event (2026goldenegg)", tag: "1,600 G + 20k BP", url: "https://pubg.com/en/events/2026goldenegg", detail: "Weekly Exchange Shop (resets Thursdays 10:00 AM PHT): 400 G-Coin (15d) for 400 Eggs + 5,000 BP for 100 Eggs each week (×4 weeks = 1,600 G + 20k BP). Earn Eggs via daily check-in (50/day; 200 weekends; 400 Dec 25–27) + up to 400/day from 1/3/5 Erangel matches. Draws: 5,000/50,000 G-Coin (30d) & Progressive skins." },
       { date: "Dec 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only buy if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
       { date: "Dec 9 (10:00 AM)", title: "Wednesday Weekly Reset", tag: "23k BP + 4 Tickets", detail: "Weekly Supply resets + Dec Check-in 2 (2 tix + 2.5k BP) + THE SQUAD missions (2 tix)." },
       { date: "Dec 12 – Dec 24 (10:00 AM)", title: "Born to SurvIVE", tag: "1 Ticket + Camo Chic", detail: "Form 2+ friend team & send 7 Duo/Squad compliments (daily reset 10:00 AM PHT)." },
@@ -372,7 +377,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pubg_the_squad_ive_calc_v3");
         if (!raw) return { ...DEFAULT_STATE };
         return { ...DEFAULT_STATE, ...JSON.parse(raw) };
       } catch {
@@ -453,8 +458,10 @@
         { key: "decCheckinTickets", label: "Dec Check-ins 1 & 2", min: 0, max: 4, hint: "(Check-in 3 = Coupons)" },
         { key: "bornToSurviveTickets", label: "Born to SurvIVE (Dec 12–24)", min: 0, max: 1 },
         { key: "weeklySupplyWeeks", label: "Weekly Supply Resets", min: 0, max: 5, hint: "(23k BP/wk)" },
-        { key: "eventBp", label: "Check-ins (10k) + Demolition (5k) BP", min: 0, max: 30000, step: 2500 },
-        { key: "matchBp", label: "Match, Weapon Vault & Dupe BP", min: 0, max: 200000, step: 5000 },
+        { key: "checkinBp", label: "Dec Check-ins BP", min: 0, max: 10000, step: 2500, hint: "(2.5k/wk × 4)" },
+        { key: "demolitionBp", label: "Demolition Veteran BP", min: 0, max: 5000, step: 5000, hint: "(1 match 3+ min)" },
+        { key: "weaponVaultBp", label: "Weapon Vault BP", min: 0, max: 30000, step: 500, hint: "(10 Rookie skins)" },
+        { key: "matchBp", label: "Match & Dupe BP", min: 0, max: 200000, step: 5000, hint: "(Hideout/Wardrobe)" },
         { key: "goldenEggBp", label: "Golden Egg Exchange BP", min: 0, max: 20000, step: 5000, hint: "(5k/wk × 4, LIVE)" },
         { key: "goldenEggGCoin", label: "Golden Egg Exchange G-Coin", min: 0, max: 1600, step: 400, hint: "(400/wk × 4, 15d, LIVE)" },
         { key: "christmasDinnerGCoin", label: "Christmas Dinner! G-Coin (Dec 24–31)", min: 0, max: 500, step: 100 },
@@ -470,7 +477,7 @@
       const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 45500 : 0);
       const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
 
-      const totalBp = (state.weeklySupplyWeeks * 23000) + state.eventBp + state.matchBp + state.goldenEggBp + passBp + customBp;
+      const totalBp = (state.weeklySupplyWeeks * 23000) + state.checkinBp + state.demolitionBp + state.weaponVaultBp + state.matchBp + state.goldenEggBp + passBp + customBp;
       const bpTickets = Math.min(50, Math.floor(totalBp / 10000));
 
       const availableGCoin = state.goldenEggGCoin + state.christmasDinnerGCoin + state.heatwaveGCoin + passGCoin + customGCoin;
@@ -530,7 +537,8 @@
       const units = {
         invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok",
         weeklyEventTickets: " tix", decCheckinTickets: " tix", bornToSurviveTickets: " tix",
-        weeklySupplyWeeks: " wks", eventBp: " BP", matchBp: " BP",
+        weeklySupplyWeeks: " wks", checkinBp: " BP", demolitionBp: " BP",
+        weaponVaultBp: " BP", matchBp: " BP",
         goldenEggBp: " BP", goldenEggGCoin: " G",
         christmasDinnerGCoin: " G", heatwaveGCoin: " G"
       };
@@ -646,6 +654,7 @@
           </div>
           <div class="mono subtitle" style="margin-top:3px;">${item.date}</div>
           <div class="subtitle" style="margin-top:3px;">${item.detail}</div>
+          ${item.url ? `<div style="margin-top:6px;"><a href="${item.url}" target="_blank" rel="noopener noreferrer" class="badge" style="display:inline-block;text-decoration:none;">Open Golden Egg Event ↗</a></div>` : ""}
         `;
         list.appendChild(row);
       });
@@ -670,6 +679,7 @@
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (${res.bpTickets}/50 store BP cap)`,
         `• G-Coin: ${res.availableGCoin} available - ${res.stepCost} Step-Ups = ${res.gCoinRemaining} remaining`,
         `• Step-Up Toggles: ${activeSteps} | Passes: ${passes}`,
+        `• BP Breakdown: Check-ins ${state.checkinBp.toLocaleString()} | Demo ${state.demolitionBp.toLocaleString()} | Vault ${state.weaponVaultBp.toLocaleString()} | Match/Dupe ${state.matchBp.toLocaleString()}`,
         `• Golden Egg Web Event: +${state.goldenEggBp.toLocaleString()} BP, +${state.goldenEggGCoin} G`,
         `• Extra Inputs: +${state.extraTickets} tix, +${state.extraBp} BP, +${state.extraGCoin} G | Custom: ${customLine}`
       ].join("\n");
