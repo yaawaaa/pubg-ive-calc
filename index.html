@@ -428,32 +428,57 @@
   </div>
 
   <div id="syncModal" class="copy-modal hidden">
-    <div class="copy-box stack">
+    <div class="copy-box stack" style="max-height:90vh;overflow-y:auto;">
       <div class="row-between">
         <strong style="font-size:14px;">Sync Between iPhone &amp; PC</strong>
         <button id="closeSyncModal" type="button" class="btn btn-sm">Close</button>
       </div>
+
       <div>
-        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">1. Send from this device</div>
-        <p class="subtitle" style="margin-bottom:6px;">Open the Sync Link on PC, or paste the Sync Code inside your iPhone Home Screen app.</p>
-        <div class="btn-row">
-          <button id="btnCopySyncLink" type="button" class="btn btn-primary" style="flex:1;">Copy Sync Link</button>
-          <button id="btnCopySyncCode" type="button" class="btn" style="flex:1;">Copy Sync Code</button>
+        <div class="row-between" style="margin-bottom:4px;">
+          <strong style="font-size:12px;">Private GitHub Gist Auto-Sync</strong>
+          <span id="gistStatusBadge" class="badge">Not connected</span>
         </div>
-        <input id="syncOutPreview" type="text" readonly class="inp mono" style="font-size:12px;" />
+        <p class="subtitle" style="margin-bottom:6px;">Paste a GitHub token with <strong>Gists (Read &amp; write)</strong> permission once on each device. Stored only on your device.</p>
+        <input id="gistTokenInput" type="password" autocomplete="off" placeholder="github_pat_... or ghp_..." class="inp mono" style="font-size:12px;" />
+        <div id="gistIdRow" class="subtitle mono hidden" style="margin-top:4px;"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="btnGistConnect" type="button" class="btn btn-primary" style="flex:1;">Save &amp; Sync Now</button>
+          <button id="btnGistDisconnect" type="button" class="btn hidden">Disconnect</button>
+        </div>
       </div>
-      <div class="divider">
-        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">2. Load on this device</div>
-        <input id="syncInInput" type="text" placeholder="Paste Sync Link or IVE1:... code here" class="inp mono" style="font-size:12px;" />
-        <button id="btnLoadSync" type="button" class="btn btn-primary" style="width:100%;margin-top:8px;">Load Synced Progress</button>
-      </div>
+
+      <details class="divider">
+        <summary>
+          <span>Manual Sync Link / Code (No Token)</span>
+          <span class="subtitle" style="margin:0;">Tap</span>
+        </summary>
+        <div class="stack" style="margin-top:10px;">
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Send from this device</div>
+            <div class="btn-row">
+              <button id="btnCopySyncLink" type="button" class="btn btn-primary" style="flex:1;">Copy Sync Link</button>
+              <button id="btnCopySyncCode" type="button" class="btn" style="flex:1;">Copy Sync Code</button>
+            </div>
+            <input id="syncOutPreview" type="text" readonly class="inp mono" style="font-size:12px;" />
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Load on this device</div>
+            <input id="syncInInput" type="text" placeholder="Paste Sync Link or IVE1:... code here" class="inp mono" style="font-size:12px;" />
+            <button id="btnLoadSync" type="button" class="btn btn-primary" style="width:100%;margin-top:8px;">Load Synced Progress</button>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "pubg_the_squad_ive_calc_v5";
+    const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
+    const GIST_FILENAME = "pubg-ive-calc-state.json";
 
     const DEFAULT_STATE = {
+      updatedAt: 0,
       invTickets: 4,
       openedPulls: 0,
       ownedTokens: 16,
@@ -780,7 +805,11 @@
       };
     }
 
-    function updateAll() {
+    function updateAll(markDirty = true) {
+      if (markDirty) {
+        state.updatedAt = Date.now();
+        scheduleCloudPush();
+      }
       saveState();
 
       const units = {
@@ -985,7 +1014,9 @@
         `;
         row.querySelector("input").addEventListener("change", (e) => {
           state.doneTimeline[item.id] = e.target.checked;
+          state.updatedAt = Date.now();
           saveState();
+          scheduleCloudPush();
           renderTimeline();
         });
         list.appendChild(row);
@@ -1174,11 +1205,220 @@
       return `IVE1:${encodeSyncToken(state)}`;
     }
 
+    // --- Private GitHub Gist Auto-Sync ---
+    let gistCfg = loadGistCfg();
+    let syncPushTimer = null;
+    let isSyncing = false;
+
+    function loadGistCfg() {
+      try {
+        const raw = localStorage.getItem(GIST_CFG_KEY);
+        if (!raw) return { token: "", gistId: "" };
+        const p = JSON.parse(raw);
+        return { token: String(p.token || ""), gistId: String(p.gistId || "") };
+      } catch {
+        return { token: "", gistId: "" };
+      }
+    }
+
+    function saveGistCfg() {
+      try { localStorage.setItem(GIST_CFG_KEY, JSON.stringify(gistCfg)); } catch {}
+    }
+
+    function setSyncUi(statusLabel, badgeClass = "badge", btnText = "Sync") {
+      const badge = document.getElementById("gistStatusBadge");
+      const btn = document.getElementById("btnSync");
+      if (badge) { badge.textContent = statusLabel; badge.className = badgeClass; }
+      if (btn) btn.textContent = btnText;
+      const idRow = document.getElementById("gistIdRow");
+      const discBtn = document.getElementById("btnGistDisconnect");
+      if (idRow) {
+        if (gistCfg.gistId) {
+          idRow.textContent = `Private Gist: ${gistCfg.gistId}`;
+          idRow.classList.remove("hidden");
+        } else {
+          idRow.classList.add("hidden");
+        }
+      }
+      if (discBtn) discBtn.classList.toggle("hidden", !gistCfg.token);
+    }
+
+    function gistHeaders(token) {
+      return {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      };
+    }
+
+    function normalizeState(parsed) {
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
+        renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
+        checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
+        supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
+        customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : [],
+        doneTimeline: parsed.doneTimeline && typeof parsed.doneTimeline === "object" ? parsed.doneTimeline : {}
+      };
+    }
+
+    async function findOrCreateGist() {
+      const listRes = await fetch("https://api.github.com/gists?per_page=100", {
+        headers: gistHeaders(gistCfg.token),
+        cache: "no-store"
+      });
+      if (!listRes.ok) throw new Error(`GitHub ${listRes.status}`);
+      const gists = await listRes.json();
+      const existing = gists.find((g) => g.files && g.files[GIST_FILENAME]);
+      if (existing) {
+        gistCfg.gistId = existing.id;
+        saveGistCfg();
+        return existing.id;
+      }
+      const createRes = await fetch("https://api.github.com/gists", {
+        method: "POST",
+        headers: gistHeaders(gistCfg.token),
+        body: JSON.stringify({
+          description: "PUBG THE SQUAD (IVE) Calculator State",
+          public: false,
+          files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
+        })
+      });
+      if (!createRes.ok) throw new Error(`Create Gist ${createRes.status}`);
+      const created = await createRes.json();
+      gistCfg.gistId = created.id;
+      saveGistCfg();
+      return created.id;
+    }
+
+    async function pushToGist(quiet = true) {
+      if (!gistCfg.token || !navigator.onLine) {
+        if (gistCfg.token && !navigator.onLine) setSyncUi("Offline (saved locally)", "badge badge-warn", "Sync !");
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncUi("Saving...", "badge", "Sync ↻");
+      try {
+        if (!gistCfg.gistId) await findOrCreateGist();
+        const res = await fetch(`https://api.github.com/gists/${gistCfg.gistId}`, {
+          method: "PATCH",
+          headers: gistHeaders(gistCfg.token),
+          body: JSON.stringify({
+            files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
+          })
+        });
+        if (!res.ok) throw new Error(`Save ${res.status}`);
+        const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setSyncUi(`Synced at ${t}`, "badge badge-ok", "Sync ✓");
+        if (!quiet) showToast("Synced to private GitHub Gist!");
+      } catch (err) {
+        setSyncUi(`Error (${err.message})`, "badge badge-warn", "Sync !");
+        if (!quiet) showToast(`Sync failed: ${err.message}`);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullFromGist(quiet = true) {
+      if (!gistCfg.token) {
+        setSyncUi("Not connected", "badge", "Sync");
+        return;
+      }
+      if (!navigator.onLine) {
+        setSyncUi("Offline (saved locally)", "badge badge-warn", "Sync !");
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncUi("Checking GitHub...", "badge", "Sync ↻");
+      try {
+        if (!gistCfg.gistId) await findOrCreateGist();
+        const res = await fetch(`https://api.github.com/gists/${gistCfg.gistId}`, {
+          headers: gistHeaders(gistCfg.token),
+          cache: "no-store"
+        });
+        if (res.status === 404) {
+          gistCfg.gistId = "";
+          saveGistCfg();
+          await findOrCreateGist();
+          isSyncing = false;
+          return pushToGist(quiet);
+        }
+        if (!res.ok) throw new Error(`GitHub ${res.status}`);
+        const data = await res.json();
+        const file = data.files && data.files[GIST_FILENAME];
+        let remote = null;
+        if (file) {
+          const text = file.truncated && file.raw_url
+            ? await (await fetch(file.raw_url, { cache: "no-store" })).text()
+            : file.content;
+          remote = JSON.parse(text);
+        }
+        const remoteTs = Number((remote && remote.updatedAt) || 0);
+        const localTs = Number(state.updatedAt || 0);
+        isSyncing = false;
+
+        if (remote && remoteTs > localTs) {
+          state = normalizeState(remote);
+          saveState();
+          buildControls();
+          renderTimeline();
+          updateAll(false);
+          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          setSyncUi(`Pulled at ${t}`, "badge badge-ok", "Sync ✓");
+          if (!quiet) showToast("Loaded latest progress from GitHub!");
+        } else if (localTs > remoteTs) {
+          await pushToGist(quiet);
+        } else {
+          const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          setSyncUi(`Synced at ${t}`, "badge badge-ok", "Sync ✓");
+          if (!quiet) showToast("Already up to date!");
+        }
+      } catch (err) {
+        isSyncing = false;
+        setSyncUi(`Error (${err.message})`, "badge badge-warn", "Sync !");
+        if (!quiet) showToast(`Sync failed: ${err.message}`);
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!gistCfg.token) return;
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => { pushToGist(true); }, 1200);
+    }
+
     function openSyncModal() {
       document.getElementById("syncOutPreview").value = getSyncUrl();
       document.getElementById("syncInInput").value = "";
+      document.getElementById("gistTokenInput").value = gistCfg.token || "";
+      setSyncUi(gistCfg.token ? (navigator.onLine ? "Connected" : "Offline") : "Not connected", gistCfg.token ? "badge badge-ok" : "badge", document.getElementById("btnSync").textContent);
       document.getElementById("syncModal").classList.remove("hidden");
     }
+
+    document.getElementById("btnGistConnect").addEventListener("click", async () => {
+      const tok = document.getElementById("gistTokenInput").value.trim();
+      if (!tok) { showToast("Paste your GitHub token first"); return; }
+      if (tok !== gistCfg.token) gistCfg.gistId = "";
+      gistCfg.token = tok;
+      saveGistCfg();
+      await pullFromGist(false);
+    });
+
+    document.getElementById("btnGistDisconnect").addEventListener("click", () => {
+      gistCfg = { token: "", gistId: "" };
+      saveGistCfg();
+      document.getElementById("gistTokenInput").value = "";
+      setSyncUi("Not connected", "badge", "Sync");
+      showToast("Disconnected from GitHub Gist");
+    });
+
+    window.addEventListener("online", () => { if (gistCfg.token) pullFromGist(true); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && gistCfg.token) pullFromGist(true);
+    });
 
     async function copyTextSafe(text, msg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1248,7 +1488,11 @@
     checkUrlHashSync();
     buildControls();
     renderTimeline();
-    updateAll();
+    updateAll(false);
+    if (gistCfg.token) {
+      setSyncUi("Checking GitHub...", "badge", "Sync ↻");
+      pullFromGist(true);
+    }
   </script>
 </body>
 </html>

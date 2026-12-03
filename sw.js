@@ -1,4 +1,4 @@
-const CACHE_NAME = "pubg-ive-calc-v8";
+const CACHE_NAME = "pubg-ive-calc-v9";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -17,9 +17,10 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first when online so updates show immediately; falls back to cache offline.
+// Network-first for same-origin app files; never cache cross-origin API calls (e.g. api.github.com).
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {
