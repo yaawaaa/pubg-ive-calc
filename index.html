@@ -89,6 +89,7 @@
     .stepper { display: flex; align-items: center; gap: 6px; }
     .step-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; }
     .step-val { min-width: 66px; text-align: right; font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; font-size: 12px; }
+    .step-input { width: 80px; text-align: right; font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; font-size: 12px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); }
     input[type="range"] { width: 100%; accent-color: var(--primary); height: 24px; margin: 0; }
     .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pack-btn { text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); cursor: pointer; }
@@ -389,33 +390,48 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function makeSliderRow({ key, label, min, max, step = 1, hint = "" }) {
+    function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = false }) {
       const wrap = document.createElement("div");
+      const readout = editable
+        ? `<input id="num_${key}" type="number" inputmode="numeric" min="${min}" step="1" class="step-input" />`
+        : `<span id="val_${key}" class="step-val"></span>`;
       wrap.innerHTML = `
         <div class="slider-head">
           <span class="slider-label">${label}${hint ? ` <span class="slider-hint">${hint}</span>` : ""}</span>
           <div class="stepper">
             <button data-dec="${key}" type="button" class="step-btn">-</button>
-            <span id="val_${key}" class="step-val"></span>
+            ${readout}
             <button data-inc="${key}" type="button" class="step-btn">+</button>
           </div>
         </div>
         <input id="rng_${key}" type="range" min="${min}" max="${max}" step="${step}" />
       `;
       const rng = wrap.querySelector(`#rng_${key}`);
-      rng.value = state[key];
+      rng.value = Math.min(max, state[key]);
       rng.addEventListener("input", (e) => {
         state[key] = Number(e.target.value);
         updateAll();
       });
+      if (editable) {
+        const num = wrap.querySelector(`#num_${key}`);
+        num.value = state[key];
+        num.addEventListener("input", (e) => {
+          state[key] = Math.max(min, Math.floor(Number(e.target.value) || 0));
+          rng.value = Math.min(max, state[key]);
+          updateAll();
+        });
+        num.addEventListener("blur", () => {
+          num.value = state[key];
+        });
+      }
       wrap.querySelector(`[data-dec="${key}"]`).addEventListener("click", () => {
         state[key] = Math.max(min, state[key] - step);
-        rng.value = state[key];
+        rng.value = Math.min(max, state[key]);
         updateAll();
       });
       wrap.querySelector(`[data-inc="${key}"]`).addEventListener("click", () => {
-        state[key] = Math.min(max, state[key] + step);
-        rng.value = state[key];
+        state[key] = editable ? state[key] + step : Math.min(max, state[key] + step);
+        rng.value = Math.min(max, state[key]);
         updateAll();
       });
       return wrap;
@@ -425,10 +441,10 @@
       const prog = document.getElementById("progressControls");
       prog.innerHTML = "";
       [
-        { key: "invTickets", label: "Tickets in Inventory Now", min: 0, max: 60 },
-        { key: "openedPulls", label: "Pulls Already Opened", min: 0, max: 120 },
-        { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000 },
-        { key: "currentBp", label: "Current BP Owned Now", min: 0, max: 200000, step: 500 }
+        { key: "invTickets", label: "Tickets in Inventory Now", min: 0, max: 60, editable: true },
+        { key: "openedPulls", label: "Pulls Already Opened", min: 0, max: 120, editable: true },
+        { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000, editable: true },
+        { key: "currentBp", label: "Current BP Owned Now", min: 0, max: 200000, step: 500, editable: true }
       ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
 
       const stepGrid = document.getElementById("stepUpGrid");
@@ -544,9 +560,11 @@
       };
       Object.entries(units).forEach(([k, u]) => {
         const span = document.getElementById(`val_${k}`);
+        const num = document.getElementById(`num_${k}`);
         const rng = document.getElementById(`rng_${k}`);
         if (span) span.textContent = Number(state[k]).toLocaleString() + u;
-        if (rng) rng.value = state[k];
+        if (num && document.activeElement !== num) num.value = state[k];
+        if (rng) rng.value = Math.min(Number(rng.max), state[k]);
       });
 
       STEP_PACKS.forEach((p) => {
