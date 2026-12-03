@@ -326,6 +326,7 @@
       invTickets: 4,
       openedPulls: 0,
       ownedTokens: 16,
+      currentBp: 0,
       step1: false,
       step2: true,
       step3: false,
@@ -338,7 +339,6 @@
       checkinBp: 10000,
       demolitionBp: 5000,
       weaponVaultBp: 0,
-      matchBp: 20000,
       goldenEggBp: 20000,
       goldenEggGCoin: 1600,
       christmasDinnerGCoin: 500,
@@ -427,7 +427,8 @@
       [
         { key: "invTickets", label: "Tickets in Inventory Now", min: 0, max: 60 },
         { key: "openedPulls", label: "Pulls Already Opened", min: 0, max: 120 },
-        { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000 }
+        { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000 },
+        { key: "currentBp", label: "Current BP Owned Now", min: 0, max: 200000, step: 500 }
       ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
 
       const stepGrid = document.getElementById("stepUpGrid");
@@ -461,7 +462,6 @@
         { key: "checkinBp", label: "Dec Check-ins BP", min: 0, max: 10000, step: 2500, hint: "(2.5k/wk × 4)" },
         { key: "demolitionBp", label: "Demolition Veteran BP", min: 0, max: 5000, step: 5000, hint: "(1 match 3+ min)" },
         { key: "weaponVaultBp", label: "Weapon Vault BP", min: 0, max: 30000, step: 500, hint: "(10 Rookie skins)" },
-        { key: "matchBp", label: "Match & Dupe BP", min: 0, max: 200000, step: 5000, hint: "(Hideout/Wardrobe)" },
         { key: "goldenEggBp", label: "Golden Egg Exchange BP", min: 0, max: 20000, step: 5000, hint: "(5k/wk × 4, LIVE)" },
         { key: "goldenEggGCoin", label: "Golden Egg Exchange G-Coin", min: 0, max: 1600, step: 400, hint: "(400/wk × 4, 15d, LIVE)" },
         { key: "christmasDinnerGCoin", label: "Christmas Dinner! G-Coin (Dec 24–31)", min: 0, max: 500, step: 100 },
@@ -477,7 +477,7 @@
       const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 45500 : 0);
       const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
 
-      const totalBp = (state.weeklySupplyWeeks * 23000) + state.checkinBp + state.demolitionBp + state.weaponVaultBp + state.matchBp + state.goldenEggBp + passBp + customBp;
+      const totalBp = state.currentBp + (state.weeklySupplyWeeks * 23000) + state.checkinBp + state.demolitionBp + state.weaponVaultBp + state.goldenEggBp + passBp + customBp;
       const bpTickets = Math.min(50, Math.floor(totalBp / 10000));
 
       const availableGCoin = state.goldenEggGCoin + state.christmasDinnerGCoin + state.heatwaveGCoin + passGCoin + customGCoin;
@@ -535,10 +535,10 @@
       saveState();
 
       const units = {
-        invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok",
+        invTickets: " tix", openedPulls: " pulls", ownedTokens: " tok", currentBp: " BP",
         weeklyEventTickets: " tix", decCheckinTickets: " tix", bornToSurviveTickets: " tix",
         weeklySupplyWeeks: " wks", checkinBp: " BP", demolitionBp: " BP",
-        weaponVaultBp: " BP", matchBp: " BP",
+        weaponVaultBp: " BP",
         goldenEggBp: " BP", goldenEggGCoin: " G",
         christmasDinnerGCoin: " G", heatwaveGCoin: " G"
       };
@@ -674,12 +674,12 @@
       return [
         "PUBG PC — THE SQUAD (IVE) Progress Update",
         `• Projected Total Pulls: ${res.totalPulls} / 85 (Tickets Ready: ${res.ticketsToOpen}, Milestone Bonus: +${res.milestoneBonus})`,
-        `• Current Inventory: ${state.invTickets} tickets | Opened Pulls: ${state.openedPulls} | Tokens Owned: ${state.ownedTokens}`,
+        `• Current Inventory: ${state.invTickets} tickets | Opened Pulls: ${state.openedPulls} | Tokens Owned: ${state.ownedTokens} | Current BP: ${state.currentBp.toLocaleString()}`,
         `• Projected Tokens Left: ${res.totalTokensAfterTrade} (Trade Mode: ${state.tradeMode}, +${res.tokenTrades} pulls)`,
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (${res.bpTickets}/50 store BP cap)`,
         `• G-Coin: ${res.availableGCoin} available - ${res.stepCost} Step-Ups = ${res.gCoinRemaining} remaining`,
         `• Step-Up Toggles: ${activeSteps} | Passes: ${passes}`,
-        `• BP Breakdown: Check-ins ${state.checkinBp.toLocaleString()} | Demo ${state.demolitionBp.toLocaleString()} | Vault ${state.weaponVaultBp.toLocaleString()} | Match/Dupe ${state.matchBp.toLocaleString()}`,
+        `• BP Breakdown: Current ${state.currentBp.toLocaleString()} | Check-ins ${state.checkinBp.toLocaleString()} | Demo ${state.demolitionBp.toLocaleString()} | Vault ${state.weaponVaultBp.toLocaleString()}`,
         `• Golden Egg Web Event: +${state.goldenEggBp.toLocaleString()} BP, +${state.goldenEggGCoin} G`,
         `• Extra Inputs: +${state.extraTickets} tix, +${state.extraBp} BP, +${state.extraGCoin} G | Custom: ${customLine}`
       ].join("\n");
