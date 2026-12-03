@@ -1,5 +1,5 @@
-const CACHE_NAME = "pubg-ive-calc-v14";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE_NAME = "pubg-ive-calc-v15";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./favicon-32.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
