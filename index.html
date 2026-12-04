@@ -242,13 +242,6 @@
       </div>
     </header>
 
-    <div class="btn-row">
-      <button data-preset="two_an_yujins" type="button" class="btn btn-primary preset-btn">Two An Yujins</button>
-      <button data-preset="f2p" type="button" class="btn preset-btn">100% F2P</button>
-      <button data-preset="passes" type="button" class="btn preset-btn">With Both Passes</button>
-      <button data-preset="passes_step3" type="button" class="btn preset-btn">Passes + Step 3</button>
-    </div>
-
     <div class="tabs">
       <button id="tabOverview" data-tab="overview" type="button" class="tab-btn active">Summary</button>
       <button id="tabPlan" data-tab="plan" type="button" class="tab-btn">Plan</button>
@@ -1538,30 +1531,6 @@
       renderTimeline();
       updateAll();
       showToast("Reset to verified defaults");
-    });
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const p = btn.dataset.preset;
-        state.step1 = false; state.step2 = true; state.step4 = false; state.gcoinDrawMode = "max";
-        if (p === "two_an_yujins") {
-          state.invTickets = Math.max(state.invTickets, 6);
-          state.currentBp = Math.max(state.currentBp, 26699);
-          state.currentGCoin = 625;
-          state.spendStage1OriginalIve = true;
-          state.additionalDrops = true;
-          state.novIveCargoComp = true;
-          state.novIveUniqueItems = Math.max(state.novIveUniqueItems, 2);
-          state.passPgc = true; state.passFestive = true; state.step3 = true;
-        } else if (p === "f2p") {
-          state.spendStage1OriginalIve = false;
-          state.passPgc = false; state.passFestive = false; state.step3 = false;
-        } else {
-          state.spendStage1OriginalIve = false;
-          state.passPgc = true; state.passFestive = true; state.step3 = true;
-        }
-        updateAll();
-      });
     });
 
     document.querySelectorAll(".gmode-btn").forEach((b) => {
