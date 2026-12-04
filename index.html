@@ -126,6 +126,18 @@
     .pill-toggle strong { display: block; color: var(--text); font-size: 12px; }
     .pill-toggle.active { border-color: var(--primary); background: var(--badge-bg); color: var(--text); }
     .pill-toggle-sm { text-align: center; padding: 7px 4px; font-weight: 600; }
+    .todo-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card-2); cursor: pointer;
+    }
+    .todo-row.done { opacity: 0.52; }
+    .todo-row.done .todo-title { text-decoration: line-through; }
+    .todo-left { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .todo-left input { width: 17px; height: 17px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+    .todo-title { font-size: 12px; font-weight: 600; color: var(--text); }
+    .todo-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .todo-reward { font-size: 11px; font-weight: 700; color: var(--primary); white-space: nowrap; flex-shrink: 0; }
     .check-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
     .check-row input { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
     .seg-row { display: flex; gap: 6px; }
@@ -252,13 +264,11 @@
     <!-- TAB 1: SUMMARY -->
     <main id="panelOverview">
       <section class="card" style="padding:12px 14px;">
-        <details open>
-          <summary>
-            <span>Total Tickets for Both IVE Collabs &amp; Owned Items</span>
-            <span id="lblDualTicketsBadge" class="mono subtitle" style="margin:0;">45 Original • 85+ THE SQUAD</span>
-          </summary>
-          <div id="dualTicketSummary" class="subtitle stack" style="margin-top:10px;"></div>
-        </details>
+        <div class="row-between" style="margin-bottom:8px;">
+          <h2 class="card-head" style="margin:0;">Checklist &amp; Totals Snapshot</h2>
+          <span id="lblDualTicketsBadge" class="mono subtitle" style="margin:0;">0 / 22 Done</span>
+        </div>
+        <div id="dualTicketSummary" class="subtitle stack" style="margin-top:0;"></div>
       </section>
 
       <section class="card stack" style="padding:12px 14px;">
@@ -279,7 +289,7 @@
       </section>
 
       <section class="card">
-        <h2 class="card-head">G-Coin Overlap &amp; Claim Timing</h2>
+        <h2 class="card-head">G-Coin Timing &amp; Claim Plan</h2>
         <div id="gcoinWindowNote" class="subtitle" style="margin-top:0;"></div>
         <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
           <summary>
@@ -303,8 +313,8 @@
 
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">Two An Yujins Action Plan (Philippine Time)</h2>
-          <span class="subtitle" style="margin:0;">Check off each step</span>
+          <h2 class="card-head" style="margin:0;">Action Plan Checklist (Philippine Time)</h2>
+          <span class="subtitle" style="margin:0;">Check off when done</span>
         </div>
         <div id="planStepsList" class="stack"></div>
       </section>
@@ -325,7 +335,7 @@
       <section class="card">
         <div class="row-between" style="margin-bottom:12px;">
           <h2 class="card-head" style="margin:0;">1. Current Inventory &amp; Wallet</h2>
-          <span class="subtitle" style="margin:0;">Tap numbers to edit</span>
+          <span class="subtitle" style="margin:0;">Enter what you own right now</span>
         </div>
         <div id="progressControls" class="stack"></div>
       </section>
@@ -333,13 +343,13 @@
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <h2 class="card-head" style="margin:0;">2. Step-Up Packs &amp; Single Draws</h2>
-          <span class="subtitle" style="margin:0;">Step 1 in inventory</span>
+          <span class="subtitle" style="margin:0;">Turn on packs you plan to buy</span>
         </div>
         <div id="stepUpGrid" class="step-grid"></div>
         <label class="check-row" style="margin-top:8px;padding:8px 10px;">
           <div>
-            <div style="font-size:12px;font-weight:600;">Reserve 3,750 G-Coin for Original IVE Step 4 (Stage 1)</div>
-            <div class="subtitle" style="margin:0;">If both Original IVE Imprints are unique members, December 9 gives 3,500 G-Coin total and Step 4 needs only 250 from Golden Egg Week 1 (500 Direct Top-Up becomes optional!)</div>
+            <div style="font-size:12px;font-weight:600;">Reserve 3,750 G-Coin for Original IVE Step 4</div>
+            <div class="subtitle" style="margin:0;">Subtracts 3,750 G-Coin from your available pool if saving for Stage 1</div>
           </div>
           <input id="chkStage1OriginalIve" type="checkbox" />
         </label>
@@ -360,21 +370,29 @@
       </section>
 
       <section class="card stack">
-        <h2 class="card-head" style="margin-bottom:0;">3. Passes &amp; Token Trades</h2>
+        <h2 class="card-head" style="margin-bottom:0;">3. Optional Passes &amp; November IVE Rewards</h2>
         <label class="check-row">
           <div>
             <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
-            <div class="subtitle">Ends December 16 (Fantasy missions only) &bull; +69,000 remaining BP &amp; +300 Premium G-Coin (+100 Level 9 Free claimed)</div>
+            <div class="subtitle">Ends December 16 &bull; +78,500 BP &amp; +400 G-Coin (100 Free + 300 Premium)</div>
           </div>
           <input id="chkPassPgc" type="checkbox" />
         </label>
         <label class="check-row">
           <div>
             <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
-            <div class="subtitle">Ends December 30 &bull; +41,000 remaining BP &amp; +500 G-Coin (100 Free + 400 Premium on Track 3)</div>
+            <div class="subtitle">Ends December 30 &bull; +44,000 BP &amp; +500 G-Coin (Track 3: 100 Free + 400 Premium)</div>
           </div>
           <input id="chkPassFestive" type="checkbox" />
         </label>
+        <label class="check-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;">November IVE Pull Reward (Purchased Before December 2)</div>
+            <div class="subtitle">Starts December 9 &bull; +10 THE SQUAD tickets &amp; +1,000 G-Coin (7-day expiry)</div>
+          </div>
+          <input id="chkNovIveComp" type="checkbox" />
+        </label>
+        <div id="eventSliders" class="stack divider" style="margin-top:2px;"></div>
         <div class="divider">
           <div class="row-between" style="font-size:12px;margin-bottom:8px;">
             <span>Trade Earned Tokens (200 tokens = 1 ticket, +15 tokens back)</span>
@@ -389,7 +407,7 @@
       </section>
 
       <section class="card">
-        <h2 class="card-head">4. Custom / Missed Events</h2>
+        <h2 class="card-head">4. Custom / Extra Adjustments</h2>
         <div class="inp-grid-3">
           <label style="font-size:12px;color:var(--muted);">
             Extra Tickets
@@ -419,94 +437,90 @@
       </section>
     </main>
 
-    <!-- TAB 4: EVENTS -->
+    <!-- TAB 4: EVENTS (PURE TO-DO CHECKLIST) -->
     <main id="panelEvents" class="hidden">
+      <section class="card" style="padding:10px 14px;background:var(--badge-bg);border-color:var(--primary);">
+        <div style="font-size:12px;font-weight:700;">Free Events To-Do Checklist</div>
+        <div class="subtitle" style="margin:2px 0 0;">Unchecked = still to claim. Check <strong>Done</strong> when you finish or claim an item in-game (then update My Stats).</div>
+      </section>
+
       <section class="card stack">
         <div class="row-between">
-          <h2 class="card-head" style="margin:0;">1. Golden Egg Event</h2>
+          <h2 class="card-head" style="margin:0;">1. Golden Egg Weekly Exchange</h2>
           <a href="https://pubg.com/en/events/2026goldenegg" target="_blank" rel="noopener noreferrer" class="badge" style="text-decoration:none;">Golden Egg ↗</a>
         </div>
-        <div>
-          <div class="row-between" style="font-size:12px;">
-            <strong>Weekly Exchange (Thursday 10:00 AM reset)</strong>
-            <span id="lblGoldenEgg" class="mono subtitle" style="margin:0;"></span>
-          </div>
-          <div id="goldenEggGrid" class="week-grid"></div>
-          <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
-            <summary>
-              <span>Golden Egg Tracker &amp; 28-Day Calendar</span>
-              <span id="lblEggBalanceSummary" class="mono subtitle" style="margin:0;">0 Golden Eggs</span>
-            </summary>
-            <div class="stack" style="margin-top:10px;">
-              <div id="eggBalanceControl"></div>
-              <label class="check-row" style="padding:8px 10px;">
-                <div>
-                  <div style="font-size:12px;font-weight:600;">Include Today's Remaining Check-in and Play Missions</div>
-                  <div id="lblEggTodayHint" class="subtitle" style="margin:0;">Uncheck if you already claimed today's Golden Eggs into your balance</div>
-                </div>
-                <input id="chkEggIncludeToday" type="checkbox" />
-              </label>
+        <div class="row-between" style="font-size:12px;margin-top:0;">
+          <span class="subtitle" style="margin:0;">Thursday 10:00 AM Philippine Time reset</span>
+          <span id="lblGoldenEgg" class="mono subtitle" style="margin:0;"></span>
+        </div>
+        <div id="goldenEggGrid" class="stack"></div>
+        <details style="margin-top:4px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+          <summary>
+            <span>Golden Egg Tracker &amp; 28-Day Calendar</span>
+            <span id="lblEggBalanceSummary" class="mono subtitle" style="margin:0;">0 Golden Eggs</span>
+          </summary>
+          <div class="stack" style="margin-top:10px;">
+            <div id="eggBalanceControl"></div>
+            <label class="check-row" style="padding:8px 10px;">
               <div>
-                <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Daily Erangel Play Count Mission</div>
-                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
-                  <button data-eggplay="0" type="button" class="seg-btn eggplay-btn">0 Matches (+0 per day)</button>
-                  <button data-eggplay="100" type="button" class="seg-btn eggplay-btn">1 Match (+100 per day)</button>
-                  <button data-eggplay="200" type="button" class="seg-btn eggplay-btn">3 Matches (+200 per day)</button>
-                  <button data-eggplay="400" type="button" class="seg-btn eggplay-btn">5 Matches (+400 per day)</button>
-                </div>
+                <div style="font-size:12px;font-weight:600;">Include Today's Remaining Check-in and Play Missions</div>
+                <div id="lblEggTodayHint" class="subtitle" style="margin:0;">Uncheck if you already claimed today's Golden Eggs into your balance</div>
               </div>
-              <details style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
-                <summary>
-                  <span>28-Day Check-in Calendar (Tap Days to Skip)</span>
-                  <span id="lblEggDaysActive" class="mono subtitle" style="margin:0;">0 days</span>
-                </summary>
-                <div id="eggCalendarGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px;"></div>
-              </details>
-              <div class="divider">
-                <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Extra Exchange Shop Rewards (Guaranteed)</div>
-                <div id="eggExtraControls" class="stack"></div>
-                <div id="eggSetGrid" class="week-grid" style="margin-top:8px;"></div>
-              </div>
-              <div id="eggTrackerStatus" class="subtitle" style="margin:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);"></div>
-              <div class="subtitle" style="margin:0;">
-                <strong>BP Conversion Tip:</strong> In PUBG PC, the Exchange for BP option in Customize was removed in Update 20.1, and these event outfits go directly to Customize. Redeeming clothing sets or the Golden Egg Emblem does <strong>not</strong> give extra BP — buy all 4 weeks of <strong>400 G-Coin (15-day expiry)</strong> and <strong>5,000 BP</strong> first (2,000 Golden Eggs total), then spend extra Golden Eggs on Hunter's Chests, Polymer, outfits you want to wear, or Lucky Draws.
+              <input id="chkEggIncludeToday" type="checkbox" />
+            </label>
+            <div>
+              <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Daily Erangel Play Count Mission</div>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                <button data-eggplay="0" type="button" class="seg-btn eggplay-btn">0 Matches (+0 per day)</button>
+                <button data-eggplay="100" type="button" class="seg-btn eggplay-btn">1 Match (+100 per day)</button>
+                <button data-eggplay="200" type="button" class="seg-btn eggplay-btn">3 Matches (+200 per day)</button>
+                <button data-eggplay="400" type="button" class="seg-btn eggplay-btn">5 Matches (+400 per day)</button>
               </div>
             </div>
-          </details>
-        </div>
+            <details style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);">
+              <summary>
+                <span>28-Day Check-in Calendar (Tap Days to Skip)</span>
+                <span id="lblEggDaysActive" class="mono subtitle" style="margin:0;">0 days</span>
+              </summary>
+              <div id="eggCalendarGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px;"></div>
+            </details>
+            <div class="divider">
+              <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Extra Exchange Shop Rewards (Guaranteed)</div>
+              <div id="eggExtraControls" class="stack"></div>
+              <div id="eggSetGrid" class="week-grid" style="margin-top:8px;"></div>
+            </div>
+            <div id="eggTrackerStatus" class="subtitle" style="margin:0;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);"></div>
+          </div>
+        </details>
       </section>
 
       <section class="card stack">
-        <h2 class="card-head" style="margin-bottom:0;">2. Weekly Missions &amp; Check-ins</h2>
-        <div>
-          <div class="row-between" style="font-size:12px;">
-            <strong>RENEGADE Missions (+2 tickets per week)</strong>
-            <span id="lblRenegade" class="mono subtitle" style="margin:0;"></span>
-          </div>
-          <div id="renegadeGrid" class="week-grid"></div>
+        <div class="row-between">
+          <h2 class="card-head" style="margin:0;">2. RENEGADE Missions</h2>
+          <span id="lblRenegade" class="mono subtitle" style="margin:0;"></span>
         </div>
-
-        <div class="divider">
-          <div class="row-between" style="font-size:12px;">
-            <strong>December Check-ins (2,500 BP per week)</strong>
-            <span id="lblCheckins" class="mono subtitle" style="margin:0;"></span>
-          </div>
-          <div id="checkinGrid" class="week-grid"></div>
-        </div>
-
-        <div class="divider">
-          <div class="row-between" style="font-size:12px;">
-            <strong>Weekly Supply Resets (+23,000 BP per week)</strong>
-            <span id="lblSupply" class="mono subtitle" style="margin:0;"></span>
-          </div>
-          <div id="supplyGrid" class="week-grid-5"></div>
-        </div>
+        <div id="renegadeGrid" class="stack"></div>
       </section>
 
       <section class="card stack">
-        <h2 class="card-head" style="margin-bottom:0;">3. One-Time Events &amp; Bonus Sliders</h2>
-        <div id="oneTimeGrid" class="week-grid"></div>
-        <div id="eventSliders" class="stack divider"></div>
+        <div class="row-between">
+          <h2 class="card-head" style="margin:0;">3. December Check-ins</h2>
+          <span id="lblCheckins" class="mono subtitle" style="margin:0;"></span>
+        </div>
+        <div id="checkinGrid" class="stack"></div>
+      </section>
+
+      <section class="card stack">
+        <div class="row-between">
+          <h2 class="card-head" style="margin:0;">4. Weekly Supply Resets</h2>
+          <span id="lblSupply" class="mono subtitle" style="margin:0;"></span>
+        </div>
+        <div id="supplyGrid" class="stack"></div>
+      </section>
+
+      <section class="card stack">
+        <h2 class="card-head" style="margin-bottom:0;">5. One-Time &amp; Special Missions</h2>
+        <div id="oneTimeGrid" class="stack"></div>
       </section>
     </main>
   </div>
@@ -571,24 +585,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v8";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v9";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
     const DEFAULT_STATE = {
       updatedAt: 0,
-      invTickets: 6,
+      invTickets: 0,
       openedPulls: 0,
-      ownedTokens: 16,
-      currentBp: 26699,
-      currentGCoin: 625,
+      ownedTokens: 0,
+      currentBp: 0,
+      currentGCoin: 0,
       limitedGCoin: 0,
       limitedGCoinExpiry: "2026-12-18",
       bpBought: 0,
-      spendStage1OriginalIve: true,
+      spendStage1OriginalIve: false,
       step1: false,
-      step2: true,
-      step3: true,
+      step2: false,
+      step3: false,
       step4: false,
       gcoinDrawMode: "max",
       customGCoinDraws: 0,
@@ -599,25 +613,16 @@
       goldenEggChests: 0,
       goldenEggPolymers: 0,
       goldenEggSets: [false, false, false, false],
-      goldenEggWeeks: [true, true, true, true],
-      renegadeWeeks: [true, true, true],
-      checkinWeeks: [true, true, true, true],
-      supplyWeeks: [true, true, true, true, true],
-      bornToSurvive: true,
-      demolitionVet: true,
-      heatwave: true,
-      additionalDrops: true,
-      novIveCargoComp: true,
-      novIveUniqueItems: 2,
-      christmasDinnerGCoin: 500,
-      weaponVaultBp: 0,
-      passPgc: true,
-      passFestive: true,
+      novIveCargoComp: false,
+      novIveUniqueItems: 0,
+      passPgc: false,
+      passFestive: false,
       tradeMode: "all",
       extraTickets: 0,
       extraBp: 0,
       extraGCoin: 0,
       customEvents: [],
+      doneTasks: {},
       doneTimeline: {}
     };
 
@@ -628,12 +633,41 @@
       { id: "step4", label: "Step 4", cost: 3750, tickets: 25, tokens: 100, note: "25 tickets + 100 tokens" }
     ];
 
-    const GOLDEN_EGG_WEEKS = [
-      { title: "Golden Egg Week 1", sub: "December 3 to December 10 • 400 G-Coin + 5,000 BP" },
-      { title: "Golden Egg Week 2", sub: "December 10 to December 17 • 400 G-Coin + 5,000 BP" },
-      { title: "Golden Egg Week 3", sub: "December 17 to December 24 • 400 G-Coin + 5,000 BP" },
-      { title: "Golden Egg Week 4", sub: "December 24 to December 31 • 400 G-Coin + 5,000 BP" }
-    ];
+    const TODO_FREE = {
+      egg: [
+        { id: "egg_0", title: "Golden Egg Week 1", sub: "December 3 to December 10 (9:59 AM)", gcoin: 400, bp: 5000, bucket: "mid", reward: "+400 G-Coin + 5,000 BP" },
+        { id: "egg_1", title: "Golden Egg Week 2", sub: "December 10 to December 17 (9:59 AM)", gcoin: 400, bp: 5000, bucket: "mid", reward: "+400 G-Coin + 5,000 BP" },
+        { id: "egg_2", title: "Golden Egg Week 3", sub: "December 17 to December 24 (9:59 AM)", gcoin: 400, bp: 5000, bucket: "late", reward: "+400 G-Coin + 5,000 BP" },
+        { id: "egg_3", title: "Golden Egg Week 4", sub: "December 24 to December 31 (9:59 AM)", gcoin: 400, bp: 5000, bucket: "late", reward: "+400 G-Coin + 5,000 BP" }
+      ],
+      renegade: [
+        { id: "ren_0", title: "RENEGADE Week 1", sub: "December 2 to December 9", tickets: 2, reward: "+2 tickets" },
+        { id: "ren_1", title: "RENEGADE Week 2", sub: "December 9 to December 16", tickets: 2, reward: "+2 tickets" },
+        { id: "ren_2", title: "RENEGADE Week 3", sub: "December 16 to December 23", tickets: 2, reward: "+2 tickets" }
+      ],
+      checkin: [
+        { id: "chk_0", title: "December Check-in 1", sub: "December 2 to December 9", tickets: 2, bp: 2500, reward: "+2 tickets + 2,500 BP" },
+        { id: "chk_1", title: "December Check-in 2", sub: "December 9 to December 16", tickets: 2, bp: 2500, reward: "+2 tickets + 2,500 BP" },
+        { id: "chk_2", title: "December Check-in 3", sub: "December 16 to December 23", tickets: 0, bp: 2500, reward: "+2,500 BP + 20 Coupons" },
+        { id: "chk_3", title: "Check-in Event 4", sub: "December 23 to December 30", tickets: 0, bp: 2500, reward: "+2,500 BP + Outfits" }
+      ],
+      supply: [
+        { id: "sup_0", title: "Weekly Supply (December 2)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" },
+        { id: "sup_1", title: "Weekly Supply (December 9)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" },
+        { id: "sup_2", title: "Weekly Supply (December 16)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" },
+        { id: "sup_3", title: "Weekly Supply (December 23)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" },
+        { id: "sup_4", title: "Weekly Supply (December 30)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" }
+      ],
+      onetime: [
+        { id: "one_born", title: "Born to SurvIVE", sub: "December 12 to December 24 (10:00 AM)", tickets: 1, reward: "+1 ticket" },
+        { id: "one_demo", title: "Demolition Veteran", sub: "December 2 to December 30 (10:00 AM)", bp: 5000, reward: "+5,000 BP" },
+        { id: "one_drops", title: "Additional Drops (Enter Lobby)", sub: "December 9 to December 16 (10:00 AM)", gcoin: 500, bucket: "mid", reward: "+500 G-Coin (7-day)" },
+        { id: "one_heat", title: "Weekend Heatwave", sub: "December 25 (7:00 PM to 1:00 AM)", gcoin: 300, bucket: "late", reward: "+300 G-Coin (7-day)" },
+        { id: "one_xmas", title: "Christmas Dinner! (20 Spins)", sub: "December 24 to December 31 (10:00 AM)", gcoin: 500, bucket: "late", reward: "+500 G-Coin (7-day)" },
+        { id: "one_vault", title: "Weapon Vault (10 Rookie Skins)", sub: "Event Center > Weapon Vault", bp: 30000, reward: "+30,000 BP" }
+      ]
+    };
+    const ALL_FREE_TODOS = Object.values(TODO_FREE).flat();
     const GOLDEN_EGG_CALENDAR = [
       { date: "2026-12-03", label: "December 3", eggs: 50, note: "Weekday" },
       { date: "2026-12-04", label: "December 4", eggs: 50, note: "Weekday" },
@@ -670,18 +704,6 @@
       { title: "Agent Hopper Set", sub: "Week 3 • 300 Golden Eggs" },
       { title: "Golden Egg Emblem", sub: "Week 4 • 300 Golden Eggs" }
     ];
-    const RENEGADE_WEEKS = [
-      { title: "RENEGADE Week 1", sub: "December 2 to December 9 • +1 ticket remaining" },
-      { title: "RENEGADE Week 2", sub: "December 9 to December 16 • +2 tickets" },
-      { title: "RENEGADE Week 3", sub: "December 16 to December 23 • +2 tickets" }
-    ];
-    const CHECKIN_WEEKS = [
-      { title: "Check-in Week 1", sub: "December 2 to December 9 • 1 ticket + 1,000 BP left" },
-      { title: "Check-in Week 2", sub: "December 9 to December 16 • 2 tickets + 2,500 BP" },
-      { title: "Check-in Week 3", sub: "December 16 to December 23 • 20 Contraband Coupons + 2,500 BP" },
-      { title: "Check-in Week 4", sub: "December 23 to December 30 • Suit + 2,500 BP" }
-    ];
-    const SUPPLY_DATES = ["December 2 (11,000 BP left)", "December 9", "December 16", "December 23", "December 30"];
 
     const TIMELINE_EVENTS = [
       { id: "tl_demo", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T10:00:00+08:00", date: "December 2 to December 30 (10:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ minutes) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault (Casual Mode counts) without losing Veteran Mk14." },
@@ -694,29 +716,29 @@
       { id: "tl_add_drops", start: "2026-12-09T10:00:00+08:00", end: "2026-12-16T10:00:00+08:00", date: "December 9 (10:00 AM) to December 16 (10:00 AM)", title: "Additional Drops: Enter the Lobby", tag: "+500 G-Coin (7-Day Expiry)", url: "https://pubg.com/en/news/11481", urlLabel: "Open Official Notice ↗", detail: "Open to all players: simply enter the in-game lobby once during this window to earn 500 G-Coin (7-day expiry). Use it for Step-Up Pack Step 2 so Golden Egg Week 2 can roll forward to Step 3." },
       { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
       { id: "tl_heat", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM to 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 minutes in this 6-hour PC window (+100 Contraband Coupons)." },
-      { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +41,000 remaining BP (plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
+      { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +44,000 BP (plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
       { id: "tl_squad_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "January 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets, trade tokens for Cargo Tickets, and open Supply Bay." },
       { id: "tl_craft_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "January 11, 2027 (8:00 AM)", title: "Special Crafting Closes", tag: "Token Expiry", detail: "750 = Renegade Emote Set, 500 = ACE32/Helmet/Backpack, 2,000 = Member Set." }
     ];
 
     const ACTION_PLAN_STEPS = [
-      { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (Survival Stage December 2 to 6; Grand Finals December 11 to 13) so you level Event Pass: PGC 2026. Keep leveling Survivor Pass: Festive Fiasco in regular matches, and wait to buy both passes until you finish them." },
-      { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 3 & 4 G-Coin!", detail: "Claim Golden Egg Check-in + 1 Erangel match daily (+400 check-in on December 25, 26, and 27). Redeem 5,000 BP weekly from Golden Egg (do NOT touch Week 3 or Week 4 G-Coin early!). Finish Supply Resets, Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), and Weapon Vault (+30,000 BP)." },
-      { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim December 9 Rewards & Golden Egg Week 1", tag: "2,900 to 3,900 G-Coin + 10 Tickets", detail: "Enter lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin) before December 10 at 9:59 AM, and check your sequential November IVE Rewards (+1,000 G-Coin Cargo + 1,000 G-Coin per unique Member Imprint + 10 THE SQUAD tickets). Note: 2 different Member Imprints = 3,000 G-Coin; 2 identical Imprints = 2,000 G-Coin; Original IVE Weapon Set does not count for Reward 2." },
-      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "If you got 3,500 G-Coin on December 9 (2 unique Imprints), buy Step 4 (3,750 G-Coin) using just Golden Egg Week 1 — no 500 Direct Top-Up needed — and hold Golden Egg Week 2 until December 15 or 16! Otherwise add the 500 Direct Top-Up as backup. Open 16 owned + 25 Step 4 + 2 milestone + 2 crafted tickets (45 new tickets total) to claim An Yujin #1 at 85 pulls, keeping 1,083 leftover tokens for Original IVE Gear Set or Emotes (you already own Weapon Set)." },
-      { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2+ friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
-      { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Buy PGC 2026 Pass", tag: "+69,000 BP & +300 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and buy your finished Event Pass: PGC 2026 ($3.99 USD) strictly before December 16 at 8:00 AM Philippine Time. Verified in-game: +69,000 remaining BP & +300 Premium G-Coin at Level 11 (31+ day validity confirmed when claiming Free Level 9)." },
-      { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or December 23 to claim Golden Egg Week 3 (400 G-Coin) so its 15-day timer stays valid until January 6–7, 2027." },
-      { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (1-Night 6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour window and survive 60 minutes total (spectating teammates counts) for 300 G-Coin and 100 Contraband Coupons." },
-      { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Trigger Stage 2 G-Coin Overlap & Buy Step-Up Packs", tag: "2,575 G-Coin Overlap (-100 Gap)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin). Before December 30 at 8:00 AM: finish Track 3 Level 30 and buy Survivor Pass: Festive Fiasco ($4.99 USD, +41,000 remaining BP & +500 G-Coin: 100 Free + 400 Premium). After Fantasy (+100+ G-Coin if Top 50%) and 20 Christmas Dinner! roulette rolls, buy just one 100 G-Coin Store pack (~$0.99 USD) on December 28 to 29 only if you are still short of 2,675 G-Coin for Step 2 (800) + Step 3 (1,875)." },
-      { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim THE SQUAD An Yujin (#2)", tag: "Stage 2 Complete!", detail: "Convert all BP into 10,000 BP Cargo Tickets, trade remaining tokens (200 = 1 ticket), open Supply Bay before January 6 at 8:00 AM, and select An Yujin #2 at 85 draws! Use leftover tokens before January 11 at 8:00 AM." }
+      { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy Missions", detail: "Lock PUBG Fantasy rosters every Game Day (Grand Finals December 11 to 13) to level Event Pass: PGC 2026. Level Survivor Pass: Festive Fiasco in matches toward Track 3 Level 30." },
+      { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM & Weekly Reset", title: "2. Ongoing Daily & Weekly Check-off Routine", tag: "Save Week 3 & 4 G-Coin!", detail: "Check off Golden Egg Check-in + Erangel matches, Weekly Supply, Check-ins 1–4, RENEGADE (ends December 23), Demolition Veteran, and Weapon Vault as you complete them. Keep Week 3 and Week 4 Golden Egg G-Coin for late December." },
+      { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim Additional Drops, Golden Egg Week 1 & November Rewards", tag: "7-Day & 15-Day G-Coin", detail: "Enter the lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin, 15-day) before December 10 at 9:59 AM, and check November IVE Rewards (+10 THE SQUAD tickets + 1,000 G-Coin Cargo + 1,000 G-Coin per unique Member item)." },
+      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Original IVE Cutoff (Stage 1)", tag: "Original IVE Deadline", detail: "If pulling on Original IVE (for example Step 4 for 3,750 G-Coin to reach 85 draws), open all Original IVE Cargo Tickets and craft Cargo Tickets before December 16 at 8:00 AM. Spend remaining Original IVE Tokens before December 21 at 8:00 AM." },
+      { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2 or more friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
+      { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Decide on PGC 2026 Pass", tag: "+78,500 BP & +400 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and if buying Event Pass: PGC 2026 ($3.99 USD), buy it strictly before December 16 at 8:00 AM." },
+      { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Claim Golden Egg Week 3 (400 G-Coin) on December 22 or 23 so its 15-day timer remains valid into early January." },
+      { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (6-Hour Window)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Survive 60 minutes total (spectating teammates counts) inside this 6-hour PC window for 300 G-Coin and 100 Contraband Coupons." },
+      { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Claim Late December G-Coin & Buy Step-Up Packs", tag: "G-Coin Overlap Window", detail: "Claim Golden Egg Week 4 (+400 G-Coin), finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin), and decide on Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin) before December 30 at 8:00 AM, then buy your THE SQUAD Step-Up Packs." },
+      { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim THE SQUAD Reward", tag: "Final Cutoff!", detail: "Convert BP into 10,000 BP Cargo Tickets, trade remaining tokens (200 = 1 ticket), open Supply Bay before January 6 at 8:00 AM, and spend leftover tokens before January 11 at 8:00 AM." }
     ];
 
     let state = loadState();
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pubg_the_squad_ive_calc_v4");
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         return normalizeState(JSON.parse(raw));
       } catch {
@@ -773,20 +795,28 @@
       return wrap;
     }
 
-    function buildWeekToggleGrid(containerId, items, stateKey) {
+    function buildTodoGroup(containerId, items) {
       const box = document.getElementById(containerId);
       box.innerHTML = "";
-      items.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = `${stateKey}_${idx}`;
-        btn.className = "pill-toggle";
-        btn.innerHTML = `<strong>${item.title}</strong><span>${item.sub}</span>`;
-        btn.addEventListener("click", () => {
-          state[stateKey][idx] = !state[stateKey][idx];
+      items.forEach((item) => {
+        const row = document.createElement("label");
+        row.id = `todo_${item.id}`;
+        row.className = "todo-row";
+        row.innerHTML = `
+          <div class="todo-left">
+            <input type="checkbox" />
+            <div>
+              <div class="todo-title">${item.title}</div>
+              <div class="todo-sub">${item.sub}</div>
+            </div>
+          </div>
+          <span class="todo-reward mono">${item.reward}</span>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          state.doneTasks[item.id] = e.target.checked;
           updateAll();
         });
-        box.appendChild(btn);
+        box.appendChild(row);
       });
     }
 
@@ -875,53 +905,19 @@
         stepGrid.appendChild(btn);
       });
 
-      buildWeekToggleGrid("goldenEggGrid", GOLDEN_EGG_WEEKS, "goldenEggWeeks");
-      buildWeekToggleGrid("renegadeGrid", RENEGADE_WEEKS, "renegadeWeeks");
-      buildWeekToggleGrid("checkinGrid", CHECKIN_WEEKS, "checkinWeeks");
-
-      const sup = document.getElementById("supplyGrid");
-      sup.innerHTML = "";
-      SUPPLY_DATES.forEach((d, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = `supply_${idx}`;
-        btn.className = "pill-toggle pill-toggle-sm";
-        btn.textContent = d;
-        btn.addEventListener("click", () => {
-          state.supplyWeeks[idx] = !state.supplyWeeks[idx];
-          updateAll();
-        });
-        sup.appendChild(btn);
-      });
-
-      const oneTime = document.getElementById("oneTimeGrid");
-      oneTime.innerHTML = "";
-      [
-        { key: "bornToSurvive", title: "Born to SurvIVE", sub: "December 12 to December 24 • +1 ticket" },
-        { key: "demolitionVet", title: "Demolition Veteran", sub: "December 2 to December 30 • +5,000 BP" },
-        { key: "heatwave", title: "Weekend Heatwave", sub: "December 25 • +300 G-Coin (7-day expiry)" },
-        { key: "additionalDrops", title: "Additional Drops (Lobby)", sub: "December 9 to December 16 • +500 G-Coin (7-day expiry)" },
-        { key: "novIveCargoComp", title: "November IVE Pull Reward", sub: "Purchased IVE Cargo before December 2 • +10 tickets & +1,000 G-Coin" }
-      ].forEach((o) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = `btn_${o.key}`;
-        btn.className = "pill-toggle";
-        btn.innerHTML = `<strong>${o.title}</strong><span>${o.sub}</span>`;
-        btn.addEventListener("click", () => {
-          state[o.key] = !state[o.key];
-          updateAll();
-        });
-        oneTime.appendChild(btn);
-      });
+      buildTodoGroup("goldenEggGrid", TODO_FREE.egg);
+      buildTodoGroup("renegadeGrid", TODO_FREE.renegade);
+      buildTodoGroup("checkinGrid", TODO_FREE.checkin);
+      buildTodoGroup("supplyGrid", TODO_FREE.supply);
+      buildTodoGroup("oneTimeGrid", TODO_FREE.onetime);
 
       const evtSliders = document.getElementById("eventSliders");
       evtSliders.innerHTML = "";
-      [
-        { key: "novIveUniqueItems", label: "November IVE Unique Items Owned", min: 0, max: 12, step: 1, hint: "(1,000 G-Coin each, 7-day expiry)" },
-        { key: "christmasDinnerGCoin", label: "Christmas Dinner! G-Coin", min: 0, max: 500, step: 100, hint: "(December 24 to December 31, 7-day expiry)" },
-        { key: "weaponVaultBp", label: "Weapon Vault BP", min: 0, max: 30000, step: 500, hint: "(10 Rookie skins)" }
-      ].forEach((cfg) => evtSliders.appendChild(makeSliderRow(cfg)));
+      evtSliders.appendChild(makeSliderRow({ key: "novIveUniqueItems", label: "November IVE Unique Member Items Owned", min: 0, max: 12, step: 1, hint: "(1,000 G-Coin each)" }));
+    }
+
+    function isTodo(id) {
+      return !state.doneTasks[id];
     }
 
     function calculate() {
@@ -929,36 +925,44 @@
       const customBp = state.customEvents.reduce((s, e) => s + e.bp, 0) + state.extraBp;
       const customGCoin = state.customEvents.reduce((s, e) => s + e.gcoin, 0) + state.extraGCoin;
 
-      const eggCount = state.goldenEggWeeks.filter(Boolean).length;
-      const eggBp = eggCount * 5000;
-      const eggWeek1GCoin = state.goldenEggWeeks[0] ? 400 : 0;
-      const eggWeek2GCoin = state.goldenEggWeeks[1] ? 400 : 0;
+      let eggCount = 0, eggBp = 0, eggWeek1GCoin = 0, eggWeek2GCoin = 0, eggLateGCoin = 0;
+      TODO_FREE.egg.forEach((item) => {
+        if (!isTodo(item.id)) return;
+        eggCount += 1;
+        eggBp += item.bp;
+        if (item.id === "egg_0") eggWeek1GCoin += item.gcoin;
+        else if (item.id === "egg_1") eggWeek2GCoin += item.gcoin;
+        else eggLateGCoin += item.gcoin;
+      });
       const eggMidGCoin = eggWeek1GCoin + eggWeek2GCoin;
-      const eggLateGCoin = ((state.goldenEggWeeks[2] ? 1 : 0) + (state.goldenEggWeeks[3] ? 1 : 0)) * 400;
       const eggGCoin = eggMidGCoin + eggLateGCoin;
 
-      const renegadeTickets = (state.renegadeWeeks[0] ? 1 : 0) + (state.renegadeWeeks[1] ? 2 : 0) + (state.renegadeWeeks[2] ? 2 : 0);
-      const checkinTickets = (state.checkinWeeks[0] ? 1 : 0) + (state.checkinWeeks[1] ? 2 : 0);
-      const checkinBp = (state.checkinWeeks[0] ? 1000 : 0) + (state.checkinWeeks.slice(1).filter(Boolean).length * 2500);
-      const supplyBp = (state.supplyWeeks[0] ? 11000 : 0) + (state.supplyWeeks.slice(1).filter(Boolean).length * 23000);
-      const bornTickets = state.bornToSurvive ? 1 : 0;
-      const demoBp = state.demolitionVet ? 5000 : 0;
-      const heatwaveGCoin = state.heatwave ? 300 : 0;
-      const addDropsGCoin = state.additionalDrops ? 500 : 0;
+      const renegadeTickets = TODO_FREE.renegade.reduce((s, x) => s + (isTodo(x.id) ? x.tickets : 0), 0);
+      const checkinTickets = TODO_FREE.checkin.reduce((s, x) => s + (isTodo(x.id) ? x.tickets : 0), 0);
+      const checkinBp = TODO_FREE.checkin.reduce((s, x) => s + (isTodo(x.id) ? x.bp : 0), 0);
+      const supplyBp = TODO_FREE.supply.reduce((s, x) => s + (isTodo(x.id) ? x.bp : 0), 0);
+
+      const bornTickets = isTodo("one_born") ? 1 : 0;
+      const demoBp = isTodo("one_demo") ? 5000 : 0;
+      const vaultBpTodo = isTodo("one_vault") ? 30000 : 0;
+      const addDropsGCoin = isTodo("one_drops") ? 500 : 0;
+      const heatwaveGCoin = isTodo("one_heat") ? 300 : 0;
+      const xmasGCoinTodo = isTodo("one_xmas") ? 500 : 0;
+
       const compTickets = state.novIveCargoComp ? 10 : 0;
       const compGCoin = (state.novIveCargoComp ? 1000 : 0) + (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000);
 
-      const passBp = (state.passPgc ? 69000 : 0) + (state.passFestive ? 41000 : 0);
-      const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 500 : 0);
+      const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 44000 : 0);
+      const passGCoin = (state.passPgc ? 400 : 0) + (state.passFestive ? 500 : 0);
 
-      const totalBp = state.currentBp + supplyBp + checkinBp + demoBp + state.weaponVaultBp + eggBp + passBp + customBp;
+      const totalBp = state.currentBp + supplyBp + checkinBp + demoBp + vaultBpTodo + eggBp + passBp + customBp;
       const remainingBpCap = Math.max(0, 50 - state.bpBought);
       const bpTickets = Math.min(remainingBpCap, Math.floor(totalBp / 10000));
       const totalBpUsedCap = Math.min(50, state.bpBought + bpTickets);
       const bpRemainder = totalBp - (bpTickets * 10000);
       const bpToNextTicket = bpTickets >= remainingBpCap ? 0 : (10000 - (bpRemainder % 10000));
 
-      const lateDecGCoin = eggLateGCoin + state.christmasDinnerGCoin + heatwaveGCoin;
+      const lateDecGCoin = eggLateGCoin + xmasGCoinTodo + heatwaveGCoin;
       const exp = state.limitedGCoinExpiry || "2026-12-18";
       const limitedBucket = state.limitedGCoin > 0
         ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
@@ -1065,7 +1069,7 @@
         totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
         eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket,
         activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
-        renegadeTickets, checkinTickets, checkinBp, supplyBp,
+        renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpTodo, heatwaveGCoin, xmasGCoinTodo, passBp, passGCoin, customBp, customGCoin,
         rawAvailableGCoin, stage1Spend, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
         eventTickets, stepTickets, directGCoinTickets, customTickets,
         milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade: tokenPool
@@ -1091,7 +1095,7 @@
         currentBp: " BP", currentGCoin: " G-Coin", limitedGCoin: " G-Coin", bpBought: " tickets",
         customGCoinDraws: " pulls",
         goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
-        novIveUniqueItems: " items", christmasDinnerGCoin: " G-Coin", weaponVaultBp: " BP"
+        novIveUniqueItems: " items"
       };
       Object.entries(units).forEach(([k, u]) => {
         const span = document.getElementById(`val_${k}`);
@@ -1105,8 +1109,12 @@
       STEP_PACKS.forEach((p) => {
         document.getElementById(`btn_${p.id}`).className = state[p.id] ? "pack-btn active" : "pack-btn";
       });
-      state.goldenEggWeeks.forEach((on, i) => {
-        document.getElementById(`goldenEggWeeks_${i}`).className = on ? "pill-toggle active" : "pill-toggle";
+      ALL_FREE_TODOS.forEach((item) => {
+        const row = document.getElementById(`todo_${item.id}`);
+        if (!row) return;
+        const done = !!state.doneTasks[item.id];
+        row.className = done ? "todo-row done" : "todo-row";
+        row.querySelector("input").checked = done;
       });
       state.goldenEggSets.forEach((on, i) => {
         const el = document.getElementById(`goldenEggSets_${i}`);
@@ -1116,19 +1124,6 @@
       document.querySelectorAll(".eggplay-btn").forEach((b) => {
         b.className = Number(b.dataset.eggplay) === Number(state.goldenEggPlayTier) ? "seg-btn eggplay-btn active" : "seg-btn eggplay-btn";
       });
-      state.renegadeWeeks.forEach((on, i) => {
-        document.getElementById(`renegadeWeeks_${i}`).className = on ? "pill-toggle active" : "pill-toggle";
-      });
-      state.checkinWeeks.forEach((on, i) => {
-        document.getElementById(`checkinWeeks_${i}`).className = on ? "pill-toggle active" : "pill-toggle";
-      });
-      state.supplyWeeks.forEach((on, i) => {
-        document.getElementById(`supply_${i}`).className = on ? "pill-toggle pill-toggle-sm active" : "pill-toggle pill-toggle-sm";
-      });
-      ["bornToSurvive", "demolitionVet", "heatwave", "additionalDrops", "novIveCargoComp"].forEach((k) => {
-        const el = document.getElementById(`btn_${k}`);
-        if (el) el.className = state[k] ? "pill-toggle active" : "pill-toggle";
-      });
 
       document.getElementById("customGCoinDrawWrap").classList.toggle("hidden", state.gcoinDrawMode !== "custom");
       document.querySelectorAll(".gmode-btn").forEach((b) => {
@@ -1136,6 +1131,7 @@
       });
       document.getElementById("chkPassPgc").checked = state.passPgc;
       document.getElementById("chkPassFestive").checked = state.passFestive;
+      document.getElementById("chkNovIveComp").checked = !!state.novIveCargoComp;
       document.getElementById("chkStage1OriginalIve").checked = !!state.spendStage1OriginalIve;
       document.getElementById("inpExtraTickets").value = state.extraTickets;
       document.getElementById("inpExtraBp").value = state.extraBp;
@@ -1196,21 +1192,20 @@
       } else {
         bpGapBadge.textContent = `${res.bpGapFor85.toLocaleString()} more BP needed`;
         bpGapBadge.className = "mono subtitle text-warn";
-        const afterVault = Math.max(0, res.bpGapFor85 - Math.max(0, 30000 - state.weaponVaultBp));
+        const afterVault = Math.max(0, res.bpGapFor85 - res.vaultBpTodo);
         bpGuideEl.innerHTML = `
           <div><strong>Remaining BP Needed for 85 Pulls:</strong> <span class="mono">${res.bpGapFor85.toLocaleString()} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + state.bpBought}</span> of 50 Store BP tickets).</div>
-          <div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> Disassemble 10 free Rookie skins in Event Center &gt; Weapon Vault (Casual Mode counts) &rarr; drops remaining grind to <span class="mono">${afterVault.toLocaleString()} BP</span>.</div>
-          <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel going for high bot kills and placement (~2,500 to 3,500+ BP per day = ~80,000 to 110,000+ BP by January 6, plus finishes Golden Egg and Christmas Dinner!).</div>
-          <div>&bull; <strong>Workshop / Contraband / Boosts:</strong> Use BP Boost items before Casual matches and recycle duplicate Workshop items or chests.</div>
-          <div>&bull; <strong>Extra G-Coin / Passes Cut BP Needed:</strong> Every <strong>250 G-Coin</strong> from PUBG Fantasy or Christmas Dinner! Roulette removes <strong>10,000 BP</strong> needed; Event Pass PGC 2026 removes <strong>~79,000 BP</strong>; Survivor Pass Festive Fiasco removes <strong>~61,000 BP</strong>.</div>
+          <div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> ${res.vaultBpTodo > 0 ? `Included in your unchecked To-Do events.` : `Checked off / skipped (${afterVault.toLocaleString()} BP needed without it).`}</div>
+          <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
+          <div>&bull; <strong>Optional Passes:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin) and Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin).</div>
         `;
       }
 
       document.getElementById("gcoinWindowNote").innerHTML =
         `G-Coin timing: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> in middle December (7-day and 15-day expiry) &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> in late December (7-day and 15-day expiry)${res.stage1Spend ? ` &bull; <span class="mono">-${res.stage1Spend.toLocaleString()} G-Coin</span> reserved for Original IVE Step 4` : ""}`;
 
-      const passGCoinNow = (state.passPgc ? 300 : 0) + (state.passFestive ? 500 : 0);
-      const extraGNow = state.customEvents.reduce((s, e) => s + e.gcoin, 0) + state.extraGCoin;
+      const passGCoinNow = res.passGCoin;
+      const extraGNow = res.customGCoin;
       const midLimited = res.limitedBucket === "mid" ? state.limitedGCoin : 0;
       const lateLimited = res.limitedBucket === "late" ? state.limitedGCoin : 0;
       const midExpiringEarlyPool = res.eggWeek1GCoin + res.addDropsGCoin + res.compGCoin + midLimited;
@@ -1229,11 +1224,11 @@
       const latePeakPool = res.lateDecGCoin + permLeftAfterStage1 + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
 
       const lateSources = [];
-      if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 claimed December 15 or 16 (${eggWeek2Rollover.toLocaleString()} G-Coin)`);
-      if (state.goldenEggWeeks[2]) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
-      if (state.goldenEggWeeks[3]) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
-      if (state.christmasDinnerGCoin > 0) lateSources.push(`Christmas Dinner! (${state.christmasDinnerGCoin} G-Coin)`);
-      if (state.heatwave) lateSources.push("Weekend Heatwave (300 G-Coin)");
+      if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 rolled forward (${eggWeek2Rollover.toLocaleString()} G-Coin)`);
+      if (isTodo("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
+      if (isTodo("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
+      if (res.xmasGCoinTodo > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinTodo} G-Coin)`);
+      if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
       if (permLeftAfterStage1 > 0) lateSources.push(`Permanent G-Coin (${permLeftAfterStage1.toLocaleString()} G-Coin)`);
       if (lateLimited > 0) lateSources.push(`Limited-Time G-Coin (${lateLimited.toLocaleString()} G-Coin)`);
       if (passGCoinNow > 0) lateSources.push(`Event Passes (${passGCoinNow.toLocaleString()} G-Coin)`);
@@ -1339,21 +1334,20 @@
         ["Custom / Extra Tickets", `+${res.customTickets}`]
       ].map(([l, v]) => `<span style="color:var(--muted);">${l}</span><strong class="mono">${v}</strong>`).join("");
 
-      const uniqueCount = Math.max(0, Number(state.novIveUniqueItems) || 0);
-      const dec9Total = (state.novIveCargoComp ? 1000 : 0) + (uniqueCount * 1000) + (state.additionalDrops ? 500 : 0);
-      const nonBpSquad = state.invTickets + res.eventTickets + res.stepTickets + res.milestoneBonus;
+      const doneCount = ALL_FREE_TODOS.filter((x) => !!state.doneTasks[x.id]).length;
+      const freeTicketsLeft = res.renegadeTickets + res.checkinTickets + res.bornTickets;
+      const freeBpLeft = res.supplyBp + res.checkinBp + res.demoBp + res.vaultBpTodo + res.eggBp;
+      const freeGCoinLeft = res.eggGCoin + res.addDropsGCoin + res.heatwaveGCoin + res.xmasGCoinTodo;
+      const optTickets = res.compTickets + res.stepTickets;
       const dualBadge = document.getElementById("lblDualTicketsBadge");
       const dualBox = document.getElementById("dualTicketSummary");
-      if (dualBadge) dualBadge.textContent = `45 Original IVE • ${res.totalPulls}+ THE SQUAD`;
+      if (dualBadge) dualBadge.textContent = `${doneCount} / ${ALL_FREE_TODOS.length} Done`;
       if (dualBox) {
         dualBox.innerHTML = `
-          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
-            <div style="font-size:12px;font-weight:700;color:var(--text);">Your Owned Original IVE Items &amp; December 9 Bonus</div>
-            <div style="margin-top:4px;">&bull; <strong>Owned:</strong> 2 Original IVE Member Set Imprints + Original IVE Weapon Set + 708 IVE Tokens.</div>
-            <div>&bull; <strong>Reward 2 Check:</strong> Only Member Appearances and Member Imprints count (Weapon Set does not add G-Coin). If both Imprints are different members (${uniqueCount} unique set now), December 9 totals <strong class="mono text-ok">${dec9Total.toLocaleString()} G-Coin</strong> — enough to skip the 500 G-Coin Direct Top-Up completely! If both Imprints are identical duplicates, set Unique Items Owned to 1 (2,500 G-Coin).</div>
-          </div>
-          <div><strong>1. Original IVE (Cutoff December 16 at 8:00 AM Philippine Time):</strong> <span class="mono">40</span> opened + <span class="mono">16</span> owned + <span class="mono">25</span> Step 4 + <span class="mono">2</span> milestone (55 draws) + <span class="mono">2</span> crafted from tokens = <strong class="mono text-ok">45 new tickets (85 total pulls)</strong> for Original IVE An Yujin #1, leaving <strong class="mono">1,083 tokens</strong> for Original IVE Gear Set (1,000) or 2 Emotes (max 50 new tickets / 90 pulls if crafting all tokens).</div>
-          <div><strong>2. THE SQUAD feat. IVE (Cutoff January 6, 2027 at 8:00 AM Philippine Time):</strong> <span class="mono">${nonBpSquad}</span> non-BP tickets (<span class="mono">${state.invTickets}</span> owned + <span class="mono">${res.eventTickets}</span> events + <span class="mono">${res.stepTickets}</span> Step-Up + <span class="mono">${res.milestoneBonus}</span> milestones) + <span class="mono">${res.bpTickets}</span> Store BP tickets + <span class="mono">${res.tokenTrades}</span> crafted + <span class="mono">${res.directGCoinTickets}</span> direct draws = <strong class="mono text-ok">${res.totalPulls} total tickets</strong> (85 with 28 Store BP tickets, 88 with Weapon Vault, up to 109 at the 50 BP Store limit).</div>
+          <div><strong>My Stats (Entered Right Now):</strong> <span class="mono">${state.invTickets}</span> tickets &bull; <span class="mono">${state.openedPulls}</span> opened &bull; <span class="mono">${state.currentBp.toLocaleString()}</span> BP &bull; <span class="mono">${(state.currentGCoin + state.limitedGCoin).toLocaleString()}</span> G-Coin</div>
+          <div><strong>Still To Do in Events Tab (${ALL_FREE_TODOS.length - doneCount} unchecked):</strong> <span class="mono">+${freeTicketsLeft}</span> tickets &bull; <span class="mono">+${freeBpLeft.toLocaleString()}</span> BP &bull; <span class="mono">+${freeGCoinLeft.toLocaleString()}</span> G-Coin</div>
+          <div><strong>Optional Packs Enabled in My Stats:</strong> <span class="mono">+${optTickets}</span> tickets &bull; <span class="mono">+${res.passBp.toLocaleString()}</span> BP &bull; <span class="mono">+${(res.passGCoin + res.compGCoin).toLocaleString()}</span> G-Coin (Step-Up cost: <span class="mono">-${res.stepCost.toLocaleString()}</span>)</div>
+          <div><strong>Projected THE SQUAD Total:</strong> <strong class="mono text-ok">${res.totalPulls} / 85 pulls</strong> (<span class="mono">${res.bpTickets}</span> Store BP tickets + <span class="mono">${res.tokenTrades}</span> crafted + <span class="mono">${res.milestoneBonus}</span> milestones + <span class="mono">${res.directGCoinTickets}</span> direct draws).</div>
         `;
       }
 
@@ -1476,8 +1470,8 @@
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (+${res.bpTickets} more, ${res.totalBpUsedCap}/50 Store limit)`,
         `• G-Coin: ${res.availableGCoin} net (${res.rawAvailableGCoin} total${res.stage1Spend ? ` minus ${res.stage1Spend} Stage 1 Original IVE Step 4` : ""}) - ${res.stepCost} Step-Up Packs - ${res.singleDrawCost} (${res.directGCoinTickets} single draws) = ${res.gCoinRemaining} remaining`,
         `• Step-Up Pack Toggles: ${activeSteps} | Passes: ${passes}`,
-        `• Golden Egg: ${res.eggCount}/4 weeks (+${res.eggGCoin} G-Coin, +${res.eggBp.toLocaleString()} BP) | Projected Golden Eggs: ${res.projectedGoldenEggs.toLocaleString()} (Cost: ${res.plannedGoldenEggCost.toLocaleString()}, Balance: ${res.goldenEggSurplus >= 0 ? "+" : ""}${res.goldenEggSurplus.toLocaleString()}) | Weapon Vault: ${state.weaponVaultBp.toLocaleString()} BP`,
-        `• Extra Inputs: +${state.extraTickets} tickets, +${state.extraBp} BP, +${state.extraGCoin} G-Coin | Additional Drops: ${state.additionalDrops ? "+500 G-Coin" : "Off"} | November IVE Rewards: ${state.novIveCargoComp ? "+10 tickets & +1,000 G-Coin" : "None"} + ${state.novIveUniqueItems} unique items | Custom: ${customLine}`
+        `• Golden Egg: ${res.eggCount}/4 weeks (+${res.eggGCoin} G-Coin, +${res.eggBp.toLocaleString()} BP) | Projected Golden Eggs: ${res.projectedGoldenEggs.toLocaleString()} (Cost: ${res.plannedGoldenEggCost.toLocaleString()}, Balance: ${res.goldenEggSurplus >= 0 ? "+" : ""}${res.goldenEggSurplus.toLocaleString()}) | Weapon Vault To-Do: ${res.vaultBpTodo.toLocaleString()} BP`,
+        `• Free Checklist Done: ${ALL_FREE_TODOS.filter((x) => !!state.doneTasks[x.id]).length}/${ALL_FREE_TODOS.length} | Extra Inputs: +${state.extraTickets} tickets, +${state.extraBp} BP, +${state.extraGCoin} G-Coin | November IVE Rewards: ${state.novIveCargoComp ? "+10 tickets & +1,000 G-Coin" : "None"} + ${state.novIveUniqueItems} unique items | Custom: ${customLine}`
       ].join("\n");
     }
 
@@ -1544,6 +1538,7 @@
     });
     document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
     document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
+    document.getElementById("chkNovIveComp").addEventListener("change", (e) => { state.novIveCargoComp = e.target.checked; updateAll(); });
     document.getElementById("chkStage1OriginalIve").addEventListener("change", (e) => { state.spendStage1OriginalIve = e.target.checked; updateAll(); });
     document.getElementById("chkEggIncludeToday").addEventListener("change", (e) => { state.goldenEggIncludeToday = e.target.checked; updateAll(); });
     document.querySelectorAll(".eggplay-btn").forEach((b) => {
@@ -1696,13 +1691,10 @@
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
         gcoinDrawMode: migratedMode,
-        goldenEggWeeks: Array.isArray(parsed.goldenEggWeeks) ? parsed.goldenEggWeeks : [...DEFAULT_STATE.goldenEggWeeks],
         goldenEggSets: Array.isArray(parsed.goldenEggSets) ? parsed.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],
         goldenEggSkipDays: parsed.goldenEggSkipDays && typeof parsed.goldenEggSkipDays === "object" ? parsed.goldenEggSkipDays : {},
-        renegadeWeeks: Array.isArray(parsed.renegadeWeeks) ? parsed.renegadeWeeks : [...DEFAULT_STATE.renegadeWeeks],
-        checkinWeeks: Array.isArray(parsed.checkinWeeks) ? parsed.checkinWeeks : [...DEFAULT_STATE.checkinWeeks],
-        supplyWeeks: Array.isArray(parsed.supplyWeeks) ? parsed.supplyWeeks : [...DEFAULT_STATE.supplyWeeks],
         customEvents: Array.isArray(parsed.customEvents) ? parsed.customEvents : [],
+        doneTasks: parsed.doneTasks && typeof parsed.doneTasks === "object" ? parsed.doneTasks : {},
         doneTimeline: parsed.doneTimeline && typeof parsed.doneTimeline === "object" ? parsed.doneTimeline : {}
       };
     }
