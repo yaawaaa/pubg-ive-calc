@@ -143,6 +143,8 @@
     .seg-row { display: flex; gap: 6px; }
     .seg-btn { flex: 1; padding: 8px 6px; font-size: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); cursor: pointer; }
     .seg-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .seg-btn.active-ok { background: var(--ok-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .seg-btn.seg-sm { padding: 5px 4px; font-size: 11px; }
     .inp-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .inp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .inp { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 13px; margin-top: 4px; }
@@ -348,7 +350,7 @@
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
           <h2 class="card-head" style="margin:0;">2. Step-Up Packs &amp; Single Draws</h2>
-          <span class="subtitle" style="margin:0;">Turn on packs for this banner</span>
+          <span class="subtitle" style="margin:0;">Plan adds later • Bought = 0 extra (in Stats)</span>
         </div>
         <div id="stepUpGrid" class="step-grid"></div>
 
@@ -369,28 +371,37 @@
 
       <section class="card stack">
         <div id="squadOnlyStatsWrap" class="stack">
-          <h2 class="card-head" style="margin-bottom:0;">3. Optional Passes &amp; November IVE Rewards (THE SQUAD)</h2>
-          <label class="check-row">
-            <div>
-              <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
-              <div class="subtitle">Ends December 16 &bull; +78,500 BP &amp; +400 G-Coin (100 Free + 300 Premium)</div>
+          <div class="row-between">
+            <h2 class="card-head" style="margin:0;">3. Optional Passes &amp; November IVE (THE SQUAD)</h2>
+          </div>
+          <p class="subtitle" style="margin:0;"><strong>Plan</strong> adds unclaimed rewards; <strong>Done</strong> marks it claimed in My Stats (adds 0 extra).</p>
+          <div class="pack-btn" style="cursor:default;">
+            <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
+            <div class="subtitle" style="margin-bottom:8px;">Ends December 16 &bull; +78,500 BP &amp; +400 G-Coin (100 Free + 300 Premium)</div>
+            <div class="seg-row">
+              <button data-opt="passPgc" data-val="none" type="button" class="seg-btn seg-sm opt-btn">Skip</button>
+              <button data-opt="passPgc" data-val="plan" type="button" class="seg-btn seg-sm opt-btn">Plan</button>
+              <button data-opt="passPgc" data-val="done" type="button" class="seg-btn seg-sm opt-btn">Done</button>
             </div>
-            <input id="chkPassPgc" type="checkbox" />
-          </label>
-          <label class="check-row">
-            <div>
-              <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
-              <div class="subtitle">Ends December 30 &bull; +44,000 BP &amp; +500 G-Coin (Track 3: 100 Free + 400 Premium)</div>
+          </div>
+          <div class="pack-btn" style="cursor:default;">
+            <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
+            <div class="subtitle" style="margin-bottom:8px;">Ends December 30 &bull; +44,000 BP &amp; +500 G-Coin (Track 3: 100 Free + 400 Premium)</div>
+            <div class="seg-row">
+              <button data-opt="passFestive" data-val="none" type="button" class="seg-btn seg-sm opt-btn">Skip</button>
+              <button data-opt="passFestive" data-val="plan" type="button" class="seg-btn seg-sm opt-btn">Plan</button>
+              <button data-opt="passFestive" data-val="done" type="button" class="seg-btn seg-sm opt-btn">Done</button>
             </div>
-            <input id="chkPassFestive" type="checkbox" />
-          </label>
-          <label class="check-row">
-            <div>
-              <div style="font-size:12px;font-weight:600;">November IVE Pull Reward (Purchased Before December 2)</div>
-              <div class="subtitle">Starts December 9 &bull; +10 THE SQUAD tickets &amp; +1,000 G-Coin (7-day expiry)</div>
+          </div>
+          <div class="pack-btn" style="cursor:default;">
+            <div style="font-size:12px;font-weight:600;">November IVE Pull Reward (Purchased Before December 2)</div>
+            <div class="subtitle" style="margin-bottom:8px;">Starts December 9 &bull; +10 THE SQUAD tickets &amp; +1,000 G-Coin (7-day expiry)</div>
+            <div class="seg-row">
+              <button data-opt="novIveCargoComp" data-val="none" type="button" class="seg-btn seg-sm opt-btn">Skip</button>
+              <button data-opt="novIveCargoComp" data-val="plan" type="button" class="seg-btn seg-sm opt-btn">Plan</button>
+              <button data-opt="novIveCargoComp" data-val="done" type="button" class="seg-btn seg-sm opt-btn">Done</button>
             </div>
-            <input id="chkNovIveComp" type="checkbox" />
-          </label>
+          </div>
           <div id="eventSliders" class="stack divider" style="margin-top:2px;"></div>
         </div>
         <div id="tokenTradeWrap" class="divider">
@@ -450,8 +461,12 @@
 
       <div id="squadEventsWrap">
         <section class="card" style="padding:10px 14px;background:var(--badge-bg);border-color:var(--primary);">
-          <div style="font-size:12px;font-weight:700;">Free Events To-Do Checklist (THE SQUAD)</div>
-          <div class="subtitle" style="margin:2px 0 0;">Starts at <strong>0</strong>. Check each box as you complete/claim an event in-game to add its rewards to your total.</div>
+          <div style="font-size:12px;font-weight:700;">Free Events Checklist (THE SQUAD)</div>
+          <div class="subtitle" style="margin:2px 0 8px;">Starts at <strong>0</strong>. Tap <strong>Plan</strong> to include future rewards, or <strong>Done</strong> if already claimed into My Stats (0 extra).</div>
+          <div class="btn-row">
+            <button id="btnPlanAllTodo" type="button" class="btn btn-primary btn-sm">Plan Unfinished</button>
+            <button id="btnClearPlanned" type="button" class="btn btn-sm">Clear Planned</button>
+          </div>
         </section>
 
       <section class="card stack">
@@ -596,7 +611,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v11";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v12";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
@@ -610,10 +625,10 @@
         limitedGCoin: 0,
         limitedGCoinExpiry: "2026-12-18",
         bpBought: 0,
-        step1: false,
-        step2: false,
-        step3: false,
-        step4: false,
+        step1: "none",
+        step2: "none",
+        step3: "none",
+        step4: "none",
         gcoinDrawMode: "max",
         customGCoinDraws: 0,
         tradeMode: "all",
@@ -638,10 +653,10 @@
       goldenEggChests: 0,
       goldenEggPolymers: 0,
       goldenEggSets: [false, false, false, false],
-      novIveCargoComp: false,
+      novIveCargoComp: "none",
       novIveUniqueItems: 0,
-      passPgc: false,
-      passFestive: false,
+      passPgc: "none",
+      passFestive: "none",
       doneTasks: {},
       doneTimeline: {}
     };
@@ -829,22 +844,32 @@
       const box = document.getElementById(containerId);
       box.innerHTML = "";
       items.forEach((item) => {
-        const row = document.createElement("label");
+        const row = document.createElement("div");
         row.id = `todo_${item.id}`;
         row.className = "todo-row";
+        row.style.flexDirection = "column";
+        row.style.alignItems = "stretch";
+        row.style.gap = "7px";
+        row.style.cursor = "default";
         row.innerHTML = `
-          <div class="todo-left">
-            <input type="checkbox" />
+          <div class="row-between" style="align-items:flex-start;">
             <div>
               <div class="todo-title">${item.title}</div>
               <div class="todo-sub">${item.sub}</div>
             </div>
+            <span class="todo-reward mono">${item.reward}</span>
           </div>
-          <span class="todo-reward mono">${item.reward}</span>
+          <div class="seg-row">
+            <button data-task="${item.id}" data-val="todo" type="button" class="seg-btn seg-sm task-mode-btn">To Do</button>
+            <button data-task="${item.id}" data-val="plan" type="button" class="seg-btn seg-sm task-mode-btn">Plan</button>
+            <button data-task="${item.id}" data-val="done" type="button" class="seg-btn seg-sm task-mode-btn">Done</button>
+          </div>
         `;
-        row.querySelector("input").addEventListener("change", (e) => {
-          state.doneTasks[item.id] = e.target.checked;
-          updateAll();
+        row.querySelectorAll(".task-mode-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.doneTasks[item.id] = b.dataset.val;
+            updateAll();
+          });
         });
         box.appendChild(row);
       });
@@ -934,23 +959,29 @@
       const stepGrid = document.getElementById("stepUpGrid");
       stepGrid.innerHTML = "";
       STEP_PACKS.forEach((p) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = `btn_${p.id}`;
-        btn.className = "pack-btn";
-        btn.innerHTML = `
+        const card = document.createElement("div");
+        card.id = `btn_${p.id}`;
+        card.className = "pack-btn";
+        card.style.cursor = "default";
+        card.innerHTML = `
           <div class="row-between" style="font-size:12px;font-weight:700;">
             <span>${p.label}</span>
             <span class="mono">${p.cost} G-Coin</span>
           </div>
           <div class="pack-sub">${p.note}</div>
+          <div class="seg-row" style="margin-top:7px;">
+            <button data-step="${p.id}" data-val="none" type="button" class="seg-btn seg-sm step-mode-btn">Skip</button>
+            <button data-step="${p.id}" data-val="plan" type="button" class="seg-btn seg-sm step-mode-btn">Plan</button>
+            <button data-step="${p.id}" data-val="bought" type="button" class="seg-btn seg-sm step-mode-btn">Bought</button>
+          </div>
         `;
-        btn.addEventListener("click", () => {
-          const b = active();
-          b[p.id] = !b[p.id];
-          updateAll();
+        card.querySelectorAll(".step-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            active()[p.id] = btn.dataset.val;
+            updateAll();
+          });
         });
-        stepGrid.appendChild(btn);
+        stepGrid.appendChild(card);
       });
 
       buildTodoGroup("goldenEggGrid", TODO_FREE.egg);
@@ -964,8 +995,18 @@
       evtSliders.appendChild(makeSliderRow({ key: "novIveUniqueItems", label: "November IVE Unique Member Items Owned", min: 0, max: 12, step: 1, hint: "(1,000 G-Coin each)" }));
     }
 
+    function getTaskStatus(id) {
+      const v = state.doneTasks[id];
+      if (v === "plan" || v === "done" || v === "todo") return v;
+      return v === true ? "done" : "todo";
+    }
+
+    function isPlanTask(id) {
+      return getTaskStatus(id) === "plan";
+    }
+
     function isDone(id) {
-      return !!state.doneTasks[id];
+      return getTaskStatus(id) === "done";
     }
 
     function calculateBanner(bannerKey) {
@@ -979,13 +1020,14 @@
       let remEggCount = 0, remEggBp = 0, remEggGCoin = 0;
       if (isSquad) {
         TODO_FREE.egg.forEach((item) => {
-          if (isDone(item.id)) {
+          const st = getTaskStatus(item.id);
+          if (st === "plan") {
             eggCount += 1;
             eggBp += item.bp;
             if (item.id === "egg_0") eggWeek1GCoin += item.gcoin;
             else if (item.id === "egg_1") eggWeek2GCoin += item.gcoin;
             else eggLateGCoin += item.gcoin;
-          } else {
+          } else if (st === "todo") {
             remEggCount += 1;
             remEggBp += item.bp;
             remEggGCoin += item.gcoin;
@@ -995,27 +1037,30 @@
       const eggMidGCoin = eggWeek1GCoin + eggWeek2GCoin;
       const eggGCoin = eggMidGCoin + eggLateGCoin;
 
-      const renegadeTickets = isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isDone(x.id) ? x.tickets : 0), 0) : 0;
-      const checkinTickets = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? x.tickets : 0), 0) : 0;
-      const checkinBp = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? x.bp : 0), 0) : 0;
-      const supplyBp = isSquad ? TODO_FREE.supply.reduce((s, x) => s + (isDone(x.id) ? x.bp : 0), 0) : 0;
+      const renegadeTickets = isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isPlanTask(x.id) ? x.tickets : 0), 0) : 0;
+      const checkinTickets = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isPlanTask(x.id) ? x.tickets : 0), 0) : 0;
+      const checkinBp = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isPlanTask(x.id) ? x.bp : 0), 0) : 0;
+      const supplyBp = isSquad ? TODO_FREE.supply.reduce((s, x) => s + (isPlanTask(x.id) ? x.bp : 0), 0) : 0;
 
-      const bornTickets = isSquad && isDone("one_born") ? 1 : 0;
-      const demoBp = isSquad && isDone("one_demo") ? 5000 : 0;
-      const vaultBpDone = isSquad && isDone("one_vault") ? 30000 : 0;
-      const addDropsGCoin = isSquad && isDone("one_drops") ? 500 : 0;
-      const heatwaveGCoin = isSquad && isDone("one_heat") ? 300 : 0;
-      const xmasGCoinDone = isSquad && isDone("one_xmas") ? 500 : 0;
+      const bornTickets = isSquad && isPlanTask("one_born") ? 1 : 0;
+      const demoBp = isSquad && isPlanTask("one_demo") ? 5000 : 0;
+      const vaultBpDone = isSquad && isPlanTask("one_vault") ? 30000 : 0;
+      const addDropsGCoin = isSquad && isPlanTask("one_drops") ? 500 : 0;
+      const heatwaveGCoin = isSquad && isPlanTask("one_heat") ? 300 : 0;
+      const xmasGCoinDone = isSquad && isPlanTask("one_xmas") ? 500 : 0;
 
-      const remFreeTickets = (isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isDone(x.id) ? 0 : x.tickets), 0) + TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? 0 : x.tickets), 0) + (isDone("one_born") ? 0 : 1) : 0);
-      const remFreeBp = isSquad ? (remEggBp + TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? 0 : x.bp), 0) + TODO_FREE.supply.reduce((s, x) => s + (isDone(x.id) ? 0 : x.bp), 0) + (isDone("one_demo") ? 0 : 5000) + (isDone("one_vault") ? 0 : 30000)) : 0;
-      const remFreeGCoin = isSquad ? (remEggGCoin + (isDone("one_drops") ? 0 : 500) + (isDone("one_heat") ? 0 : 300) + (isDone("one_xmas") ? 0 : 500)) : 0;
+      const remFreeTickets = isSquad ? (TODO_FREE.renegade.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + (getTaskStatus("one_born") === "todo" ? 1 : 0)) : 0;
+      const remFreeBp = isSquad ? (remEggBp + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + TODO_FREE.supply.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + (getTaskStatus("one_demo") === "todo" ? 5000 : 0) + (getTaskStatus("one_vault") === "todo" ? 30000 : 0)) : 0;
+      const remFreeGCoin = isSquad ? (remEggGCoin + (getTaskStatus("one_drops") === "todo" ? 500 : 0) + (getTaskStatus("one_heat") === "todo" ? 300 : 0) + (getTaskStatus("one_xmas") === "todo" ? 500 : 0)) : 0;
 
-      const compTickets = isSquad && state.novIveCargoComp ? 10 : 0;
-      const compGCoin = isSquad ? ((state.novIveCargoComp ? 1000 : 0) + (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000)) : 0;
+      const novCompPlanned = isSquad && state.novIveCargoComp === "plan";
+      const pgcPlanned = isSquad && state.passPgc === "plan";
+      const festPlanned = isSquad && state.passFestive === "plan";
+      const compTickets = novCompPlanned ? 10 : 0;
+      const compGCoin = (novCompPlanned ? 1000 : 0) + (isSquad ? (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000) : 0);
 
-      const passBp = isSquad ? ((state.passPgc ? 78500 : 0) + (state.passFestive ? 44000 : 0)) : 0;
-      const passGCoin = isSquad ? ((state.passPgc ? 400 : 0) + (state.passFestive ? 500 : 0)) : 0;
+      const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0);
+      const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0);
 
       const totalBp = b.currentBp + supplyBp + checkinBp + demoBp + vaultBpDone + eggBp + passBp + customBp;
       const remainingBpCap = Math.max(0, 50 - b.bpBought);
@@ -1034,7 +1079,7 @@
 
       let stepTickets = 0, stepTokens = 0, stepCost = 0;
       STEP_PACKS.forEach((p) => {
-        if (b[p.id]) {
+        if (b[p.id] === "plan") {
           stepTickets += p.tickets;
           stepTokens += p.tokens;
           stepCost += p.cost;
@@ -1119,7 +1164,7 @@
       const remainingCheckinEggs = activeEggDaysList.reduce((s, d) => s + d.eggs, 0);
       const remainingPlayEggs = activeEggDaysList.length * (Number(state.goldenEggPlayTier) || 0);
       const projectedGoldenEggs = (Number(state.goldenEggBalance) || 0) + remainingCheckinEggs + remainingPlayEggs;
-      const squadEggCount = TODO_FREE.egg.filter((item) => isDone(item.id)).length;
+      const squadEggCount = TODO_FREE.egg.filter((item) => isPlanTask(item.id)).length;
       const weeklyCoreEggCost = squadEggCount * 500;
       const chestEggCost = (Number(state.goldenEggChests) || 0) * 100;
       const polymerEggCost = (Number(state.goldenEggPolymers) || 0) * 100;
@@ -1201,14 +1246,32 @@
       });
 
       STEP_PACKS.forEach((p) => {
-        document.getElementById(`btn_${p.id}`).className = b[p.id] ? "pack-btn active" : "pack-btn";
+        const st = b[p.id];
+        const card = document.getElementById(`btn_${p.id}`);
+        if (card) {
+          card.style.borderColor = st === "bought" ? "var(--success)" : (st === "plan" ? "var(--primary)" : "var(--border)");
+          card.style.background = st === "bought" ? "var(--ok-bg)" : (st === "plan" ? "var(--badge-bg)" : "var(--card-2)");
+        }
+        document.querySelectorAll(`[data-step="${p.id}"]`).forEach((btn) => {
+          const val = btn.dataset.val;
+          btn.className = val === st
+            ? (val === "bought" ? "seg-btn seg-sm step-mode-btn active-ok" : "seg-btn seg-sm step-mode-btn active")
+            : "seg-btn seg-sm step-mode-btn";
+        });
       });
       ALL_FREE_TODOS.forEach((item) => {
         const row = document.getElementById(`todo_${item.id}`);
         if (!row) return;
-        const done = !!state.doneTasks[item.id];
-        row.className = done ? "todo-row done" : "todo-row";
-        row.querySelector("input").checked = done;
+        const st = getTaskStatus(item.id);
+        row.className = st === "done" ? "todo-row done" : "todo-row";
+        row.style.borderColor = st === "done" ? "var(--success)" : (st === "plan" ? "var(--primary)" : "var(--border)");
+        row.style.background = st === "done" ? "var(--ok-bg)" : (st === "plan" ? "var(--badge-bg)" : "var(--card-2)");
+        row.querySelectorAll(".task-mode-btn").forEach((btn) => {
+          const val = btn.dataset.val;
+          btn.className = val === st
+            ? (val === "done" ? "seg-btn seg-sm task-mode-btn active-ok" : "seg-btn seg-sm task-mode-btn active")
+            : "seg-btn seg-sm task-mode-btn";
+        });
       });
       state.goldenEggSets.forEach((on, i) => {
         const el = document.getElementById(`goldenEggSets_${i}`);
@@ -1223,9 +1286,15 @@
       document.querySelectorAll(".gmode-btn").forEach((btn) => {
         btn.className = btn.dataset.gmode === b.gcoinDrawMode ? "seg-btn gmode-btn active" : "seg-btn gmode-btn";
       });
-      document.getElementById("chkPassPgc").checked = state.passPgc;
-      document.getElementById("chkPassFestive").checked = state.passFestive;
-      document.getElementById("chkNovIveComp").checked = !!state.novIveCargoComp;
+      ["passPgc", "passFestive", "novIveCargoComp"].forEach((k) => {
+        const st = state[k];
+        document.querySelectorAll(`[data-opt="${k}"]`).forEach((btn) => {
+          const val = btn.dataset.val;
+          btn.className = val === st
+            ? (val === "done" ? "seg-btn seg-sm opt-btn active-ok" : "seg-btn seg-sm opt-btn active")
+            : "seg-btn seg-sm opt-btn";
+        });
+      });
       document.getElementById("inpExtraTickets").value = b.extraTickets;
       document.getElementById("inpExtraBp").value = b.extraBp;
       document.getElementById("inpExtraGCoin").value = b.extraGCoin;
@@ -1287,10 +1356,10 @@
       } else {
         bpGapBadge.textContent = `${res.bpGapFor85.toLocaleString()} more BP needed`;
         bpGapBadge.className = "mono subtitle text-warn";
-        const afterVault = Math.max(0, res.bpGapFor85 - (isDone("one_vault") ? 0 : 30000));
+        const afterVault = Math.max(0, res.bpGapFor85 - (getTaskStatus("one_vault") === "todo" ? 30000 : 0));
         bpGuideEl.innerHTML = `
           <div><strong>Remaining BP Needed for 85 Pulls:</strong> <span class="mono">${res.bpGapFor85.toLocaleString()} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + b.bpBought}</span> of 50 Store BP tickets).</div>
-          ${isOrig ? `<div>&bull; <strong>Original IVE:</strong> Enter any BP you decide to spend on Original IVE in <strong>My Stats</strong> above.</div>` : `<div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> ${isDone("one_vault") ? "Checked off and counted." : `Check it off in Events to drop remaining BP to ${afterVault.toLocaleString()} BP.`}</div>`}
+          ${isOrig ? `<div>&bull; <strong>Original IVE:</strong> Enter any BP you decide to spend on Original IVE in <strong>My Stats</strong> above.</div>` : `<div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Events." : (isDone("one_vault") ? "Marked Done (in My Stats)." : `Tap Plan in Events to drop remaining BP to ${afterVault.toLocaleString()} BP.`)}</div>`}
           <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
           ${isOrig ? "" : `<div>&bull; <strong>Optional Passes:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin) and Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin).</div>`}
         `;
@@ -1301,7 +1370,7 @@
           `Original IVE G-Coin entered: <span class="mono">${(b.currentGCoin + b.limitedGCoin + res.customGCoin).toLocaleString()} G-Coin</span> (closes December 16 at 8:00 AM Philippine Time).`;
       } else {
         document.getElementById("gcoinWindowNote").innerHTML =
-          `G-Coin checked/entered: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> middle December &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> late December`;
+          `G-Coin planned: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> middle December &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> late December`;
       }
 
       const passGCoinNow = res.passGCoin;
@@ -1312,14 +1381,14 @@
       const earlyAndMidCombined = midExpiringEarlyPool + res.eggWeek2GCoin;
       const midPoolTotal = earlyAndMidCombined;
       const permLeftAfterStage1 = b.currentGCoin;
-      const step2UncoveredCost = Math.max(0, (b.step2 ? 800 : 0) - midExpiringEarlyPool);
+      const step2UncoveredCost = Math.max(0, (b.step2 === "plan" ? 800 : 0) - midExpiringEarlyPool);
       const eggWeek2Rollover = isOrig ? 0 : Math.max(0, res.eggWeek2GCoin - step2UncoveredCost);
       const latePeakPool = res.lateDecGCoin + permLeftAfterStage1 + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
 
       const lateSources = [];
       if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 rolled forward (${eggWeek2Rollover.toLocaleString()} G-Coin)`);
-      if (!isOrig && isDone("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
-      if (!isOrig && isDone("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
+      if (!isOrig && isPlanTask("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
+      if (!isOrig && isPlanTask("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
       if (res.xmasGCoinDone > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinDone} G-Coin)`);
       if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
       if (permLeftAfterStage1 > 0) lateSources.push(`Permanent G-Coin (${permLeftAfterStage1.toLocaleString()} G-Coin)`);
@@ -1428,24 +1497,26 @@
         ["Custom / Extra Tickets", `+${res.customTickets}`]
       ].map(([l, v]) => `<span style="color:var(--muted);">${l}</span><strong class="mono">${v}</strong>`).join("");
 
-      const doneCount = ALL_FREE_TODOS.filter((x) => !!state.doneTasks[x.id]).length;
+      const doneCount = ALL_FREE_TODOS.filter((x) => isDone(x.id)).length;
+      const planCount = ALL_FREE_TODOS.filter((x) => isPlanTask(x.id)).length;
+      const todoCount = ALL_FREE_TODOS.length - doneCount - planCount;
       const dualBadge = document.getElementById("lblDualTicketsBadge");
       const dualBox = document.getElementById("dualTicketSummary");
-      if (dualBadge) dualBadge.textContent = `${doneCount} / ${ALL_FREE_TODOS.length} Done`;
+      if (dualBadge) dualBadge.textContent = `${doneCount} Done • ${planCount} Plan`;
       if (dualBox) {
         dualBox.innerHTML = `
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
             <strong>1. Original IVE (Ends December 16):</strong>
             <strong class="mono ${resOrig.totalPulls >= 85 ? "text-ok" : ""}">${resOrig.totalPulls} / 85 pulls</strong>
-            (${state.orig.openedPulls} opened + ${resOrig.ticketsToOpen} ready &bull; ${resOrig.totalBpUsedCap}/50 Store BP &bull; ${resOrig.gCoinRemaining.toLocaleString()} G-Coin left).
+            (${state.orig.openedPulls} opened + ${resOrig.ticketsToOpen} from stats/planned &bull; ${resOrig.totalBpUsedCap}/50 Store BP &bull; ${resOrig.gCoinRemaining.toLocaleString()} G-Coin left).
           </div>
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
             <strong>2. THE SQUAD (IVE) (Ends January 6):</strong>
             <strong class="mono ${resSquad.totalPulls >= 85 ? "text-ok" : "text-prim"}">${resSquad.totalPulls} / 85 pulls</strong>
-            (${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} from checked items &amp; stats &bull; ${resSquad.totalBpUsedCap}/50 Store BP &bull; ${resSquad.gCoinRemaining.toLocaleString()} G-Coin left).
+            (${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} from stats/planned &bull; ${resSquad.totalBpUsedCap}/50 Store BP &bull; ${resSquad.gCoinRemaining.toLocaleString()} G-Coin left).
           </div>
           <div style="padding:6px 10px;border-radius:8px;border:1px dashed var(--border);background:transparent;">
-            <strong>Unchecked in Events Checklist (${ALL_FREE_TODOS.length - doneCount} left to do):</strong>
+            <strong>Events Left To Do (${todoCount} left):</strong>
             <span class="mono">+${resSquad.remFreeTickets}</span> tickets &bull; <span class="mono">+${resSquad.remFreeBp.toLocaleString()}</span> BP &bull; <span class="mono">+${resSquad.remFreeGCoin.toLocaleString()}</span> G-Coin
           </div>
         `;
@@ -1556,18 +1627,21 @@
       const rSquad = calculateBanner("squad");
       const o = state.orig;
       const s = state.squad;
-      const activeSteps = STEP_PACKS.filter((p) => s[p.id]).map((p) => p.label).join(", ") || "None";
+      const activeSteps = STEP_PACKS.map((p) => `${p.label}:${s[p.id]}`).join(", ");
       const passes = [
-        state.passPgc ? "PGC 2026 ($3.99)" : null,
-        state.passFestive ? "Festive Fiasco ($4.99)" : null
-      ].filter(Boolean).join(", ") || "None";
+        `PGC:${state.passPgc}`,
+        `Festive:${state.passFestive}`,
+        `NovComp:${state.novIveCargoComp}`
+      ].join(", ");
+      const doneN = ALL_FREE_TODOS.filter((x) => isDone(x.id)).length;
+      const planN = ALL_FREE_TODOS.filter((x) => isPlanTask(x.id)).length;
 
       return [
         "PUBG PC — IVE Banners Progress Update (Separated)",
-        `• Original IVE: ${rOrig.totalPulls} / 85 projected (${o.openedPulls} opened + ${rOrig.ticketsToOpen} planned) | ${o.invTickets} tickets | ${o.ownedTokens} tokens | ${o.currentBp.toLocaleString()} BP | ${(o.currentGCoin + o.limitedGCoin).toLocaleString()} G-Coin | ${rOrig.totalBpUsedCap}/50 Store BP`,
-        `• THE SQUAD (IVE): ${rSquad.totalPulls} / 85 projected (${s.openedPulls} opened + ${rSquad.ticketsToOpen} planned, +${rSquad.milestoneBonus} milestone) | ${s.invTickets} tickets | ${s.ownedTokens} tokens | ${s.currentBp.toLocaleString()} BP | ${s.currentGCoin.toLocaleString()} Permanent + ${s.limitedGCoin.toLocaleString()} Limited G-Coin | ${rSquad.totalBpUsedCap}/50 Store BP`,
+        `• Original IVE: ${rOrig.totalPulls} / 85 (${o.openedPulls} opened + ${rOrig.ticketsToOpen} stats/plan) | ${o.invTickets} tickets | ${o.ownedTokens} tokens | ${o.currentBp.toLocaleString()} BP | ${(o.currentGCoin + o.limitedGCoin).toLocaleString()} G-Coin | ${rOrig.totalBpUsedCap}/50 Store BP`,
+        `• THE SQUAD (IVE): ${rSquad.totalPulls} / 85 (${s.openedPulls} opened + ${rSquad.ticketsToOpen} stats/plan, +${rSquad.milestoneBonus} milestone) | ${s.invTickets} tickets | ${s.ownedTokens} tokens | ${s.currentBp.toLocaleString()} BP | ${s.currentGCoin.toLocaleString()} Permanent + ${s.limitedGCoin.toLocaleString()} Limited G-Coin | ${rSquad.totalBpUsedCap}/50 Store BP`,
         `• THE SQUAD Step-Ups: ${activeSteps} | Passes: ${passes} | Tokens Left: ${rSquad.totalTokensAfterTrade}`,
-        `• Free Events Done: ${ALL_FREE_TODOS.filter((x) => !!state.doneTasks[x.id]).length}/${ALL_FREE_TODOS.length} | Golden Egg Projected: ${rSquad.projectedGoldenEggs.toLocaleString()}`
+        `• Events: ${doneN} Done, ${planN} Planned, ${ALL_FREE_TODOS.length - doneN - planN} To Do | Golden Egg Projected: ${rSquad.projectedGoldenEggs.toLocaleString()}`
       ].join("\n");
     }
 
@@ -1644,9 +1718,24 @@
         updateAll();
       });
     });
-    document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
-    document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
-    document.getElementById("chkNovIveComp").addEventListener("change", (e) => { state.novIveCargoComp = e.target.checked; updateAll(); });
+    document.querySelectorAll(".opt-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state[btn.dataset.opt] = btn.dataset.val;
+        updateAll();
+      });
+    });
+    document.getElementById("btnPlanAllTodo").addEventListener("click", () => {
+      ALL_FREE_TODOS.forEach((item) => {
+        if (getTaskStatus(item.id) === "todo") state.doneTasks[item.id] = "plan";
+      });
+      updateAll();
+    });
+    document.getElementById("btnClearPlanned").addEventListener("click", () => {
+      ALL_FREE_TODOS.forEach((item) => {
+        if (getTaskStatus(item.id) === "plan") state.doneTasks[item.id] = "todo";
+      });
+      updateAll();
+    });
     document.getElementById("chkEggIncludeToday").addEventListener("change", (e) => { state.goldenEggIncludeToday = e.target.checked; updateAll(); });
     document.querySelectorAll(".eggplay-btn").forEach((b) => {
       b.addEventListener("click", () => { state.goldenEggPlayTier = Number(b.dataset.eggplay) || 0; updateAll(); });
@@ -1779,11 +1868,25 @@
       };
     }
 
+    function normStepMode(v) {
+      if (v === "plan" || v === "bought" || v === "none") return v;
+      return v === true ? "plan" : "none";
+    }
+
+    function normOptMode(v) {
+      if (v === "plan" || v === "done" || v === "none") return v;
+      return v === true ? "plan" : "none";
+    }
+
     function normalizeBannerState(src) {
       const b = src && typeof src === "object" ? src : {};
       return {
         ...makeBannerDefaults(),
         ...b,
+        step1: normStepMode(b.step1),
+        step2: normStepMode(b.step2),
+        step3: normStepMode(b.step3),
+        step4: normStepMode(b.step4),
         gcoinDrawMode: b.gcoinDrawMode || "max",
         customEvents: Array.isArray(b.customEvents) ? b.customEvents : []
       };
@@ -1792,15 +1895,23 @@
     function normalizeState(parsed) {
       const p = parsed && typeof parsed === "object" ? parsed : {};
       const squadSrc = p.squad && typeof p.squad === "object" ? p.squad : p;
+      const doneRaw = p.doneTasks && typeof p.doneTasks === "object" ? p.doneTasks : {};
+      const doneTasks = {};
+      Object.entries(doneRaw).forEach(([k, v]) => {
+        doneTasks[k] = (v === "plan" || v === "done" || v === "todo") ? v : (v === true ? "done" : "todo");
+      });
       return {
         ...structuredClone(DEFAULT_STATE),
         ...p,
         activeBanner: p.activeBanner === "orig" ? "orig" : "squad",
         orig: normalizeBannerState(p.orig),
         squad: normalizeBannerState(squadSrc),
+        passPgc: normOptMode(p.passPgc),
+        passFestive: normOptMode(p.passFestive),
+        novIveCargoComp: normOptMode(p.novIveCargoComp),
         goldenEggSets: Array.isArray(p.goldenEggSets) ? p.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],
         goldenEggSkipDays: p.goldenEggSkipDays && typeof p.goldenEggSkipDays === "object" ? p.goldenEggSkipDays : {},
-        doneTasks: p.doneTasks && typeof p.doneTasks === "object" ? p.doneTasks : {},
+        doneTasks,
         doneTimeline: p.doneTimeline && typeof p.doneTimeline === "object" ? p.doneTimeline : {}
       };
     }
