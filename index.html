@@ -266,6 +266,17 @@
         </details>
       </section>
 
+      <!-- Dual Collab Total Tickets & Owned Items -->
+      <section class="card" style="padding:11px 14px;">
+        <details open>
+          <summary>
+            <span>Total Tickets for Both IVE Collabs &amp; Owned Items</span>
+            <span id="lblDualTicketsBadge" class="mono subtitle" style="margin:0;">45 Original • 85+ THE SQUAD</span>
+          </summary>
+          <div id="dualTicketSummary" class="subtitle stack" style="margin-top:10px;"></div>
+        </details>
+      </section>
+
       <!-- 1. Current Progress -->
       <section class="card">
         <div class="row-between" style="margin-bottom:12px;">
@@ -292,7 +303,7 @@
         <label class="check-row" style="margin-top:8px;padding:8px 10px;">
           <div>
             <div style="font-size:12px;font-weight:600;">Reserve 3,750 G-Coin for Original IVE Step 4 (Stage 1)</div>
-            <div class="subtitle" style="margin:0;">Uses December 9 rewards (2,500), Golden Egg Weeks 1 and 2 (800), and 450 from your 500 G-Coin top-up</div>
+            <div class="subtitle" style="margin:0;">If both Original IVE Imprints are unique members, December 9 gives 3,500 G-Coin total and Step 4 needs only 250 from Golden Egg Week 1 (500 Direct Top-Up becomes optional!)</div>
           </div>
           <input id="chkStage1OriginalIve" type="checkbox" />
         </label>
@@ -557,7 +568,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v7";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v8";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
@@ -594,7 +605,7 @@
       heatwave: true,
       additionalDrops: true,
       novIveCargoComp: true,
-      novIveUniqueItems: 1,
+      novIveUniqueItems: 2,
       christmasDinnerGCoin: 500,
       weaponVaultBp: 0,
       passPgc: true,
@@ -688,8 +699,8 @@
     const ACTION_PLAN_STEPS = [
       { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (Survival Stage December 2 to 6; Grand Finals December 11 to 13) so you level Event Pass: PGC 2026. Keep leveling Survivor Pass: Festive Fiasco in regular matches, and wait to buy both passes until you finish them." },
       { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 3 & 4 G-Coin!", detail: "Claim Golden Egg Check-in + 1 Erangel match daily (+400 check-in on December 25, 26, and 27). Redeem 5,000 BP weekly from Golden Egg (do NOT touch Week 3 or Week 4 G-Coin early!). Finish Supply Resets, Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), and Weapon Vault (+30,000 BP)." },
-      { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim December 9 Rewards & Golden Egg Week 1", tag: "2,900 G-Coin + 10 Tickets", detail: "Enter lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin) before December 10 at 9:59 AM, and receive November IVE Rewards (+2,000 G-Coin 7-day expiry + 10 THE SQUAD tickets — save the 10 tickets for Step 10!)." },
-      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "Claim Golden Egg Week 2 (+400 G-Coin), buy your 500 G-Coin Direct Top-Up (3,925 G-Coin with your 125 wallet G-Coin), then buy Original IVE Step 4 (3,750 G-Coin). Open your 16 Original IVE tickets + 25 Step 4 tickets + 2 (55-pull milestone) + 2 crafted tickets (from your 708 tokens) to select An Yujin #1 at 85 pulls (~1,053 leftover Original IVE tokens + 175 G-Coin left for Stage 2)." },
+      { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim December 9 Rewards & Golden Egg Week 1", tag: "2,900 to 3,900 G-Coin + 10 Tickets", detail: "Enter lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin) before December 10 at 9:59 AM, and check your sequential November IVE Rewards (+1,000 G-Coin Cargo + 1,000 G-Coin per unique Member Imprint + 10 THE SQUAD tickets). Note: 2 different Member Imprints = 3,000 G-Coin; 2 identical Imprints = 2,000 G-Coin; Original IVE Weapon Set does not count for Reward 2." },
+      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "If you got 3,500 G-Coin on December 9 (2 unique Imprints), buy Step 4 (3,750 G-Coin) using just Golden Egg Week 1 — no 500 Direct Top-Up needed — and hold Golden Egg Week 2 until December 15 or 16! Otherwise add the 500 Direct Top-Up as backup. Open 16 owned + 25 Step 4 + 2 milestone + 2 crafted tickets (45 new tickets total) to claim An Yujin #1 at 85 pulls, keeping 1,083 leftover tokens for Original IVE Gear Set or Emotes (you already own Weapon Set)." },
       { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2+ friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
       { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Buy PGC 2026 Pass", tag: "+69,000 BP & +300 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and buy your finished Event Pass: PGC 2026 ($3.99 USD) strictly before December 16 at 8:00 AM Philippine Time. Verified in-game: +69,000 remaining BP & +300 Premium G-Coin at Level 11 (31+ day validity confirmed when claiming Free Level 9)." },
       { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or December 23 to claim Golden Egg Week 3 (400 G-Coin) so its 15-day timer stays valid until January 6–7, 2027." },
@@ -1245,7 +1256,7 @@
       }
 
       const stage1NoteHtml = res.stage1Spend > 0
-        ? `<div><strong class="text-ok">Stage 1 Original IVE Step 4 Reserved (-${res.stage1Spend.toLocaleString()} G-Coin):</strong> Your December 9 rewards (2,500 G-Coin), Golden Egg Weeks 1 and 2 (800 G-Coin), and 450 G-Coin from your 500 G-Coin top-up go to Original IVE before December 16. Remaining G-Coin below is reserved for <strong>THE SQUAD Stage 2 (Step 2 + Single Draws)</strong>!</div>`
+        ? `<div><strong class="text-ok">Stage 1 Original IVE Step 4 Reserved (-${res.stage1Spend.toLocaleString()} G-Coin):</strong> Your December 9 rewards (${(res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin) plus Golden Egg Weeks 1 and 2 (${res.eggMidGCoin.toLocaleString()} G-Coin) pay Step 4 before December 16.${(res.addDropsGCoin + res.compGCoin + res.eggWeek1GCoin) >= 3750 ? " Since December 9 + Golden Egg Week 1 already reaches 3,750+ G-Coin, you can skip the 500 Direct Top-Up completely and roll Golden Egg Week 2 (claimed December 15 or 16) forward into Stage 2!" : ""}</div>`
         : "";
       const compNoteHtml = res.compGCoin > 0 && res.stage1Spend === 0
         ? `<div><strong class="text-ok">November Collaboration Compensation (${res.compGCoin.toLocaleString()} G-Coin, 7-day expiry):</strong> Starts rolling out sequentially on <strong>December 9</strong> (expires around December 16). Spend Step 2 (800 G-Coin) and any leftover expiring G-Coin on Step 1 or 250 G-Coin single draws before December 16.</div>`
@@ -1324,6 +1335,24 @@
         ["Token Trades (200 tokens per ticket)", `+${res.tokenTrades}`],
         ["Custom / Extra Tickets", `+${res.customTickets}`]
       ].map(([l, v]) => `<span style="color:var(--muted);">${l}</span><strong class="mono">${v}</strong>`).join("");
+
+      const uniqueCount = Math.max(0, Number(state.novIveUniqueItems) || 0);
+      const dec9Total = (state.novIveCargoComp ? 1000 : 0) + (uniqueCount * 1000) + (state.additionalDrops ? 500 : 0);
+      const nonBpSquad = state.invTickets + res.eventTickets + res.stepTickets + res.milestoneBonus;
+      const dualBadge = document.getElementById("lblDualTicketsBadge");
+      const dualBox = document.getElementById("dualTicketSummary");
+      if (dualBadge) dualBadge.textContent = `45 Original IVE • ${res.totalPulls}+ THE SQUAD`;
+      if (dualBox) {
+        dualBox.innerHTML = `
+          <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
+            <div style="font-size:12px;font-weight:700;color:var(--text);">Your Owned Original IVE Items &amp; December 9 Bonus</div>
+            <div style="margin-top:4px;">&bull; <strong>Owned:</strong> 2 Original IVE Member Set Imprints + Original IVE Weapon Set + 708 IVE Tokens.</div>
+            <div>&bull; <strong>Reward 2 Check:</strong> Only Member Appearances and Member Imprints count (Weapon Set does not add G-Coin). If both Imprints are different members (${uniqueCount} unique set now), December 9 totals <strong class="mono text-ok">${dec9Total.toLocaleString()} G-Coin</strong> — enough to skip the 500 G-Coin Direct Top-Up completely! If both Imprints are identical duplicates, set Unique Items Owned to 1 (2,500 G-Coin).</div>
+          </div>
+          <div><strong>1. Original IVE (Cutoff December 16 at 8:00 AM Philippine Time):</strong> <span class="mono">40</span> opened + <span class="mono">16</span> owned + <span class="mono">25</span> Step 4 + <span class="mono">2</span> milestone (55 draws) + <span class="mono">2</span> crafted from tokens = <strong class="mono text-ok">45 new tickets (85 total pulls)</strong> for Original IVE An Yujin #1, leaving <strong class="mono">1,083 tokens</strong> for Original IVE Gear Set (1,000) or 2 Emotes (max 50 new tickets / 90 pulls if crafting all tokens).</div>
+          <div><strong>2. THE SQUAD feat. IVE (Cutoff January 6, 2027 at 8:00 AM Philippine Time):</strong> <span class="mono">${nonBpSquad}</span> non-BP tickets (<span class="mono">${state.invTickets}</span> owned + <span class="mono">${res.eventTickets}</span> events + <span class="mono">${res.stepTickets}</span> Step-Up + <span class="mono">${res.milestoneBonus}</span> milestones) + <span class="mono">${res.bpTickets}</span> Store BP tickets + <span class="mono">${res.tokenTrades}</span> crafted + <span class="mono">${res.directGCoinTickets}</span> direct draws = <strong class="mono text-ok">${res.totalPulls} total tickets</strong> (85 with 28 Store BP tickets, 88 with Weapon Vault, up to 109 at the 50 BP Store limit).</div>
+        `;
+      }
 
       renderCustomChips();
     }
@@ -1507,13 +1536,13 @@
         state.step1 = false; state.step2 = true; state.step4 = false; state.gcoinDrawMode = "max";
         if (p === "two_an_yujins") {
           state.invTickets = Math.max(state.invTickets, 6);
-          state.currentBp = Math.max(state.currentBp, 20669);
-          state.currentGCoin = 500;
+          state.currentBp = Math.max(state.currentBp, 26699);
+          state.currentGCoin = 625;
           state.spendStage1OriginalIve = true;
           state.additionalDrops = true;
           state.novIveCargoComp = true;
-          state.novIveUniqueItems = Math.max(state.novIveUniqueItems, 1);
-          state.passPgc = true; state.passFestive = true; state.step3 = false;
+          state.novIveUniqueItems = Math.max(state.novIveUniqueItems, 2);
+          state.passPgc = true; state.passFestive = true; state.step3 = true;
         } else if (p === "f2p") {
           state.spendStage1OriginalIve = false;
           state.passPgc = false; state.passFestive = false; state.step3 = false;
