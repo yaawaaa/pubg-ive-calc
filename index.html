@@ -820,6 +820,23 @@
       });
     }
 
+    function buildWeekToggleGrid(containerId, items, stateKey) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      items.forEach((w, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `${stateKey}_${idx}`;
+        btn.className = "pill-toggle";
+        btn.innerHTML = `<strong>${w.title}</strong><span>${w.sub}</span>`;
+        btn.addEventListener("click", () => {
+          state[stateKey][idx] = !state[stateKey][idx];
+          updateAll();
+        });
+        box.appendChild(btn);
+      });
+    }
+
     function buildControls() {
       const prog = document.getElementById("progressControls");
       prog.innerHTML = "";
