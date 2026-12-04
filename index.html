@@ -414,7 +414,7 @@
         <label class="check-row">
           <div>
             <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
-            <div class="subtitle">Ends December 16 &bull; +78,500 BP &amp; +300 G-Coin</div>
+            <div class="subtitle">Ends December 16 (PUBG Fantasy missions only) &bull; +78,500 BP &amp; +300 G-Coin</div>
           </div>
           <input id="chkPassPgc" type="checkbox" />
         </label>
@@ -558,7 +558,7 @@
       invTickets: 6,
       openedPulls: 0,
       ownedTokens: 16,
-      currentBp: 0,
+      currentBp: 20669,
       currentGCoin: 500,
       limitedGCoin: 0,
       limitedGCoinExpiry: "2026-12-18",
@@ -589,8 +589,8 @@
       novIveUniqueItems: 1,
       christmasDinnerGCoin: 500,
       weaponVaultBp: 0,
-      passPgc: false,
-      passFestive: false,
+      passPgc: true,
+      passFestive: true,
       tradeMode: "all",
       extraTickets: 0,
       extraBp: 0,
@@ -1478,12 +1478,13 @@
         state.step1 = false; state.step2 = true; state.step4 = false; state.gcoinDrawMode = "max";
         if (p === "two_an_yujins") {
           state.invTickets = Math.max(state.invTickets, 6);
+          state.currentBp = Math.max(state.currentBp, 20669);
           state.currentGCoin = 500;
           state.spendStage1OriginalIve = true;
           state.additionalDrops = true;
           state.novIveCargoComp = true;
           state.novIveUniqueItems = Math.max(state.novIveUniqueItems, 1);
-          state.passPgc = false; state.passFestive = false; state.step3 = false;
+          state.passPgc = true; state.passFestive = true; state.step3 = false;
         } else if (p === "f2p") {
           state.spendStage1OriginalIve = false;
           state.passPgc = false; state.passFestive = false; state.step3 = false;
