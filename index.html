@@ -481,6 +481,14 @@
 
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
+          <h2 class="card-head" style="margin:0;">Two An Yujins Action Plan (Philippine Time)</h2>
+          <span class="subtitle" style="margin:0;">Check off each step</span>
+        </div>
+        <div id="planStepsList" class="stack"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between" style="margin-bottom:10px;">
           <h2 class="card-head" style="margin:0;">December 2026 – January 2027 Checklist</h2>
           <span class="subtitle" style="margin:0;">Check off completed</span>
         </div>
@@ -675,6 +683,19 @@
       { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Festive Fiasco Pass Ends", tag: "Pass Cutoff", detail: "Finish level 30 for 45,500 BP + 600 G-Coin. Wrapping up 2026 event runs December 30 to January 6." },
       { id: "tl_squad_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "January 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets, trade tokens for Cargo Tickets, and open Supply Bay." },
       { id: "tl_craft_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "January 11, 2027 (8:00 AM)", title: "Special Crafting Closes", tag: "Token Expiry", detail: "750 = Renegade Emote Set, 500 = ACE32/Helmet/Backpack, 2,000 = Member Set." }
+    ];
+
+    const ACTION_PLAN_STEPS = [
+      { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (Finals December 11 to 13) so you level Event Pass: PGC 2026. Keep leveling Festive Fiasco in regular matches, and wait to buy both passes until you finish them." },
+      { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 3 & 4 G-Coin!", detail: "Claim Golden Egg Check-in + 1 Erangel match daily (+400 check-in on December 25, 26, and 27). Redeem 5,000 BP weekly from Golden Egg (do NOT touch Week 3 or Week 4 G-Coin early!). Finish Supply Resets, Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), and Weapon Vault (+30,000 BP)." },
+      { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim December 9 Rewards & Golden Egg Week 1", tag: "2,900 G-Coin + 10 Tickets", detail: "Enter lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin) before December 10 at 9:59 AM, and receive November IVE Rewards (+2,000 G-Coin 7-day expiry + 10 THE SQUAD tickets — save the 10 tickets for Step 10!)." },
+      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "Claim Golden Egg Week 2 (+400 G-Coin), buy your 500 G-Coin Direct Top-Up (3,800 G-Coin total), then buy Original IVE Step 4 (3,750 G-Coin). Open your 16 Original IVE tickets + 25 Step 4 tickets + milestones/trades to select An Yujin #1 at 85 pulls (50 permanent G-Coin left)." },
+      { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2+ friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
+      { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Buy PGC 2026 Pass", tag: "+78,500 BP & +300 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14, and buy your finished Event Pass: PGC 2026 ($3.99) strictly before December 16 at 8:00 AM Philippine Time." },
+      { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or December 23 to claim Golden Egg Week 3 (400 G-Coin) so its 15-day timer stays valid until January 6–7, 2027." },
+      { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (1-Night 6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour window and survive 60 minutes total (spectating teammates counts) for 300 G-Coin and 100 Contraband Coupons." },
+      { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Trigger Stage 2 G-Coin Overlap & Buy Step-Up Packs", tag: "2,550+ G-Coin Overlap", detail: "On December 25–26: claim Golden Egg Week 4 (+400) + finish 20 Christmas Dinner! spins (+500). Before December 30 at 8:00 AM: buy finished Festive Fiasco Pass ($4.99, +45,500 BP & +600 G-Coin). Then buy Step 2 (800) + Step 3 (1,875) (only add 125+ top-up if Fantasy/Roulette didn't already cover it) — OR save money by skipping any second top-up and doing Step 2 (800) + 7 single draws (needs just ~15,331 BP)." },
+      { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim THE SQUAD An Yujin (#2)", tag: "Stage 2 Complete!", detail: "Convert all BP into 10,000 BP Cargo Tickets, trade remaining tokens (200 = 1 ticket), open Supply Bay before January 6 at 8:00 AM, and select An Yujin #2 at 85 draws! Use leftover tokens before January 11 at 8:00 AM." }
     ];
 
     let state = loadState();
@@ -1353,47 +1374,53 @@
         grid.appendChild(card);
       });
 
-      const list = document.getElementById("timelineList");
-      list.innerHTML = "";
-      TIMELINE_EVENTS.forEach((item) => {
-        const done = !!state.doneTimeline[item.id];
-        const startMs = new Date(item.start).getTime();
-        const endMs = new Date(item.end).getTime();
+      function renderChecklistSection(containerId, items) {
+        const list = document.getElementById(containerId);
+        if (!list) return;
+        list.innerHTML = "";
         const nowMs = now.getTime();
-        let statusText = "UPCOMING", statusClass = "badge";
-        if (done) {
-          statusText = "DONE"; statusClass = "badge badge-ok";
-        } else if (nowMs >= startMs && nowMs <= endMs) {
-          const hrsLeft = (endMs - nowMs) / (1000 * 60 * 60);
-          statusText = hrsLeft <= 72 ? "ENDS SOON" : "LIVE NOW";
-          statusClass = hrsLeft <= 72 ? "badge badge-warn" : "badge badge-ok";
-        } else if (nowMs > endMs) {
-          statusText = "ENDED"; statusClass = "badge";
-        }
+        items.forEach((item) => {
+          const done = !!state.doneTimeline[item.id];
+          const startMs = new Date(item.start).getTime();
+          const endMs = new Date(item.end).getTime();
+          let statusText = "UPCOMING", statusClass = "badge";
+          if (done) {
+            statusText = "DONE"; statusClass = "badge badge-ok";
+          } else if (nowMs >= startMs && nowMs <= endMs) {
+            const hrsLeft = (endMs - nowMs) / (1000 * 60 * 60);
+            statusText = hrsLeft <= 72 ? "ENDS SOON" : "LIVE NOW";
+            statusClass = hrsLeft <= 72 ? "badge badge-warn" : "badge badge-ok";
+          } else if (nowMs > endMs) {
+            statusText = "ENDED"; statusClass = "badge";
+          }
 
-        const row = document.createElement("div");
-        row.className = done ? "timeline-item done" : "timeline-item";
-        row.innerHTML = `
-          <div class="row-between" style="align-items:flex-start;gap:8px;">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-              <input type="checkbox" ${done ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--primary);" />
-              <strong class="tl-title" style="font-size:12px;">${item.title}</strong>
-            </label>
-            <span class="${statusClass}">${statusText}</span>
-          </div>
-          <div class="mono subtitle" style="margin-top:4px;">${item.date} &bull; ${item.tag}</div>
-          <div class="subtitle" style="margin-top:3px;">${item.detail}</div>
-          ${item.url ? `<div style="margin-top:6px;"><a href="${item.url}" target="_blank" rel="noopener noreferrer" class="badge" style="display:inline-block;text-decoration:none;">${item.urlLabel || "Open Golden Egg Event ↗"}</a></div>` : ""}
-        `;
-        row.querySelector("input").addEventListener("change", (e) => {
-          state.doneTimeline[item.id] = e.target.checked;
-          state.updatedAt = Date.now();
-          saveState();
-          scheduleCloudPush();
-          renderTimeline();
+          const row = document.createElement("div");
+          row.className = done ? "timeline-item done" : "timeline-item";
+          row.innerHTML = `
+            <div class="row-between" style="align-items:flex-start;gap:8px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" ${done ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--primary);" />
+                <strong class="tl-title" style="font-size:12px;">${item.title}</strong>
+              </label>
+              <span class="${statusClass}">${statusText}</span>
+            </div>
+            <div class="mono subtitle" style="margin-top:4px;">${item.date} &bull; ${item.tag}</div>
+            <div class="subtitle" style="margin-top:3px;">${item.detail}</div>
+            ${item.url ? `<div style="margin-top:6px;"><a href="${item.url}" target="_blank" rel="noopener noreferrer" class="badge" style="display:inline-block;text-decoration:none;">${item.urlLabel || "Open Golden Egg Event ↗"}</a></div>` : ""}
+          `;
+          row.querySelector("input").addEventListener("change", (e) => {
+            state.doneTimeline[item.id] = e.target.checked;
+            state.updatedAt = Date.now();
+            saveState();
+            scheduleCloudPush();
+            renderTimeline();
+          });
+          list.appendChild(row);
         });
-        list.appendChild(row);
-      });
+      }
+
+      renderChecklistSection("planStepsList", ACTION_PLAN_STEPS);
+      renderChecklistSection("timelineList", TIMELINE_EVENTS);
     }
 
     function buildProgressSummary() {
