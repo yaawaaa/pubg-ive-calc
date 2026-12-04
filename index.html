@@ -243,6 +243,7 @@
     </header>
 
     <div class="btn-row">
+      <button data-preset="two_an_yujins" type="button" class="btn btn-primary preset-btn">Two An Yujins</button>
       <button data-preset="f2p" type="button" class="btn preset-btn">100% F2P</button>
       <button data-preset="passes" type="button" class="btn preset-btn">With Both Passes</button>
       <button data-preset="passes_step3" type="button" class="btn preset-btn">Passes + Step 3</button>
@@ -272,6 +273,13 @@
           <span class="subtitle" style="margin:0;">Tap numbers to type exact amounts</span>
         </div>
         <div id="progressControls" class="stack"></div>
+        <details style="margin-top:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+          <summary>
+            <span>BP Grinding Target &amp; Fast Sources</span>
+            <span id="lblBpGapSummary" class="mono subtitle" style="margin:0;">0 BP needed</span>
+          </summary>
+          <div id="bpGrindGuide" class="subtitle stack" style="margin-top:8px;"></div>
+        </details>
       </section>
 
       <!-- 2. Step-Up Packs & G-Coin Tracker -->
@@ -281,6 +289,13 @@
           <span class="subtitle" style="margin:0;">Step 1 in inventory</span>
         </div>
         <div id="stepUpGrid" class="step-grid"></div>
+        <label class="check-row" style="margin-top:8px;padding:8px 10px;">
+          <div>
+            <div style="font-size:12px;font-weight:600;">Reserve 3,750 G-Coin for Original IVE Step 4 (Stage 1)</div>
+            <div class="subtitle" style="margin:0;">Uses December 9 rewards (2,500), Golden Egg Weeks 1 and 2 (800), and 450 from your 500 G-Coin top-up</div>
+          </div>
+          <input id="chkStage1OriginalIve" type="checkbox" />
+        </label>
         <div id="gcoinWindowNote" class="subtitle" style="margin-top:8px;"></div>
         <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
           <summary>
@@ -534,20 +549,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v5";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v6";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
     const DEFAULT_STATE = {
       updatedAt: 0,
-      invTickets: 4,
+      invTickets: 6,
       openedPulls: 0,
       ownedTokens: 16,
       currentBp: 0,
-      currentGCoin: 0,
+      currentGCoin: 500,
       limitedGCoin: 0,
       limitedGCoinExpiry: "2026-12-18",
       bpBought: 0,
+      spendStage1OriginalIve: true,
       step1: false,
       step2: true,
       step3: false,
@@ -569,8 +585,8 @@
       demolitionVet: true,
       heatwave: true,
       additionalDrops: true,
-      novIveCargoComp: false,
-      novIveUniqueItems: 0,
+      novIveCargoComp: true,
+      novIveUniqueItems: 1,
       christmasDinnerGCoin: 500,
       weaponVaultBp: 0,
       passPgc: false,
@@ -912,7 +928,9 @@
       const limitedBucket = state.limitedGCoin > 0
         ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
         : "none";
-      const availableGCoin = state.currentGCoin + state.limitedGCoin + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin;
+      const rawAvailableGCoin = state.currentGCoin + state.limitedGCoin + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin;
+      const stage1Spend = state.spendStage1OriginalIve ? 3750 : 0;
+      const availableGCoin = Math.max(0, rawAvailableGCoin - stage1Spend);
 
       let stepTickets = 0, stepTokens = 0, stepCost = 0;
       STEP_PACKS.forEach((p) => {
@@ -940,40 +958,57 @@
         : (250 - (gCoinRemaining % 250));
 
       const eventTickets = renegadeTickets + checkinTickets + bornTickets + compTickets;
-      const baseTickets = state.invTickets + eventTickets + bpTickets + stepTickets + directGCoinTickets + customTickets;
 
-      let totalPulls = state.openedPulls + baseTickets;
-      let got15 = state.openedPulls >= 15;
-      let got55 = state.openedPulls >= 55;
-      let milestoneBonus = 0;
+      function runPullSimulation(bpTicketsInput) {
+        const baseTickets = state.invTickets + eventTickets + bpTicketsInput + stepTickets + directGCoinTickets + customTickets;
+        let simPulls = state.openedPulls + baseTickets;
+        let got15 = state.openedPulls >= 15;
+        let got55 = state.openedPulls >= 55;
+        let simMilestone = 0;
 
-      function applyMilestones() {
-        let added = 0;
-        if (!got15 && totalPulls >= 15) { got15 = true; added += 1; }
-        if (!got55 && totalPulls >= 55) { got55 = true; added += 2; }
-        totalPulls += added;
-        milestoneBonus += added;
-        return added;
+        function applyMilestones() {
+          let added = 0;
+          if (!got15 && simPulls >= 15) { got15 = true; added += 1; }
+          if (!got55 && simPulls >= 55) { got55 = true; added += 2; }
+          simPulls += added;
+          simMilestone += added;
+          return added;
+        }
+
+        applyMilestones();
+        const uncountedDraws = simPulls - state.openedPulls;
+        let simTokens = state.ownedTokens + stepTokens + (uncountedDraws * 15);
+        let simTrades = 0;
+
+        const reserve = state.tradeMode === "keep750" ? 750 : 0;
+        if (state.tradeMode !== "none") {
+          while (simTokens - reserve >= 200) {
+            const canTrade = Math.floor((simTokens - reserve) / 200);
+            simTokens -= canTrade * 200;
+            simTrades += canTrade;
+            simPulls += canTrade;
+            const ms = applyMilestones();
+            simTokens += (canTrade + ms) * 15;
+          }
+        }
+        return { totalPulls: simPulls, milestoneBonus: simMilestone, tokenTrades: simTrades, tokenPool: simTokens };
       }
 
-      applyMilestones();
-      const uncountedDraws = totalPulls - state.openedPulls;
-      let tokenPool = state.ownedTokens + stepTokens + (uncountedDraws * 15);
-      let tokenTrades = 0;
+      const simMain = runPullSimulation(bpTickets);
+      const totalPulls = simMain.totalPulls;
+      const milestoneBonus = simMain.milestoneBonus;
+      const tokenTrades = simMain.tokenTrades;
+      const tokenPool = simMain.tokenPool;
+      const ticketsToOpen = totalPulls - state.openedPulls;
 
-      const reserve = state.tradeMode === "keep750" ? 750 : 0;
-      if (state.tradeMode !== "none") {
-        while (tokenPool - reserve >= 200) {
-          const canTrade = Math.floor((tokenPool - reserve) / 200);
-          tokenPool -= canTrade * 200;
-          tokenTrades += canTrade;
-          totalPulls += canTrade;
-          const ms = applyMilestones();
-          tokenPool += (canTrade + ms) * 15;
+      let neededBpTicketsFor85 = null;
+      for (let testBp = bpTickets; testBp <= remainingBpCap; testBp++) {
+        if (runPullSimulation(testBp).totalPulls >= 85) {
+          neededBpTicketsFor85 = testBp;
+          break;
         }
       }
-
-      const ticketsToOpen = totalPulls - state.openedPulls;
+      const bpGapFor85 = neededBpTicketsFor85 === null ? null : Math.max(0, (neededBpTicketsFor85 * 10000) - totalBp);
 
       const activeMissionDate = new Date(Date.now() - 2 * 3600 * 1000).toISOString().slice(0, 10);
       const activeEggDaysList = GOLDEN_EGG_CALENDAR.filter((d) => {
@@ -992,11 +1027,11 @@
       const goldenEggSurplus = projectedGoldenEggs - plannedGoldenEggCost;
 
       return {
-        totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket,
+        totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
         eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket,
         activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
         renegadeTickets, checkinTickets, checkinBp, supplyBp,
-        availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
+        rawAvailableGCoin, stage1Spend, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
         eventTickets, stepTickets, directGCoinTickets, customTickets,
         milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade: tokenPool
       };
@@ -1066,6 +1101,7 @@
       });
       document.getElementById("chkPassPgc").checked = state.passPgc;
       document.getElementById("chkPassFestive").checked = state.passFestive;
+      document.getElementById("chkStage1OriginalIve").checked = !!state.spendStage1OriginalIve;
       document.getElementById("inpExtraTickets").value = state.extraTickets;
       document.getElementById("inpExtraBp").value = state.extraBp;
       document.getElementById("inpExtraGCoin").value = state.extraGCoin;
@@ -1112,18 +1148,50 @@
       const expInp = document.getElementById("inpLimitedExpiry");
       if (expInp) expInp.value = state.limitedGCoinExpiry || "2026-12-18";
 
+      const bpGapBadge = document.getElementById("lblBpGapSummary");
+      const bpGuideEl = document.getElementById("bpGrindGuide");
+      if (res.totalPulls >= 85) {
+        bpGapBadge.textContent = "Target Met!";
+        bpGapBadge.className = "mono subtitle text-ok";
+        bpGuideEl.innerHTML = `<div class="text-ok"><strong>You already have enough BP and pulls (${res.totalPulls} / 85)!</strong></div>`;
+      } else if (res.bpGapFor85 === null) {
+        bpGapBadge.textContent = "50 BP cap not enough";
+        bpGapBadge.className = "mono subtitle text-warn";
+        bpGuideEl.innerHTML = `<div class="text-warn">Even with all 50 Store BP tickets, you need more pulls from G-Coin, Step-Up Packs, Passes, or Extra Tickets.</div>`;
+      } else {
+        bpGapBadge.textContent = `${res.bpGapFor85.toLocaleString()} more BP needed`;
+        bpGapBadge.className = "mono subtitle text-warn";
+        const afterVault = Math.max(0, res.bpGapFor85 - Math.max(0, 30000 - state.weaponVaultBp));
+        bpGuideEl.innerHTML = `
+          <div><strong>Remaining BP Needed for 85 Pulls:</strong> <span class="mono">${res.bpGapFor85.toLocaleString()} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + state.bpBought}</span> of 50 Store BP tickets).</div>
+          <div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> Disassemble 10 free Rookie skins in Event Center &gt; Weapon Vault (Casual Mode counts) &rarr; drops remaining grind to <span class="mono">${afterVault.toLocaleString()} BP</span>.</div>
+          <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel going for high bot kills and placement (~2,500 to 3,500+ BP per day = ~80,000 to 110,000+ BP by January 6, plus finishes Golden Egg and Christmas Dinner!).</div>
+          <div>&bull; <strong>Workshop / Contraband / Boosts:</strong> Use BP Boost items before Casual matches and recycle duplicate Workshop items or chests.</div>
+          <div>&bull; <strong>Extra G-Coin / Passes Cut BP Needed:</strong> Every <strong>250 G-Coin</strong> from PUBG Fantasy or Christmas Dinner! Roulette removes <strong>10,000 BP</strong> needed; Event Pass PGC 2026 removes <strong>~88,500 BP</strong>; Survivor Pass Festive Fiasco removes <strong>~65,500 BP</strong>.</div>
+        `;
+      }
+
       document.getElementById("gcoinWindowNote").innerHTML =
-        `G-Coin timing: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> in middle December (7-day and 15-day expiry) &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> in late December (7-day and 15-day expiry)`;
+        `G-Coin timing: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> in middle December (7-day and 15-day expiry) &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> in late December (7-day and 15-day expiry)${res.stage1Spend ? ` &bull; <span class="mono">-${res.stage1Spend.toLocaleString()} G-Coin</span> reserved for Original IVE Step 4` : ""}`;
 
       const passGCoinNow = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
       const extraGNow = state.customEvents.reduce((s, e) => s + e.gcoin, 0) + state.extraGCoin;
       const midLimited = res.limitedBucket === "mid" ? state.limitedGCoin : 0;
       const lateLimited = res.limitedBucket === "late" ? state.limitedGCoin : 0;
       const midExpiringEarlyPool = res.eggWeek1GCoin + res.addDropsGCoin + res.compGCoin + midLimited;
-      const midPoolTotal = midExpiringEarlyPool + res.eggWeek2GCoin;
-      const step2UncoveredCost = Math.max(0, (state.step2 ? 800 : 0) - midExpiringEarlyPool);
-      const eggWeek2Rollover = Math.max(0, res.eggWeek2GCoin - step2UncoveredCost);
-      const latePeakPool = res.lateDecGCoin + state.currentGCoin + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
+      const earlyAndMidCombined = midExpiringEarlyPool + res.eggWeek2GCoin;
+      const midPoolTotal = earlyAndMidCombined;
+      let permLeftAfterStage1 = state.currentGCoin;
+      let eggWeek2Rollover = 0;
+      if (res.stage1Spend > 0) {
+        const overflowToPerm = Math.max(0, res.stage1Spend - earlyAndMidCombined);
+        permLeftAfterStage1 = Math.max(0, state.currentGCoin - overflowToPerm);
+        eggWeek2Rollover = Math.max(0, Math.min(res.eggWeek2GCoin, earlyAndMidCombined - res.stage1Spend));
+      } else {
+        const step2UncoveredCost = Math.max(0, (state.step2 ? 800 : 0) - midExpiringEarlyPool);
+        eggWeek2Rollover = Math.max(0, res.eggWeek2GCoin - step2UncoveredCost);
+      }
+      const latePeakPool = res.lateDecGCoin + permLeftAfterStage1 + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
 
       const lateSources = [];
       if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 claimed December 15 or 16 (${eggWeek2Rollover.toLocaleString()} G-Coin)`);
@@ -1131,7 +1199,7 @@
       if (state.goldenEggWeeks[3]) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
       if (state.christmasDinnerGCoin > 0) lateSources.push(`Christmas Dinner! (${state.christmasDinnerGCoin} G-Coin)`);
       if (state.heatwave) lateSources.push("Weekend Heatwave (300 G-Coin)");
-      if (state.currentGCoin > 0) lateSources.push(`Permanent G-Coin (${state.currentGCoin.toLocaleString()} G-Coin)`);
+      if (permLeftAfterStage1 > 0) lateSources.push(`Permanent G-Coin (${permLeftAfterStage1.toLocaleString()} G-Coin)`);
       if (lateLimited > 0) lateSources.push(`Limited-Time G-Coin (${lateLimited.toLocaleString()} G-Coin)`);
       if (passGCoinNow > 0) lateSources.push(`Event Passes (${passGCoinNow.toLocaleString()} G-Coin)`);
       if (extraGNow > 0) lateSources.push(`Custom or Extra G-Coin (${extraGNow.toLocaleString()} G-Coin)`);
@@ -1153,12 +1221,16 @@
         }
       }
 
-      const compNoteHtml = res.compGCoin > 0
+      const stage1NoteHtml = res.stage1Spend > 0
+        ? `<div><strong class="text-ok">Stage 1 Original IVE Step 4 Reserved (-${res.stage1Spend.toLocaleString()} G-Coin):</strong> Your December 9 rewards (2,500 G-Coin), Golden Egg Weeks 1 and 2 (800 G-Coin), and 450 G-Coin from your 500 G-Coin top-up go to Original IVE before December 16. Remaining G-Coin below is reserved for <strong>THE SQUAD Stage 2 (Step 2 + Single Draws)</strong>!</div>`
+        : "";
+      const compNoteHtml = res.compGCoin > 0 && res.stage1Spend === 0
         ? `<div><strong class="text-ok">November Collaboration Compensation (${res.compGCoin.toLocaleString()} G-Coin, 7-day expiry):</strong> Starts rolling out sequentially on <strong>December 9</strong> (expires around December 16). Spend Step 2 (800 G-Coin) and any leftover expiring G-Coin on Step 1 or 250 G-Coin single draws before December 16.</div>`
         : "";
 
       document.getElementById("gcoinExpiryPlan").innerHTML = `
         ${limitedWarningHtml}
+        ${stage1NoteHtml}
         ${compNoteHtml}
         <div><strong>Middle December Step 2 Target (December 10 to December 16):</strong> You have <span class="mono">${midPoolTotal.toLocaleString()} G-Coin</span> in this window. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry, December 9 at 10:00 AM to December 16 at 10:00 AM)</strong> and <strong>Golden Egg Week 1 (400 G-Coin, claim December 9)</strong> to pay <strong>Step-Up Pack Step 2 (800 G-Coin for 8 tickets and 32 tokens)</strong>. Wait until <strong>December 15 or December 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it stays active until December 30 or 31 and rolls forward to Step 3!</div>
         <div><strong>Late December Step 3 Overlap Window (December 25 to December 31):</strong> This is not a store bundle — it is the overlap week when all late-December event G-Coin stays active at the same time to buy <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
@@ -1341,7 +1413,7 @@
         `• Current Progress: ${state.invTickets} tickets | ${state.openedPulls} opened | ${state.ownedTokens} tokens | ${state.currentBp.toLocaleString()} BP | ${state.currentGCoin.toLocaleString()} Permanent G-Coin | ${state.limitedGCoin.toLocaleString()} Limited-Time G-Coin (expires ${state.limitedGCoinExpiry}) | ${state.bpBought}/50 BP tickets bought`,
         `• Projected Tokens Left: ${res.totalTokensAfterTrade} (Trade Mode: ${state.tradeMode}, +${res.tokenTrades} pulls)`,
         `• BP & Tickets: ${res.totalBp.toLocaleString()} total BP (+${res.bpTickets} more, ${res.totalBpUsedCap}/50 Store limit)`,
-        `• G-Coin: ${res.availableGCoin} total - ${res.stepCost} Step-Up Packs - ${res.singleDrawCost} (${res.directGCoinTickets} single draws) = ${res.gCoinRemaining} remaining`,
+        `• G-Coin: ${res.availableGCoin} net (${res.rawAvailableGCoin} total${res.stage1Spend ? ` minus ${res.stage1Spend} Stage 1 Original IVE Step 4` : ""}) - ${res.stepCost} Step-Up Packs - ${res.singleDrawCost} (${res.directGCoinTickets} single draws) = ${res.gCoinRemaining} remaining`,
         `• Step-Up Pack Toggles: ${activeSteps} | Passes: ${passes}`,
         `• Golden Egg: ${res.eggCount}/4 weeks (+${res.eggGCoin} G-Coin, +${res.eggBp.toLocaleString()} BP) | Projected Golden Eggs: ${res.projectedGoldenEggs.toLocaleString()} (Cost: ${res.plannedGoldenEggCost.toLocaleString()}, Balance: ${res.goldenEggSurplus >= 0 ? "+" : ""}${res.goldenEggSurplus.toLocaleString()}) | Weapon Vault: ${state.weaponVaultBp.toLocaleString()} BP`,
         `• Extra Inputs: +${state.extraTickets} tickets, +${state.extraBp} BP, +${state.extraGCoin} G-Coin | Additional Drops: ${state.additionalDrops ? "+500 G-Coin" : "Off"} | November IVE Rewards: ${state.novIveCargoComp ? "+10 tickets & +1,000 G-Coin" : "None"} + ${state.novIveUniqueItems} unique items | Custom: ${customLine}`
@@ -1404,9 +1476,19 @@
       btn.addEventListener("click", () => {
         const p = btn.dataset.preset;
         state.step1 = false; state.step2 = true; state.step4 = false; state.gcoinDrawMode = "max";
-        if (p === "f2p") {
+        if (p === "two_an_yujins") {
+          state.invTickets = Math.max(state.invTickets, 6);
+          state.currentGCoin = 500;
+          state.spendStage1OriginalIve = true;
+          state.additionalDrops = true;
+          state.novIveCargoComp = true;
+          state.novIveUniqueItems = Math.max(state.novIveUniqueItems, 1);
+          state.passPgc = false; state.passFestive = false; state.step3 = false;
+        } else if (p === "f2p") {
+          state.spendStage1OriginalIve = false;
           state.passPgc = false; state.passFestive = false; state.step3 = false;
         } else {
+          state.spendStage1OriginalIve = false;
           state.passPgc = true; state.passFestive = true; state.step3 = true;
         }
         updateAll();
@@ -1424,6 +1506,7 @@
     });
     document.getElementById("chkPassPgc").addEventListener("change", (e) => { state.passPgc = e.target.checked; updateAll(); });
     document.getElementById("chkPassFestive").addEventListener("change", (e) => { state.passFestive = e.target.checked; updateAll(); });
+    document.getElementById("chkStage1OriginalIve").addEventListener("change", (e) => { state.spendStage1OriginalIve = e.target.checked; updateAll(); });
     document.getElementById("chkEggIncludeToday").addEventListener("change", (e) => { state.goldenEggIncludeToday = e.target.checked; updateAll(); });
     document.querySelectorAll(".eggplay-btn").forEach((b) => {
       b.addEventListener("click", () => { state.goldenEggPlayTier = Number(b.dataset.eggplay) || 0; updateAll(); });
