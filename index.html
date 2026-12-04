@@ -98,8 +98,8 @@
       border: 1px solid var(--border); background: var(--card);
       font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
     }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin: 10px 0 12px; }
-    .tab-btn { border: none; border-radius: 7px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--muted); }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin: 10px 0 12px; }
+    .tab-btn { border: none; border-radius: 7px; padding: 8px 4px; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--muted); white-space: nowrap; }
     .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .card-head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 10px; }
@@ -250,24 +250,15 @@
     </div>
 
     <div class="tabs">
-      <button id="tabCalc" type="button" class="tab-btn active">Calculator</button>
-      <button id="tabTimeline" type="button" class="tab-btn">Days &amp; Events</button>
+      <button id="tabOverview" data-tab="overview" type="button" class="tab-btn active">Summary</button>
+      <button id="tabPlan" data-tab="plan" type="button" class="tab-btn">Plan</button>
+      <button id="tabStats" data-tab="stats" type="button" class="tab-btn">My Stats</button>
+      <button id="tabEvents" data-tab="events" type="button" class="tab-btn">Events</button>
     </div>
 
-    <main id="panelCalc">
-      <!-- Pulls Breakdown -->
-      <section class="card" style="padding:11px 14px;">
-        <details>
-          <summary>
-            <span>Pulls Breakdown (Where Your Pulls Come From)</span>
-            <span class="subtitle" style="margin:0;">Tap to expand</span>
-          </summary>
-          <div id="breakdownGrid" class="bk-grid"></div>
-        </details>
-      </section>
-
-      <!-- Dual Collab Total Tickets & Owned Items -->
-      <section class="card" style="padding:11px 14px;">
+    <!-- TAB 1: SUMMARY -->
+    <main id="panelOverview">
+      <section class="card" style="padding:12px 14px;">
         <details open>
           <summary>
             <span>Total Tickets for Both IVE Collabs &amp; Owned Items</span>
@@ -277,14 +268,15 @@
         </details>
       </section>
 
-      <!-- 1. Current Progress -->
-      <section class="card">
-        <div class="row-between" style="margin-bottom:12px;">
-          <h2 class="card-head" style="margin:0;">1. Current Progress</h2>
-          <span class="subtitle" style="margin:0;">Tap numbers to type exact amounts</span>
-        </div>
-        <div id="progressControls" class="stack"></div>
-        <details style="margin-top:10px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+      <section class="card stack" style="padding:12px 14px;">
+        <details>
+          <summary>
+            <span>Pulls Breakdown (Where Your Pulls Come From)</span>
+            <span class="subtitle" style="margin:0;">Tap to expand</span>
+          </summary>
+          <div id="breakdownGrid" class="bk-grid"></div>
+        </details>
+        <details class="divider" style="margin-top:0;padding-top:10px;">
           <summary>
             <span>BP Grinding Target &amp; Fast Sources</span>
             <span id="lblBpGapSummary" class="mono subtitle" style="margin:0;">0 BP needed</span>
@@ -293,10 +285,61 @@
         </details>
       </section>
 
-      <!-- 2. Step-Up Packs & G-Coin Tracker -->
+      <section class="card">
+        <h2 class="card-head">G-Coin Overlap &amp; Claim Timing</h2>
+        <div id="gcoinWindowNote" class="subtitle" style="margin-top:0;"></div>
+        <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+          <summary>
+            <span>Best Claim Dates (7-Day and 15-Day Expiry Plan)</span>
+            <span class="subtitle" style="margin:0;">Tap to expand</span>
+          </summary>
+          <div id="gcoinExpiryPlan" class="subtitle stack" style="margin-top:8px;"></div>
+        </details>
+      </section>
+    </main>
+
+    <!-- TAB 2: PLAN -->
+    <main id="panelPlan" class="hidden">
       <section class="card">
         <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">2. Step-Up Packs &amp; G-Coin Tracker</h2>
+          <h2 class="card-head" style="margin:0;">Days Remaining</h2>
+          <span class="subtitle mono" style="margin:0;color:var(--primary);">Philippine Time (UTC+8)</span>
+        </div>
+        <div id="countdownGrid" class="inp-grid-2"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 class="card-head" style="margin:0;">Two An Yujins Action Plan (Philippine Time)</h2>
+          <span class="subtitle" style="margin:0;">Check off each step</span>
+        </div>
+        <div id="planStepsList" class="stack"></div>
+      </section>
+
+      <section class="card" style="padding:12px 14px;">
+        <details>
+          <summary>
+            <span>December 2026 – January 2027 Event Checklist</span>
+            <span class="subtitle" style="margin:0;">Tap to expand</span>
+          </summary>
+          <div id="timelineList" class="stack" style="margin-top:10px;"></div>
+        </details>
+      </section>
+    </main>
+
+    <!-- TAB 3: MY STATS -->
+    <main id="panelStats" class="hidden">
+      <section class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 class="card-head" style="margin:0;">1. Current Inventory &amp; Wallet</h2>
+          <span class="subtitle" style="margin:0;">Tap numbers to edit</span>
+        </div>
+        <div id="progressControls" class="stack"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h2 class="card-head" style="margin:0;">2. Step-Up Packs &amp; Single Draws</h2>
           <span class="subtitle" style="margin:0;">Step 1 in inventory</span>
         </div>
         <div id="stepUpGrid" class="step-grid"></div>
@@ -307,14 +350,6 @@
           </div>
           <input id="chkStage1OriginalIve" type="checkbox" />
         </label>
-        <div id="gcoinWindowNote" class="subtitle" style="margin-top:8px;"></div>
-        <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
-          <summary>
-            <span>Best Claim Dates (7-Day and 15-Day Expiry Plan)</span>
-            <span class="subtitle" style="margin:0;">Tap to expand</span>
-          </summary>
-          <div id="gcoinExpiryPlan" class="subtitle stack" style="margin-top:8px;"></div>
-        </details>
 
         <div class="divider stack">
           <div class="row-between" style="font-size:12px;">
@@ -331,22 +366,82 @@
         </div>
       </section>
 
-      <!-- 3. Weekly Checklists & Events -->
       <section class="card stack">
-        <div class="row-between">
-          <h2 class="card-head" style="margin:0;">3. Weekly Checklists &amp; Events</h2>
-          <a href="https://pubg.com/en/events/2026goldenegg" target="_blank" rel="noopener noreferrer" class="badge" style="text-decoration:none;">Golden Egg ↗</a>
+        <h2 class="card-head" style="margin-bottom:0;">3. Passes &amp; Token Trades</h2>
+        <label class="check-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
+            <div class="subtitle">Ends December 16 (Fantasy missions only) &bull; +69,000 remaining BP &amp; +300 Premium G-Coin (+100 Level 9 Free claimed)</div>
+          </div>
+          <input id="chkPassPgc" type="checkbox" />
+        </label>
+        <label class="check-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
+            <div class="subtitle">Ends December 30 &bull; +41,000 remaining BP &amp; +500 G-Coin (100 Free + 400 Premium on Track 3)</div>
+          </div>
+          <input id="chkPassFestive" type="checkbox" />
+        </label>
+        <div class="divider">
+          <div class="row-between" style="font-size:12px;margin-bottom:8px;">
+            <span>Trade Earned Tokens (200 tokens = 1 ticket, +15 tokens back)</span>
+            <span id="lblTokenTrades" class="mono" style="font-weight:700;">+0 pulls</span>
+          </div>
+          <div class="seg-row">
+            <button data-trade="none" type="button" class="seg-btn trade-btn">Keep Tokens</button>
+            <button data-trade="keep750" type="button" class="seg-btn trade-btn">Save 750 (Emote)</button>
+            <button data-trade="all" type="button" class="seg-btn trade-btn">Trade All</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-head">4. Custom / Missed Events</h2>
+        <div class="inp-grid-3">
+          <label style="font-size:12px;color:var(--muted);">
+            Extra Tickets
+            <input id="inpExtraTickets" type="number" min="0" max="200" value="0" class="inp mono" />
+          </label>
+          <label style="font-size:12px;color:var(--muted);">
+            Extra BP
+            <input id="inpExtraBp" type="number" min="0" step="1000" value="0" class="inp mono" />
+          </label>
+          <label style="font-size:12px;color:var(--muted);">
+            Extra G-Coin
+            <input id="inpExtraGCoin" type="number" min="0" step="50" value="0" class="inp mono" />
+          </label>
         </div>
 
+        <form id="customEventForm" class="divider">
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px;">+ Add Named Event</div>
+          <div class="inp-grid-2">
+            <input id="ceName" type="text" placeholder="Event name (e.g. Fantasy Top 10%)" class="inp col-span-2" />
+            <input id="ceTickets" type="number" min="0" placeholder="Tickets" class="inp mono" />
+            <input id="ceBp" type="number" min="0" step="1000" placeholder="BP" class="inp mono" />
+            <input id="ceGCoin" type="number" min="0" step="50" placeholder="G-Coin" class="inp mono" />
+            <button type="submit" class="btn btn-primary" style="margin-top:4px;">Add Event</button>
+          </div>
+        </form>
+        <div id="customChips" class="chips"></div>
+      </section>
+    </main>
+
+    <!-- TAB 4: EVENTS -->
+    <main id="panelEvents" class="hidden">
+      <section class="card stack">
+        <div class="row-between">
+          <h2 class="card-head" style="margin:0;">1. Golden Egg Event</h2>
+          <a href="https://pubg.com/en/events/2026goldenegg" target="_blank" rel="noopener noreferrer" class="badge" style="text-decoration:none;">Golden Egg ↗</a>
+        </div>
         <div>
           <div class="row-between" style="font-size:12px;">
-            <strong>Golden Egg Exchange (Thursday 10:00 AM reset)</strong>
+            <strong>Weekly Exchange (Thursday 10:00 AM reset)</strong>
             <span id="lblGoldenEgg" class="mono subtitle" style="margin:0;"></span>
           </div>
           <div id="goldenEggGrid" class="week-grid"></div>
-          <details open style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
+          <details style="margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--card-2);">
             <summary>
-              <span>Golden Egg Event Tracker (Until December 30)</span>
+              <span>Golden Egg Tracker &amp; 28-Day Calendar</span>
               <span id="lblEggBalanceSummary" class="mono subtitle" style="margin:0;">0 Golden Eggs</span>
             </summary>
             <div class="stack" style="margin-top:10px;">
@@ -386,8 +481,11 @@
             </div>
           </details>
         </div>
+      </section>
 
-        <div class="divider">
+      <section class="card stack">
+        <h2 class="card-head" style="margin-bottom:0;">2. Weekly Missions &amp; Check-ins</h2>
+        <div>
           <div class="row-between" style="font-size:12px;">
             <strong>RENEGADE Missions (+2 tickets per week)</strong>
             <span id="lblRenegade" class="mono subtitle" style="margin:0;"></span>
@@ -410,100 +508,12 @@
           </div>
           <div id="supplyGrid" class="week-grid-5"></div>
         </div>
-
-        <div class="divider">
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">One-Time and Late-December Events</div>
-          <div id="oneTimeGrid" class="week-grid"></div>
-        </div>
-
-        <div id="eventSliders" class="stack divider"></div>
       </section>
 
-      <!-- 4. Passes & Token Trades -->
       <section class="card stack">
-        <h2 class="card-head" style="margin-bottom:0;">4. Passes &amp; Token Trades</h2>
-        <label class="check-row">
-          <div>
-            <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
-            <div class="subtitle">Ends December 16 (Fantasy missions only) &bull; +69,000 remaining BP &amp; +300 Premium G-Coin (+100 Level 9 Free claimed)</div>
-          </div>
-          <input id="chkPassPgc" type="checkbox" />
-        </label>
-        <label class="check-row">
-          <div>
-            <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
-            <div class="subtitle">Ends December 30 &bull; +41,000 remaining BP &amp; +500 G-Coin (100 Free + 400 Premium on Track 3)</div>
-          </div>
-          <input id="chkPassFestive" type="checkbox" />
-        </label>
-        <div class="divider">
-          <div class="row-between" style="font-size:12px;margin-bottom:8px;">
-            <span>Trade Earned Tokens (200 tokens = 1 ticket, +15 tokens back)</span>
-            <span id="lblTokenTrades" class="mono" style="font-weight:700;">+0 pulls</span>
-          </div>
-          <div class="seg-row">
-            <button data-trade="none" type="button" class="seg-btn trade-btn">Keep Tokens</button>
-            <button data-trade="keep750" type="button" class="seg-btn trade-btn">Save 750 (Emote)</button>
-            <button data-trade="all" type="button" class="seg-btn trade-btn">Trade All</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Custom / Missed Events -->
-      <section class="card">
-        <h2 class="card-head">5. Custom / Missed Events</h2>
-        <div class="inp-grid-3">
-          <label style="font-size:12px;color:var(--muted);">
-            Extra Tickets
-            <input id="inpExtraTickets" type="number" min="0" max="200" value="0" class="inp mono" />
-          </label>
-          <label style="font-size:12px;color:var(--muted);">
-            Extra BP
-            <input id="inpExtraBp" type="number" min="0" step="1000" value="0" class="inp mono" />
-          </label>
-          <label style="font-size:12px;color:var(--muted);">
-            Extra G-Coin
-            <input id="inpExtraGCoin" type="number" min="0" step="50" value="0" class="inp mono" />
-          </label>
-        </div>
-
-        <form id="customEventForm" class="divider">
-          <div style="font-size:12px;font-weight:600;margin-bottom:6px;">+ Add Named Event</div>
-          <div class="inp-grid-2">
-            <input id="ceName" type="text" placeholder="Event name (e.g. Fantasy Top 10%)" class="inp col-span-2" />
-            <input id="ceTickets" type="number" min="0" placeholder="Tickets" class="inp mono" />
-            <input id="ceBp" type="number" min="0" step="1000" placeholder="BP" class="inp mono" />
-            <input id="ceGCoin" type="number" min="0" step="50" placeholder="G-Coin" class="inp mono" />
-            <button type="submit" class="btn btn-primary" style="margin-top:4px;">Add Event</button>
-          </div>
-        </form>
-        <div id="customChips" class="chips"></div>
-      </section>
-    </main>
-
-    <main id="panelTimeline" class="hidden">
-      <section class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">Days Remaining</h2>
-          <span class="subtitle mono" style="margin:0;color:var(--primary);">Philippine Time (UTC+8)</span>
-        </div>
-        <div id="countdownGrid" class="inp-grid-2"></div>
-      </section>
-
-      <section class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">Two An Yujins Action Plan (Philippine Time)</h2>
-          <span class="subtitle" style="margin:0;">Check off each step</span>
-        </div>
-        <div id="planStepsList" class="stack"></div>
-      </section>
-
-      <section class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h2 class="card-head" style="margin:0;">December 2026 – January 2027 Checklist</h2>
-          <span class="subtitle" style="margin:0;">Check off completed</span>
-        </div>
-        <div id="timelineList" class="stack"></div>
+        <h2 class="card-head" style="margin-bottom:0;">3. One-Time Events &amp; Bonus Sliders</h2>
+        <div id="oneTimeGrid" class="week-grid"></div>
+        <div id="eventSliders" class="stack divider"></div>
       </section>
     </main>
   </div>
@@ -1598,18 +1608,19 @@
       updateAll();
     });
 
-    const tabCalc = document.getElementById("tabCalc");
-    const tabTimeline = document.getElementById("tabTimeline");
-    const panelCalc = document.getElementById("panelCalc");
-    const panelTimeline = document.getElementById("panelTimeline");
-
-    tabCalc.addEventListener("click", () => {
-      panelCalc.classList.remove("hidden"); panelTimeline.classList.add("hidden");
-      tabCalc.classList.add("active"); tabTimeline.classList.remove("active");
-    });
-    tabTimeline.addEventListener("click", () => {
-      panelTimeline.classList.remove("hidden"); panelCalc.classList.add("hidden");
-      tabTimeline.classList.add("active"); tabCalc.classList.remove("active");
+    const TAB_PANELS = {
+      overview: document.getElementById("panelOverview"),
+      plan: document.getElementById("panelPlan"),
+      stats: document.getElementById("panelStats"),
+      events: document.getElementById("panelEvents")
+    };
+    const TAB_BTNS = document.querySelectorAll(".tab-btn");
+    TAB_BTNS.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        Object.entries(TAB_PANELS).forEach(([k, panel]) => panel.classList.toggle("hidden", k !== target));
+        TAB_BTNS.forEach((b) => b.classList.toggle("active", b === btn));
+      });
     });
 
     // Slim sticky bar when scrolling past heroHeader
