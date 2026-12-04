@@ -451,7 +451,7 @@
       <div id="squadEventsWrap">
         <section class="card" style="padding:10px 14px;background:var(--badge-bg);border-color:var(--primary);">
           <div style="font-size:12px;font-weight:700;">Free Events To-Do Checklist (THE SQUAD)</div>
-          <div class="subtitle" style="margin:2px 0 0;">Unchecked = still to claim. Check <strong>Done</strong> when you finish or claim an item in-game (then update My Stats).</div>
+          <div class="subtitle" style="margin:2px 0 0;">Starts at <strong>0</strong>. Check each box as you complete/claim an event in-game to add its rewards to your total.</div>
         </section>
 
       <section class="card stack">
@@ -596,7 +596,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v10";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v11";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
@@ -633,7 +633,7 @@
       squad: makeBannerDefaults(),
       goldenEggBalance: 0,
       goldenEggIncludeToday: true,
-      goldenEggPlayTier: 100,
+      goldenEggPlayTier: 0,
       goldenEggSkipDays: {},
       goldenEggChests: 0,
       goldenEggPolymers: 0,
@@ -964,8 +964,8 @@
       evtSliders.appendChild(makeSliderRow({ key: "novIveUniqueItems", label: "November IVE Unique Member Items Owned", min: 0, max: 12, step: 1, hint: "(1,000 G-Coin each)" }));
     }
 
-    function isTodo(id) {
-      return !state.doneTasks[id];
+    function isDone(id) {
+      return !!state.doneTasks[id];
     }
 
     function calculateBanner(bannerKey) {
@@ -976,30 +976,40 @@
       const customGCoin = b.customEvents.reduce((s, e) => s + e.gcoin, 0) + b.extraGCoin;
 
       let eggCount = 0, eggBp = 0, eggWeek1GCoin = 0, eggWeek2GCoin = 0, eggLateGCoin = 0;
+      let remEggCount = 0, remEggBp = 0, remEggGCoin = 0;
       if (isSquad) {
         TODO_FREE.egg.forEach((item) => {
-          if (!isTodo(item.id)) return;
-          eggCount += 1;
-          eggBp += item.bp;
-          if (item.id === "egg_0") eggWeek1GCoin += item.gcoin;
-          else if (item.id === "egg_1") eggWeek2GCoin += item.gcoin;
-          else eggLateGCoin += item.gcoin;
+          if (isDone(item.id)) {
+            eggCount += 1;
+            eggBp += item.bp;
+            if (item.id === "egg_0") eggWeek1GCoin += item.gcoin;
+            else if (item.id === "egg_1") eggWeek2GCoin += item.gcoin;
+            else eggLateGCoin += item.gcoin;
+          } else {
+            remEggCount += 1;
+            remEggBp += item.bp;
+            remEggGCoin += item.gcoin;
+          }
         });
       }
       const eggMidGCoin = eggWeek1GCoin + eggWeek2GCoin;
       const eggGCoin = eggMidGCoin + eggLateGCoin;
 
-      const renegadeTickets = isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isTodo(x.id) ? x.tickets : 0), 0) : 0;
-      const checkinTickets = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isTodo(x.id) ? x.tickets : 0), 0) : 0;
-      const checkinBp = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isTodo(x.id) ? x.bp : 0), 0) : 0;
-      const supplyBp = isSquad ? TODO_FREE.supply.reduce((s, x) => s + (isTodo(x.id) ? x.bp : 0), 0) : 0;
+      const renegadeTickets = isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isDone(x.id) ? x.tickets : 0), 0) : 0;
+      const checkinTickets = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? x.tickets : 0), 0) : 0;
+      const checkinBp = isSquad ? TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? x.bp : 0), 0) : 0;
+      const supplyBp = isSquad ? TODO_FREE.supply.reduce((s, x) => s + (isDone(x.id) ? x.bp : 0), 0) : 0;
 
-      const bornTickets = isSquad && isTodo("one_born") ? 1 : 0;
-      const demoBp = isSquad && isTodo("one_demo") ? 5000 : 0;
-      const vaultBpTodo = isSquad && isTodo("one_vault") ? 30000 : 0;
-      const addDropsGCoin = isSquad && isTodo("one_drops") ? 500 : 0;
-      const heatwaveGCoin = isSquad && isTodo("one_heat") ? 300 : 0;
-      const xmasGCoinTodo = isSquad && isTodo("one_xmas") ? 500 : 0;
+      const bornTickets = isSquad && isDone("one_born") ? 1 : 0;
+      const demoBp = isSquad && isDone("one_demo") ? 5000 : 0;
+      const vaultBpDone = isSquad && isDone("one_vault") ? 30000 : 0;
+      const addDropsGCoin = isSquad && isDone("one_drops") ? 500 : 0;
+      const heatwaveGCoin = isSquad && isDone("one_heat") ? 300 : 0;
+      const xmasGCoinDone = isSquad && isDone("one_xmas") ? 500 : 0;
+
+      const remFreeTickets = (isSquad ? TODO_FREE.renegade.reduce((s, x) => s + (isDone(x.id) ? 0 : x.tickets), 0) + TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? 0 : x.tickets), 0) + (isDone("one_born") ? 0 : 1) : 0);
+      const remFreeBp = isSquad ? (remEggBp + TODO_FREE.checkin.reduce((s, x) => s + (isDone(x.id) ? 0 : x.bp), 0) + TODO_FREE.supply.reduce((s, x) => s + (isDone(x.id) ? 0 : x.bp), 0) + (isDone("one_demo") ? 0 : 5000) + (isDone("one_vault") ? 0 : 30000)) : 0;
+      const remFreeGCoin = isSquad ? (remEggGCoin + (isDone("one_drops") ? 0 : 500) + (isDone("one_heat") ? 0 : 300) + (isDone("one_xmas") ? 0 : 500)) : 0;
 
       const compTickets = isSquad && state.novIveCargoComp ? 10 : 0;
       const compGCoin = isSquad ? ((state.novIveCargoComp ? 1000 : 0) + (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000)) : 0;
@@ -1007,14 +1017,14 @@
       const passBp = isSquad ? ((state.passPgc ? 78500 : 0) + (state.passFestive ? 44000 : 0)) : 0;
       const passGCoin = isSquad ? ((state.passPgc ? 400 : 0) + (state.passFestive ? 500 : 0)) : 0;
 
-      const totalBp = b.currentBp + supplyBp + checkinBp + demoBp + vaultBpTodo + eggBp + passBp + customBp;
+      const totalBp = b.currentBp + supplyBp + checkinBp + demoBp + vaultBpDone + eggBp + passBp + customBp;
       const remainingBpCap = Math.max(0, 50 - b.bpBought);
       const bpTickets = Math.min(remainingBpCap, Math.floor(totalBp / 10000));
       const totalBpUsedCap = Math.min(50, b.bpBought + bpTickets);
       const bpRemainder = totalBp - (bpTickets * 10000);
       const bpToNextTicket = bpTickets >= remainingBpCap ? 0 : (10000 - (bpRemainder % 10000));
 
-      const lateDecGCoin = eggLateGCoin + xmasGCoinTodo + heatwaveGCoin;
+      const lateDecGCoin = eggLateGCoin + xmasGCoinDone + heatwaveGCoin;
       const exp = b.limitedGCoinExpiry || "2026-12-18";
       const limitedBucket = b.limitedGCoin > 0
         ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
@@ -1109,7 +1119,7 @@
       const remainingCheckinEggs = activeEggDaysList.reduce((s, d) => s + d.eggs, 0);
       const remainingPlayEggs = activeEggDaysList.length * (Number(state.goldenEggPlayTier) || 0);
       const projectedGoldenEggs = (Number(state.goldenEggBalance) || 0) + remainingCheckinEggs + remainingPlayEggs;
-      const squadEggCount = TODO_FREE.egg.filter((item) => isTodo(item.id)).length;
+      const squadEggCount = TODO_FREE.egg.filter((item) => isDone(item.id)).length;
       const weeklyCoreEggCost = squadEggCount * 500;
       const chestEggCost = (Number(state.goldenEggChests) || 0) * 100;
       const polymerEggCost = (Number(state.goldenEggPolymers) || 0) * 100;
@@ -1122,7 +1132,8 @@
         totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
         eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket,
         activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
-        renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpTodo, heatwaveGCoin, xmasGCoinTodo, passBp, passGCoin, customBp, customGCoin,
+        renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, customBp, customGCoin,
+        remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
         rawAvailableGCoin, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
         eventTickets, stepTickets, directGCoinTickets, customTickets,
         milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade: tokenPool
@@ -1276,10 +1287,10 @@
       } else {
         bpGapBadge.textContent = `${res.bpGapFor85.toLocaleString()} more BP needed`;
         bpGapBadge.className = "mono subtitle text-warn";
-        const afterVault = Math.max(0, res.bpGapFor85 - res.vaultBpTodo);
+        const afterVault = Math.max(0, res.bpGapFor85 - (isDone("one_vault") ? 0 : 30000));
         bpGuideEl.innerHTML = `
           <div><strong>Remaining BP Needed for 85 Pulls:</strong> <span class="mono">${res.bpGapFor85.toLocaleString()} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + b.bpBought}</span> of 50 Store BP tickets).</div>
-          ${isOrig ? `<div>&bull; <strong>Original IVE:</strong> Enter any BP you decide to spend on Original IVE in <strong>My Stats</strong> above.</div>` : `<div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> ${res.vaultBpTodo > 0 ? "Included in your unchecked To-Do events." : `Checked off / skipped (${afterVault.toLocaleString()} BP needed without it).`}</div>`}
+          ${isOrig ? `<div>&bull; <strong>Original IVE:</strong> Enter any BP you decide to spend on Original IVE in <strong>My Stats</strong> above.</div>` : `<div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> ${isDone("one_vault") ? "Checked off and counted." : `Check it off in Events to drop remaining BP to ${afterVault.toLocaleString()} BP.`}</div>`}
           <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
           ${isOrig ? "" : `<div>&bull; <strong>Optional Passes:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin) and Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin).</div>`}
         `;
@@ -1290,7 +1301,7 @@
           `Original IVE G-Coin entered: <span class="mono">${(b.currentGCoin + b.limitedGCoin + res.customGCoin).toLocaleString()} G-Coin</span> (closes December 16 at 8:00 AM Philippine Time).`;
       } else {
         document.getElementById("gcoinWindowNote").innerHTML =
-          `G-Coin timing: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> in middle December (7-day and 15-day expiry) &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> in late December (7-day and 15-day expiry)`;
+          `G-Coin checked/entered: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> middle December &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> late December`;
       }
 
       const passGCoinNow = res.passGCoin;
@@ -1307,9 +1318,9 @@
 
       const lateSources = [];
       if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 rolled forward (${eggWeek2Rollover.toLocaleString()} G-Coin)`);
-      if (!isOrig && isTodo("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
-      if (!isOrig && isTodo("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
-      if (res.xmasGCoinTodo > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinTodo} G-Coin)`);
+      if (!isOrig && isDone("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
+      if (!isOrig && isDone("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
+      if (res.xmasGCoinDone > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinDone} G-Coin)`);
       if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
       if (permLeftAfterStage1 > 0) lateSources.push(`Permanent G-Coin (${permLeftAfterStage1.toLocaleString()} G-Coin)`);
       if (lateLimited > 0) lateSources.push(`Limited-Time G-Coin (${lateLimited.toLocaleString()} G-Coin)`);
@@ -1418,9 +1429,6 @@
       ].map(([l, v]) => `<span style="color:var(--muted);">${l}</span><strong class="mono">${v}</strong>`).join("");
 
       const doneCount = ALL_FREE_TODOS.filter((x) => !!state.doneTasks[x.id]).length;
-      const freeTicketsLeft = resSquad.renegadeTickets + resSquad.checkinTickets + resSquad.bornTickets;
-      const freeBpLeft = resSquad.supplyBp + resSquad.checkinBp + resSquad.demoBp + resSquad.vaultBpTodo + resSquad.eggBp;
-      const freeGCoinLeft = resSquad.eggGCoin + resSquad.addDropsGCoin + resSquad.heatwaveGCoin + resSquad.xmasGCoinTodo;
       const dualBadge = document.getElementById("lblDualTicketsBadge");
       const dualBox = document.getElementById("dualTicketSummary");
       if (dualBadge) dualBadge.textContent = `${doneCount} / ${ALL_FREE_TODOS.length} Done`;
@@ -1428,13 +1436,17 @@
         dualBox.innerHTML = `
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
             <strong>1. Original IVE (Ends December 16):</strong>
-            <strong class="mono ${resOrig.totalPulls >= 85 ? "text-ok" : ""}">${resOrig.totalPulls} / 85 projected pulls</strong>
-            (${state.orig.openedPulls} opened + ${resOrig.ticketsToOpen} planned • ${resOrig.totalBpUsedCap}/50 Store BP • ${resOrig.gCoinRemaining.toLocaleString()} G-Coin left).
+            <strong class="mono ${resOrig.totalPulls >= 85 ? "text-ok" : ""}">${resOrig.totalPulls} / 85 pulls</strong>
+            (${state.orig.openedPulls} opened + ${resOrig.ticketsToOpen} ready &bull; ${resOrig.totalBpUsedCap}/50 Store BP &bull; ${resOrig.gCoinRemaining.toLocaleString()} G-Coin left).
           </div>
           <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);">
             <strong>2. THE SQUAD (IVE) (Ends January 6):</strong>
-            <strong class="mono ${resSquad.totalPulls >= 85 ? "text-ok" : "text-prim"}">${resSquad.totalPulls} / 85 projected pulls</strong>
-            (${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} planned from ${ALL_FREE_TODOS.length - doneCount} unchecked To-Do events [${freeTicketsLeft} tickets, ${freeBpLeft.toLocaleString()} BP, ${freeGCoinLeft.toLocaleString()} G-Coin] &amp; My Stats).
+            <strong class="mono ${resSquad.totalPulls >= 85 ? "text-ok" : "text-prim"}">${resSquad.totalPulls} / 85 pulls</strong>
+            (${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} from checked items &amp; stats &bull; ${resSquad.totalBpUsedCap}/50 Store BP &bull; ${resSquad.gCoinRemaining.toLocaleString()} G-Coin left).
+          </div>
+          <div style="padding:6px 10px;border-radius:8px;border:1px dashed var(--border);background:transparent;">
+            <strong>Unchecked in Events Checklist (${ALL_FREE_TODOS.length - doneCount} left to do):</strong>
+            <span class="mono">+${resSquad.remFreeTickets}</span> tickets &bull; <span class="mono">+${resSquad.remFreeBp.toLocaleString()}</span> BP &bull; <span class="mono">+${resSquad.remFreeGCoin.toLocaleString()}</span> G-Coin
           </div>
         `;
       }
