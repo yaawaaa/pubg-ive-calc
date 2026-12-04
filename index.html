@@ -414,14 +414,14 @@
         <label class="check-row">
           <div>
             <div style="font-size:12px;font-weight:600;">Event Pass: PGC 2026 ($3.99 USD)</div>
-            <div class="subtitle">Ends December 16 (PUBG Fantasy missions only) &bull; +78,500 BP &amp; +300 G-Coin</div>
+            <div class="subtitle">Ends December 16 (Fantasy missions only) &bull; +69,000 remaining BP &amp; +300 Premium G-Coin (+100 Level 9 Free claimed)</div>
           </div>
           <input id="chkPassPgc" type="checkbox" />
         </label>
         <label class="check-row">
           <div>
             <div style="font-size:12px;font-weight:600;">Survivor Pass: Festive Fiasco ($4.99 USD)</div>
-            <div class="subtitle">Ends December 30 &bull; +45,500 BP &amp; +600 G-Coin (900 combined)</div>
+            <div class="subtitle">Ends December 30 &bull; +41,000 remaining BP &amp; +500 G-Coin (100 Free + 400 Premium on Track 3)</div>
           </div>
           <input id="chkPassFestive" type="checkbox" />
         </label>
@@ -557,7 +557,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pubg_the_squad_ive_calc_v6";
+    const STORAGE_KEY = "pubg_the_squad_ive_calc_v7";
     const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
     const GIST_FILENAME = "pubg-ive-calc-state.json";
 
@@ -566,15 +566,15 @@
       invTickets: 6,
       openedPulls: 0,
       ownedTokens: 16,
-      currentBp: 20669,
-      currentGCoin: 500,
+      currentBp: 26699,
+      currentGCoin: 625,
       limitedGCoin: 0,
       limitedGCoinExpiry: "2026-12-18",
       bpBought: 0,
       spendStage1OriginalIve: true,
       step1: false,
       step2: true,
-      step3: false,
+      step3: true,
       step4: false,
       gcoinDrawMode: "max",
       customGCoinDraws: 0,
@@ -657,20 +657,20 @@
       { title: "Golden Egg Emblem", sub: "Week 4 • 300 Golden Eggs" }
     ];
     const RENEGADE_WEEKS = [
-      { title: "RENEGADE Week 1", sub: "December 2 to December 9 • +2 tickets" },
+      { title: "RENEGADE Week 1", sub: "December 2 to December 9 • +1 ticket remaining" },
       { title: "RENEGADE Week 2", sub: "December 9 to December 16 • +2 tickets" },
       { title: "RENEGADE Week 3", sub: "December 16 to December 23 • +2 tickets" }
     ];
     const CHECKIN_WEEKS = [
-      { title: "Check-in Week 1", sub: "December 2 to December 9 • 2 tickets + 2,500 BP" },
+      { title: "Check-in Week 1", sub: "December 2 to December 9 • 1 ticket + 1,000 BP left" },
       { title: "Check-in Week 2", sub: "December 9 to December 16 • 2 tickets + 2,500 BP" },
       { title: "Check-in Week 3", sub: "December 16 to December 23 • 20 Contraband Coupons + 2,500 BP" },
       { title: "Check-in Week 4", sub: "December 23 to December 30 • Suit + 2,500 BP" }
     ];
-    const SUPPLY_DATES = ["December 2", "December 9", "December 16", "December 23", "December 30"];
+    const SUPPLY_DATES = ["December 2 (11,000 BP left)", "December 9", "December 16", "December 23", "December 30"];
 
     const TIMELINE_EVENTS = [
-      { id: "tl_demo", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 2 to December 30 (8:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ minutes) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault (Casual Mode counts) without losing Veteran Mk14." },
+      { id: "tl_demo", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T10:00:00+08:00", date: "December 2 to December 30 (10:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ minutes) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault (Casual Mode counts) without losing Veteran Mk14." },
       { id: "tl_egg", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 3 (3:00 PM) to December 31 (10:00 AM)", title: "Golden Egg Web Event (2026goldenegg)", tag: "1,600 G-Coin + 20,000 BP", url: "https://pubg.com/en/events/2026goldenegg", detail: "Resets Thursdays at 10:00 AM Philippine Time. Weekly Exchange Shop: 400 G-Coin (15-day expiry) + 5,000 BP. Complete daily check-in and 1, 3, and 5 Erangel matches." },
       { id: "tl_fantasy", start: "2026-12-02T08:00:00+08:00", end: "2026-12-21T08:00:00+08:00", date: "Finals December 11 to 13 • Claim December 14 to 21", title: "PUBG Fantasy: PGC 2026", tag: "100 to 300+ G-Coin", detail: "Lock 4-team rosters before 6:59 PM Philippine Time (4:59 PM on December 13). Manually click Claim Rewards between December 14 and December 21." },
       { id: "tl_mobile", start: "2026-12-07T00:00:00+08:00", end: "2026-12-10T00:00:00+08:00", date: "December 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only spend if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
@@ -680,7 +680,7 @@
       { id: "tl_add_drops", start: "2026-12-09T10:00:00+08:00", end: "2026-12-16T10:00:00+08:00", date: "December 9 (10:00 AM) to December 16 (10:00 AM)", title: "Additional Drops: Enter the Lobby", tag: "+500 G-Coin (7-Day Expiry)", url: "https://pubg.com/en/news/11481", urlLabel: "Open Official Notice ↗", detail: "Open to all players: simply enter the in-game lobby once during this window to earn 500 G-Coin (7-day expiry). Use it for Step-Up Pack Step 2 so Golden Egg Week 2 can roll forward to Step 3." },
       { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
       { id: "tl_heat", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM to 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 minutes in this 6-hour PC window (+100 Contraband Coupons)." },
-      { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Confirm exact Pass BP (+45,500 BP) and G-Coin (+600 G-Coin) inside the PC client. Wrapping up 2026 event (December 30 to January 6) gives crates/coupons only (zero G-Coin)." },
+      { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +41,000 remaining BP (plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
       { id: "tl_squad_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "January 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets, trade tokens for Cargo Tickets, and open Supply Bay." },
       { id: "tl_craft_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "January 11, 2027 (8:00 AM)", title: "Special Crafting Closes", tag: "Token Expiry", detail: "750 = Renegade Emote Set, 500 = ACE32/Helmet/Backpack, 2,000 = Member Set." }
     ];
@@ -689,12 +689,12 @@
       { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (Survival Stage December 2 to 6; Grand Finals December 11 to 13) so you level Event Pass: PGC 2026. Keep leveling Survivor Pass: Festive Fiasco in regular matches, and wait to buy both passes until you finish them." },
       { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 3 & 4 G-Coin!", detail: "Claim Golden Egg Check-in + 1 Erangel match daily (+400 check-in on December 25, 26, and 27). Redeem 5,000 BP weekly from Golden Egg (do NOT touch Week 3 or Week 4 G-Coin early!). Finish Supply Resets, Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), and Weapon Vault (+30,000 BP)." },
       { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim December 9 Rewards & Golden Egg Week 1", tag: "2,900 G-Coin + 10 Tickets", detail: "Enter lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin) before December 10 at 9:59 AM, and receive November IVE Rewards (+2,000 G-Coin 7-day expiry + 10 THE SQUAD tickets — save the 10 tickets for Step 10!)." },
-      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "Claim Golden Egg Week 2 (+400 G-Coin), buy your 500 G-Coin Direct Top-Up (3,800 G-Coin total), then buy Original IVE Step 4 (3,750 G-Coin). Open your 16 Original IVE tickets + 25 Step 4 tickets + milestones/trades to select An Yujin #1 at 85 pulls (50 permanent G-Coin left)." },
+      { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM)", title: "4. Claim Original IVE An Yujin (#1)", tag: "Stage 1 Complete", detail: "Claim Golden Egg Week 2 (+400 G-Coin), buy your 500 G-Coin Direct Top-Up (3,925 G-Coin with your 125 wallet G-Coin), then buy Original IVE Step 4 (3,750 G-Coin). Open your 16 Original IVE tickets + 25 Step 4 tickets + 2 (55-pull milestone) + 2 crafted tickets (from your 708 tokens) to select An Yujin #1 at 85 pulls (~1,053 leftover Original IVE tokens + 175 G-Coin left for Stage 2)." },
       { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2+ friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
-      { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Buy PGC 2026 Pass", tag: "+78,500 BP & +300 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and buy your finished Event Pass: PGC 2026 ($3.99 USD) strictly before December 16 at 8:00 AM Philippine Time. Check the in-game Pass reward track first to verify the +78,500 BP, +300 G-Coin, and confirm the G-Coin does not expire in 7 days (7-day G-Coin claimed December 15 would expire December 22, before Step 2 and Step 3)." },
+      { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Buy PGC 2026 Pass", tag: "+69,000 BP & +300 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and buy your finished Event Pass: PGC 2026 ($3.99 USD) strictly before December 16 at 8:00 AM Philippine Time. Verified in-game: +69,000 remaining BP & +300 Premium G-Coin at Level 11 (31+ day validity confirmed when claiming Free Level 9)." },
       { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or December 23 to claim Golden Egg Week 3 (400 G-Coin) so its 15-day timer stays valid until January 6–7, 2027." },
       { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (1-Night 6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour window and survive 60 minutes total (spectating teammates counts) for 300 G-Coin and 100 Contraband Coupons." },
-      { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Trigger Stage 2 G-Coin Overlap & Buy Step-Up Packs", tag: "2,550+ G-Coin Overlap", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin). Before December 30 at 8:00 AM: buy finished Survivor Pass: Festive Fiasco ($4.99 USD; verify exact price, +45,500 BP, and +600 G-Coin in-game). No other guaranteed free December G-Coin exists on pubg.com, so on December 28 to 29 after Fantasy (+100+ G-Coin if Top 50%) and 20 Christmas Dinner! roulette rolls, buy two 100 G-Coin Store packs (200 G-Coin, ~$1.98 USD) only if you are still short of 2,675 G-Coin for Step 2 (800) + Step 3 (1,875)." },
+      { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Trigger Stage 2 G-Coin Overlap & Buy Step-Up Packs", tag: "2,575 G-Coin Overlap (-100 Gap)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin). Before December 30 at 8:00 AM: finish Track 3 Level 30 and buy Survivor Pass: Festive Fiasco ($4.99 USD, +41,000 remaining BP & +500 G-Coin: 100 Free + 400 Premium). After Fantasy (+100+ G-Coin if Top 50%) and 20 Christmas Dinner! roulette rolls, buy just one 100 G-Coin Store pack (~$0.99 USD) on December 28 to 29 only if you are still short of 2,675 G-Coin for Step 2 (800) + Step 3 (1,875)." },
       { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim THE SQUAD An Yujin (#2)", tag: "Stage 2 Complete!", detail: "Convert all BP into 10,000 BP Cargo Tickets, trade remaining tokens (200 = 1 ticket), open Supply Bay before January 6 at 8:00 AM, and select An Yujin #2 at 85 draws! Use leftover tokens before January 11 at 8:00 AM." }
     ];
 
@@ -923,10 +923,10 @@
       const eggLateGCoin = ((state.goldenEggWeeks[2] ? 1 : 0) + (state.goldenEggWeeks[3] ? 1 : 0)) * 400;
       const eggGCoin = eggMidGCoin + eggLateGCoin;
 
-      const renegadeTickets = state.renegadeWeeks.filter(Boolean).length * 2;
-      const checkinTickets = (state.checkinWeeks[0] ? 2 : 0) + (state.checkinWeeks[1] ? 2 : 0);
-      const checkinBp = state.checkinWeeks.filter(Boolean).length * 2500;
-      const supplyBp = state.supplyWeeks.filter(Boolean).length * 23000;
+      const renegadeTickets = (state.renegadeWeeks[0] ? 1 : 0) + (state.renegadeWeeks[1] ? 2 : 0) + (state.renegadeWeeks[2] ? 2 : 0);
+      const checkinTickets = (state.checkinWeeks[0] ? 1 : 0) + (state.checkinWeeks[1] ? 2 : 0);
+      const checkinBp = (state.checkinWeeks[0] ? 1000 : 0) + (state.checkinWeeks.slice(1).filter(Boolean).length * 2500);
+      const supplyBp = (state.supplyWeeks[0] ? 11000 : 0) + (state.supplyWeeks.slice(1).filter(Boolean).length * 23000);
       const bornTickets = state.bornToSurvive ? 1 : 0;
       const demoBp = state.demolitionVet ? 5000 : 0;
       const heatwaveGCoin = state.heatwave ? 300 : 0;
@@ -934,8 +934,8 @@
       const compTickets = state.novIveCargoComp ? 10 : 0;
       const compGCoin = (state.novIveCargoComp ? 1000 : 0) + (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000);
 
-      const passBp = (state.passPgc ? 78500 : 0) + (state.passFestive ? 45500 : 0);
-      const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
+      const passBp = (state.passPgc ? 69000 : 0) + (state.passFestive ? 41000 : 0);
+      const passGCoin = (state.passPgc ? 300 : 0) + (state.passFestive ? 500 : 0);
 
       const totalBp = state.currentBp + supplyBp + checkinBp + demoBp + state.weaponVaultBp + eggBp + passBp + customBp;
       const remainingBpCap = Math.max(0, 50 - state.bpBought);
@@ -1188,14 +1188,14 @@
           <div>&bull; <strong>Weapon Vault (+30,000 BP):</strong> Disassemble 10 free Rookie skins in Event Center &gt; Weapon Vault (Casual Mode counts) &rarr; drops remaining grind to <span class="mono">${afterVault.toLocaleString()} BP</span>.</div>
           <div>&bull; <strong>Daily Casual Mode (1-Man Squad vs Bots):</strong> Play all 3 daily Casual matches on Erangel going for high bot kills and placement (~2,500 to 3,500+ BP per day = ~80,000 to 110,000+ BP by January 6, plus finishes Golden Egg and Christmas Dinner!).</div>
           <div>&bull; <strong>Workshop / Contraband / Boosts:</strong> Use BP Boost items before Casual matches and recycle duplicate Workshop items or chests.</div>
-          <div>&bull; <strong>Extra G-Coin / Passes Cut BP Needed:</strong> Every <strong>250 G-Coin</strong> from PUBG Fantasy or Christmas Dinner! Roulette removes <strong>10,000 BP</strong> needed; Event Pass PGC 2026 removes <strong>~88,500 BP</strong>; Survivor Pass Festive Fiasco removes <strong>~65,500 BP</strong>.</div>
+          <div>&bull; <strong>Extra G-Coin / Passes Cut BP Needed:</strong> Every <strong>250 G-Coin</strong> from PUBG Fantasy or Christmas Dinner! Roulette removes <strong>10,000 BP</strong> needed; Event Pass PGC 2026 removes <strong>~79,000 BP</strong>; Survivor Pass Festive Fiasco removes <strong>~61,000 BP</strong>.</div>
         `;
       }
 
       document.getElementById("gcoinWindowNote").innerHTML =
         `G-Coin timing: <span class="mono">${(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin).toLocaleString()} G-Coin</span> in middle December (7-day and 15-day expiry) &bull; <span class="mono">${res.lateDecGCoin.toLocaleString()} G-Coin</span> in late December (7-day and 15-day expiry)${res.stage1Spend ? ` &bull; <span class="mono">-${res.stage1Spend.toLocaleString()} G-Coin</span> reserved for Original IVE Step 4` : ""}`;
 
-      const passGCoinNow = (state.passPgc ? 300 : 0) + (state.passFestive ? 600 : 0);
+      const passGCoinNow = (state.passPgc ? 300 : 0) + (state.passFestive ? 500 : 0);
       const extraGNow = state.customEvents.reduce((s, e) => s + e.gcoin, 0) + state.extraGCoin;
       const midLimited = res.limitedBucket === "mid" ? state.limitedGCoin : 0;
       const lateLimited = res.limitedBucket === "late" ? state.limitedGCoin : 0;
@@ -1226,9 +1226,11 @@
       if (extraGNow > 0) lateSources.push(`Custom or Extra G-Coin (${extraGNow.toLocaleString()} G-Coin)`);
       const lateBreakdownText = lateSources.length ? lateSources.join(" + ") : "No late-December G-Coin sources selected yet";
 
-      const step3Status = latePeakPool >= 1875
-        ? `<strong class="text-ok">Ready for Step 3 (${latePeakPool.toLocaleString()} out of 1,875 G-Coin needed).</strong>`
-        : `<strong class="text-warn">${latePeakPool.toLocaleString()} out of 1,875 G-Coin needed</strong> (you need ${(1875 - latePeakPool).toLocaleString()} more G-Coin by December 31 for Step 3, otherwise spend it on ${Math.floor(latePeakPool / 250)} single draws at 250 G-Coin each before January 1, 2027).`;
+      const stage2Need = res.stage1Spend > 0 ? ((state.step2 ? 800 : 0) + (state.step3 ? 1875 : 0)) : 1875;
+      const stage2Label = res.stage1Spend > 0 ? "Step 2 + Step 3" : "Step 3";
+      const step3Status = latePeakPool >= stage2Need
+        ? `<strong class="text-ok">Ready for ${stage2Label} (${latePeakPool.toLocaleString()} out of ${stage2Need.toLocaleString()} G-Coin needed).</strong>`
+        : `<strong class="text-warn">${latePeakPool.toLocaleString()} out of ${stage2Need.toLocaleString()} G-Coin needed</strong> (need ${(stage2Need - latePeakPool).toLocaleString()} more G-Coin by December 29 for ${stage2Label} — Fantasy / Roulette bonus rolls or one 100 G-Coin pack!).`;
 
       const expDateLabel = formatFullDate(state.limitedGCoinExpiry);
       let limitedWarningHtml = "";
