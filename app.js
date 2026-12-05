@@ -155,7 +155,7 @@ const TIMELINE_EVENTS = [
   { id: "tl_mobile", start: "2026-12-07T00:00:00+08:00", end: "2026-12-10T00:00:00+08:00", date: "December 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only spend if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
   { id: "tl_born", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 to December 24 (10:00 AM)", title: "Born to SurvIVE", tag: "1 Ticket + Camo Chic", detail: "Form a team with 2 or more friends and send 7 Duo or Squad compliments (daily reset at 10:00 AM Philippine Time)." },
   { id: "tl_orig", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 16 (8:00 AM)", title: "Original IVE Cutoff & PGC Pass Ends", tag: "Hard Cutoff", detail: "Open all remaining Original IVE tickets before 8:00 AM Philippine Time. PGC Event Pass ends." },
-  { id: "tl_nov_comp", start: "2026-12-09T08:00:00+08:00", end: "2026-12-16T23:59:59+08:00", date: "Starts December 9, 2026", title: "November IVE Collaboration Rewards", tag: "+10 Tickets & 1,000+ G-Coin", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Cutoff: December 2 (8:00 AM Philippine Time). Reward 1 (bought >= 1 IVE Cargo pull): +10 THE SQUAD Cargo Tickets and +1,000 G-Coin (7-day expiry). Reward 2 (owned IVE Character Appearances or Member Set Imprints, up to 12 unique items): +1,000 G-Coin (7-day expiry) per unique item." },
+  { id: "tl_nov_comp", start: "2026-12-09T08:00:00+08:00", end: "2026-12-22T23:59:59+08:00", date: "December 9 (Reward 1) & December 22 (Reward 2) • Snapshot Dec 21", title: "November IVE Collaboration Rewards (Dec 5 Update)", tag: "+10 Tickets & 5-Year Bonus G-Coin", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Updated Dec 5: Reward 1 & 2 now grant 5-year Bonus G-Coin (no 7-day expiry). Reward 1 (+10 THE SQUAD Tickets + 1,000 Bonus G-Coin) starts rolling out December 9. Reward 2 (+1,000 Bonus G-Coin per unique IVE Character Appearance or Member Set Imprint, up to 12 items) snapshots December 21 at 8:00 AM Philippine Time (spend Selection Tickets before Dec 16 & IVE Tokens before Dec 21) and distributes starting December 22." },
   { id: "tl_add_drops", start: "2026-12-09T10:00:00+08:00", end: "2026-12-16T10:00:00+08:00", date: "December 9 (10:00 AM) to December 16 (10:00 AM)", title: "Additional Drops: Enter the Lobby", tag: "+500 G-Coin (7-Day Expiry)", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Open to all players: simply enter the in-game lobby once during this window to earn 500 G-Coin (7-day expiry). Use it for Step-Up Pack Step 2 so Golden Egg Week 2 can roll forward to Step 3." },
   { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
   { id: "tl_heat", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM to 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 minutes in this 6-hour PC window (+100 Contraband Coupons)." },
@@ -167,11 +167,11 @@ const TIMELINE_EVENTS = [
 const ACTION_PLAN_STEPS = [
   { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (December 2 to 6 and Grand Finals December 11 to 13) to level Event Pass: PGC 2026 ($3.99 USD, +78,500 BP & +400 G-Coin). Level Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin) toward Track 3 Level 30 before deciding to buy." },
   { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 2–4 G-Coin!", detail: "Do daily Golden Egg Check-in + Erangel matches (+400 check-in on December 25, 26, and 27), Weekly Supply (+23,000 BP each), December Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), Demolition Veteran (+5,000 BP), and Weapon Vault (+30,000 BP). Keep Golden Egg Week 2 until December 15–16 (unless needed early for Original IVE Step 4), and save Week 3 and Week 4 for Late December." },
-  { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim Additional Drops, Golden Egg Week 1 & November Rewards", tag: "7-Day & 15-Day G-Coin", detail: "Enter the lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin, 15-day) before December 10 at 9:59 AM, and check your November IVE Rewards (+10 THE SQUAD tickets + 1,000 G-Coin Cargo + 1,000 G-Coin per unique Member Appearance/Imprint, up to 12 unique items; Weapon Sets do not count for Reward 2)." },
-  { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM!)", title: "4. Stage 1 — Buy Original IVE Step 4 with Free G-Coin", tag: "3,750 G-Coin • 25 Tickets + 100 Tokens", detail: "In the Original IVE tab, plan Step 4 (3,750 G-Coin) funded by your December 9 free G-Coin + Golden Egg Week 1 (add Golden Egg Week 2 if needed; if December 9 + Week 1 already covers 3,750 G-Coin, hold Week 2 until December 15 or 16 for THE SQUAD!). Open all Original IVE Cargo Tickets before December 16 at 8:00 AM and spend leftover Original IVE Tokens before December 21 at 8:00 AM." },
+  { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim Additional Drops, Golden Egg Week 1 & November Reward 1", tag: "5-Yr Bonus + 7-Day G-Coin", detail: "Enter the lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin, 15-day) before December 10 at 9:59 AM, and receive November Reward 1 (+10 THE SQUAD tickets + 1,000 5-year Bonus G-Coin; Reward 2 pays separately starting December 22)." },
+  { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM!)", title: "4. Stage 1 — Original IVE Cutoff & Selection Ticket Deadline", tag: "Snapshot Before Dec 16 / Dec 21", detail: "Because November Reward 2 now pays starting December 22, only wallet G-Coin + Reward 1 (1,000) + Additional Drops (500) + Golden Egg Weeks 1–2 (800) + PGC Pass (400) are available before December 16. Open all Original IVE Cargo Tickets and Member Set Selection Tickets before December 16 at 8:00 AM, and craft remaining Original IVE Tokens before December 21 at 8:00 AM so every new unique item counts toward +1,000 Bonus G-Coin on December 22." },
   { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2 or more friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
   { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Decide on PGC 2026 Pass", tag: "+78,500 BP & +400 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and if buying Event Pass: PGC 2026 ($3.99 USD), buy it strictly before December 16 at 8:00 AM (31+ day G-Coin validity)." },
-  { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or 23 to claim Golden Egg Week 3 (+400 G-Coin) so its 15-day timer remains active through January 6–7, 2027." },
+  { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 & Receive November Reward 2", tag: "+400 G-Coin + 1,000/Item Bonus", detail: "Receive November Reward 2 (+1,000 5-year Bonus G-Coin per unique Member Appearance or Imprint owned at December 21 8:00 AM) starting December 22, and wait until December 22 or 23 to claim Golden Egg Week 3 (+400 G-Coin, 15-day) so it stays active through January 6–7, 2027." },
   { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour PC window and survive 60 minutes total (spectating teammates counts) for +300 G-Coin and 100 Contraband Coupons." },
   { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Stage 2 — Late December Overlap & THE SQUAD Step-Up Packs", tag: "2,675 G-Coin Overlap (Step 2 + Step 3)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin, 15-day) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin, 7-day). Before December 30 at 8:00 AM: if buying Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin), buy it now and combine your rolled-over G-Coin to purchase THE SQUAD Step 1, Step 2 (800), and Step 3 (1,875) before 7-day timers expire." },
   { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim An Yujin at 85 Pulls", tag: "Final Cutoff!", detail: "Convert remaining BP into 10,000 BP Cargo Tickets (50 Store limit), trade tokens (200 = 1 ticket, or save 750 Emote / 500 Gear / 2,000 Member Set), open Supply Bay before January 6 at 8:00 AM, and spend leftover Special Crafting tokens before January 11 at 8:00 AM." }
@@ -486,7 +486,7 @@ function buildControls() {
   /* --- November unique items --- */
   const evtSliders = document.getElementById("eventSliders");
   evtSliders.innerHTML = "";
-  evtSliders.appendChild(makeSliderRow({ key: "novIveUniqueItems", label: "November IVE unique member items owned", min: 0, max: 12, step: 1, hint: "(1,000 G-Coin each)" }));
+  evtSliders.appendChild(makeSliderRow({ key: "novIveUniqueItems", label: "November IVE unique member items owned", min: 0, max: 12, step: 1, hint: "(1,000 Bonus G-Coin each • Dec 22)" }));
 }
 
 /* ------------------------------------------------------------
@@ -539,7 +539,9 @@ function calculateBanner(bannerKey) {
   const pgcPlanned = state.passPgc === "plan";
   const festPlanned = state.passFestive === "plan";
   const compTickets = isSquad && novCompPlanned ? 10 : 0;
-  const compGCoin = (novCompPlanned ? 1000 : 0) + (Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000);
+  const compReward1GCoin = novCompPlanned ? 1000 : 0;
+  const compReward2GCoin = Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
+  const compGCoin = compReward1GCoin + (isSquad ? compReward2GCoin : 0);
 
   const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0);
   const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0);
@@ -574,7 +576,7 @@ function calculateBanner(bannerKey) {
   const limitedBucket = limitedGCoinUsable > 0
     ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
     : (limitedExpired ? "expired" : "none");
-  const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + (pgcPlanned ? 400 : 0);
+  const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compReward1GCoin + (pgcPlanned ? 400 : 0);
   const rawAvailableGCoin = isSquad
     ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
     : (preDec16Pool + customGCoin);
@@ -678,7 +680,7 @@ function calculateBanner(bannerKey) {
   return {
     bannerKey, openedPulls: b.openedPulls,
     totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
-    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket, limitedGCoinUsable,
+    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compReward1GCoin, compReward2GCoin, compGCoin, limitedBucket, limitedGCoinUsable,
     activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
     renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, customBp, customGCoin,
     remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
@@ -695,37 +697,55 @@ function calculate() {
 function computeGCoinOverlapSummary(res) {
   const isOrigBanner = res.bannerKey === "orig";
   const b = isOrigBanner ? state.orig : state.squad;
-  const passGCoinNow = res.passGCoin;
   const extraGNow = res.customGCoin;
   const earlyLimited = res.limitedBucket === "early" ? res.limitedGCoinUsable : 0;
-  const earlyPreDec16NonRollover = earlyLimited + (state.passPgc === "plan" ? 400 : 0);
   const midLimited = res.limitedBucket === "mid" ? res.limitedGCoinUsable : 0;
   const lateLimited = res.limitedBucket === "late" ? res.limitedGCoinUsable : 0;
-  const midExpiringEarlyPool = res.eggWeek1GCoin + res.addDropsGCoin + res.compGCoin + midLimited;
-  const earlyAndMidCombined = midExpiringEarlyPool + res.eggWeek2GCoin;
-  const midPoolTotal = earlyAndMidCombined;
-  const origReserved = isOrigBanner ? 0 : res.origGCoinReserved;
-  const origLeftAfterNonRollover = Math.max(0, origReserved - earlyPreDec16NonRollover);
-  const overflowToPerm = Math.max(0, origLeftAfterNonRollover - earlyAndMidCombined);
-  const permLeftAfterStage1 = Math.max(0, state.currentGCoin - overflowToPerm);
-  const midLeftAfterOrig = Math.max(0, midExpiringEarlyPool - origLeftAfterNonRollover);
-  const step2UncoveredCost = Math.max(0, (b.step2 === "plan" ? 800 : 0) - midLeftAfterOrig);
-  const eggWeek2AfterOrig = Math.max(0, Math.min(res.eggWeek2GCoin, earlyAndMidCombined - origLeftAfterNonRollover));
-  const eggWeek2Rollover = isOrigBanner ? 0 : Math.max(0, eggWeek2AfterOrig - step2UncoveredCost);
-  const latePeakPool = res.lateDecGCoin + permLeftAfterStage1 + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
+
+  let remOrig = isOrigBanner ? 0 : res.origGCoinReserved;
+  const takeOrig = (avail) => {
+    const used = Math.min(avail, remOrig);
+    remOrig -= used;
+    return avail - used;
+  };
+  takeOrig(earlyLimited);
+  const midExpiringLeft = takeOrig(res.eggWeek1GCoin + res.addDropsGCoin + midLimited);
+  const eggWeek2AfterOrig = takeOrig(res.eggWeek2GCoin);
+  const pgcAfterOrig = takeOrig(state.passPgc === "plan" ? 400 : 0);
+  const comp1AfterOrig = takeOrig(res.compReward1GCoin);
+  const permAfterOrig = takeOrig(state.currentGCoin);
+
+  let remStep2 = isOrigBanner ? 0 : (b.step2 === "plan" ? 800 : 0);
+  const takeStep2 = (avail) => {
+    const used = Math.min(avail, remStep2);
+    remStep2 -= used;
+    return avail - used;
+  };
+  takeStep2(midExpiringLeft);
+  const eggWeek2Rollover = takeStep2(eggWeek2AfterOrig);
+  const comp1Rollover = takeStep2(comp1AfterOrig);
+  const pgcRollover = takeStep2(pgcAfterOrig);
+  const permRollover = takeStep2(permAfterOrig);
+
+  const comp2Bonus = isOrigBanner ? 0 : res.compReward2GCoin;
+  const festiveG = !isOrigBanner && state.passFestive === "plan" ? 500 : 0;
+  const midPoolTotal = res.eggWeek1GCoin + res.addDropsGCoin + res.eggWeek2GCoin + res.compReward1GCoin + midLimited;
+  const latePeakPool = res.lateDecGCoin + comp2Bonus + eggWeek2Rollover + comp1Rollover + pgcRollover + permRollover + festiveG + lateLimited + extraGNow;
 
   const lateSources = [];
+  if (comp1Rollover > 0) lateSources.push(`November Reward 1 Bonus G-Coin (${fmt(comp1Rollover)} G-Coin)`);
+  if (comp2Bonus > 0) lateSources.push(`November Reward 2 Dec 22 Bonus G-Coin (${fmt(comp2Bonus)} G-Coin)`);
   if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 rolled forward (${fmt(eggWeek2Rollover)} G-Coin)`);
   if (!isOrigBanner && isPlanTask("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
   if (!isOrigBanner && isPlanTask("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
   if (res.xmasGCoinDone > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinDone} G-Coin)`);
   if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
-  if (permLeftAfterStage1 > 0) lateSources.push(`Permanent G-Coin (${fmt(permLeftAfterStage1)} G-Coin)`);
+  if (permRollover > 0) lateSources.push(`Permanent G-Coin (${fmt(permRollover)} G-Coin)`);
   if (lateLimited > 0) lateSources.push(`Limited-time G-Coin (${fmt(lateLimited)} G-Coin)`);
-  if (passGCoinNow > 0) lateSources.push(`Event Passes (${fmt(passGCoinNow)} G-Coin)`);
+  if (pgcRollover + festiveG > 0) lateSources.push(`Event Passes (${fmt(pgcRollover + festiveG)} G-Coin)`);
   if (extraGNow > 0) lateSources.push(`Custom or extra G-Coin (${fmt(extraGNow)} G-Coin)`);
 
-  return { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need: 1875 };
+  return { midPoolTotal, origReserved: isOrigBanner ? 0 : res.origGCoinReserved, latePeakPool, lateSources, stage2Need: 1875 };
 }
 
 function updateAll(markDirty = true) {
@@ -945,7 +965,7 @@ function updateAll(markDirty = true) {
       `Pre-December 16 pool: <span class="mono">${fmt(res.rawAvailableGCoin)}</span> − <span class="mono">${fmt(res.totalGCoinSpent)}</span> planned for Original IVE = <span class="mono">${fmt(res.gCoinRemaining)}</span> left for THE SQUAD.`;
   } else {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compGCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin)}</span> late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}.`;
+      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}.`;
   }
 
   const { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need } = computeGCoinOverlapSummary(res);
@@ -969,28 +989,28 @@ function updateAll(markDirty = true) {
   }
 
   const compNoteHtml = res.compGCoin > 0
-    ? `<div><strong class="text-ok">November collaboration compensation (${fmt(res.compGCoin)} G-Coin, 7-day expiry):</strong> starts rolling out sequentially on <strong>December 9</strong> (expires around December 16). Use it before December 16 on Original IVE Step 4 or THE SQUAD Step 2.</div>`
+    ? `<div><strong class="text-ok">November collaboration compensation (${fmt(res.compGCoin)} 5-year Bonus G-Coin):</strong> Reward 1 (${fmt(res.compReward1GCoin)} Bonus G-Coin) rolls out starting <strong>December 9</strong>; Reward 2 (${fmt(res.compReward2GCoin)} Bonus G-Coin, snapshot December 21 at 8:00 AM) rolls out starting <strong>December 22</strong> — none of it expires in 7 days, so it carries cleanly into THE SQUAD Step 2 and Step 3.</div>`
     : "";
 
   const origStage1Note = b.step4 === "bought"
     ? `Step 4 marked <strong>Bought</strong> (0 extra G-Coin needed)${res.totalGCoinSpent > 0 ? ` — currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on other Original IVE plans` : ""}, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
     : (res.totalGCoinSpent > 0
       ? `Currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on planned Original IVE packs or draws, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
-      : `If you plan <strong>Original IVE Step 4 (3,750 G-Coin)</strong>, <span class="mono">${fmt(Math.max(0, res.rawAvailableGCoin - 3750))} G-Coin</span> will carry forward to THE SQUAD.`);
+      : `If you plan <strong>Original IVE Step 4 (3,750 G-Coin)</strong>, <span class="mono">${fmt(Math.max(0, res.rawAvailableGCoin - 3750))} G-Coin</span> will carry forward to THE SQUAD (Reward 2 pays starting December 22, so it only funds THE SQUAD).`);
 
   document.getElementById("gcoinExpiryPlan").innerHTML = isOrig
     ? `
       ${limitedWarningHtml}
-      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + planned Golden Egg Weeks 1–2 + Additional Drops + November IVE compensation + PGC Pass). ${origStage1Note}</div>
+      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + Golden Egg Weeks 1–2 + Additional Drops + November Reward 1 + PGC Pass; Reward 2 arrives December 22). ${origStage1Note}</div>
     `
     : `
       ${limitedWarningHtml}
       ${compNoteHtml}
-      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong>. Wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward through December 30–31 for Step 3.</div>
-      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> overlap Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass to afford <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
+      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3.</div>
+      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
-      <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry):</strong> wait until <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) to claim, so it remains active through January 6, 2027.</div>
+      <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
       <div>• <strong>Golden Egg Week 4, Christmas Dinner! and Weekend Heatwave:</strong> claim and earn these on <strong>December 25 or 26</strong> so every 7-day and 15-day timer overlaps through January 1, 2027.</div>
     `;
 
@@ -1469,7 +1489,7 @@ function formatBannerReport(title, bannerState, res) {
   if (!isOrigBanner) {
     const overlap = computeGCoinOverlapSummary(res);
     const sourcesText = overlap.lateSources.length ? overlap.lateSources.join(" + ") : "None planned";
-    lines.push(`- Mid-December Window (December 10 to 16): ${fmt(overlap.midPoolTotal)} G-Coin earned (Golden Egg Week 1 ${res.eggWeek1GCoin}, Week 2 ${res.eggWeek2GCoin}, Additional Drops ${res.addDropsGCoin}, November Compensation ${res.compGCoin})`);
+    lines.push(`- Mid-December Window (December 10 to 16): ${fmt(overlap.midPoolTotal)} G-Coin earned (Golden Egg Week 1 ${res.eggWeek1GCoin}, Week 2 ${res.eggWeek2GCoin}, Additional Drops ${res.addDropsGCoin}, November Reward 1 Bonus ${res.compReward1GCoin})`);
     lines.push(`- Late-December Step 3 Overlap (December 25 to 31 vs 1,875 G-Coin needed): ${fmt(overlap.latePeakPool)} / 1,875 G-Coin (${sourcesText})`);
   }
   return lines;
@@ -1525,8 +1545,8 @@ function buildProgressSummary() {
     "[PASSES & NOVEMBER IVE REWARDS (Shared)]",
     `- Event Pass: PGC 2026 ($3.99, +78,500 BP & +400 G-Coin): ${formatOptLabel(state.passPgc)}`,
     `- Survivor Pass: Festive Fiasco ($4.99, +44,000 BP & +500 G-Coin): ${formatOptLabel(state.passFestive)}`,
-    `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 G-Coin): ${formatOptLabel(state.novIveCargoComp)}`,
-    `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (+${fmt(state.novIveUniqueItems * 1000)} G-Coin)`,
+    `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 Bonus G-Coin, Dec 9): ${formatOptLabel(state.novIveCargoComp)}`,
+    `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (+${fmt(state.novIveUniqueItems * 1000)} Bonus G-Coin starting Dec 22)`,
     "",
     "[FREE EVENTS CHECKLIST (22 Total)]",
     `- Planned (counted in THE SQUAD projections above — ${todoGroups.plan.length}): ${todoGroups.plan.length ? todoGroups.plan.join(", ") : "None"}`,

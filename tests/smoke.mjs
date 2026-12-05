@@ -93,18 +93,22 @@ try {
   await page.locator("#btnReset").click();
   assert.equal(await page.locator("#sumPulls").textContent(), "0");
 
-  // Test Pre-Dec 16 G-Coin reservation: Golden Egg W1+W2 (800) + Add Drops (500) + Nov Comp (1000) + 2 items (2000) = 4,300.
+  // Test Pre-Dec 16 vs Dec 22 Reward 2 G-Coin split:
+  // Wallet permanent 2,000 + Golden Egg W1+W2 (800) + Add Drops (500) + Nov Reward 1 (1,000) = 4,300 Pre-Dec 16;
+  // Nov Reward 2 (2 unique items = 2,000 Dec 22 Bonus G-Coin) stays for THE SQUAD only.
   await switchBanner("squad");
   await openTab("events");
   await page.locator("#todo_egg_0 [data-val='plan']").click();
   await page.locator("#todo_egg_1 [data-val='plan']").click();
   await page.locator("#todo_one_drops [data-val='plan']").click();
   await openTab("stats");
+  await page.locator("#num_currentGCoin").fill("2000");
+  await page.locator("#num_currentGCoin").dispatchEvent("input");
   await page.locator("[data-opt='novIveCargoComp'][data-val='plan']").click();
   await page.locator("#rng_novIveUniqueItems").fill("2");
   await page.locator("#rng_novIveUniqueItems").dispatchEvent("input");
 
-  // Original IVE Step 4 = Plan spends 3,750 -> reserves it out of THE SQUAD; Bought = 0 reserved.
+  // Original IVE Step 4 = Plan spends 3,750 -> leaves 550 for THE SQUAD (+ 2,000 Reward 2 = 2,550 in SQUAD).
   await switchBanner("orig");
   await openTab("stats");
   assert.match(await page.locator("#origPoolBannerNote").textContent(), /4,300 G-Coin/);
@@ -113,6 +117,7 @@ try {
 
   await switchBanner("squad");
   assert.match(await page.locator("#gcoinWindowNote").textContent(), /3,750/);
+  assert.match(await page.locator("#sumGCoinStatus").textContent(), /2,550 in/);
 
   await switchBanner("orig");
   await openTab("stats");
