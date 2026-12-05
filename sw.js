@@ -1,10 +1,11 @@
-const CACHE_NAME = "pubg-ive-calc-v34";
+const CACHE_NAME = "pubg-ive-calc-v36";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=34",
-  "./app.js?v=34",
+  "./styles.css?v=35",
+  "./app.js?v=35",
   "./news.json",
+  "./news-summary.json",
   "./manifest.webmanifest?v=18",
   "./ive-touch-icon-180.png",
   "./ive-icon-192.png",
@@ -14,7 +15,10 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      // Optional files (news-summary.json may not exist yet) must not break the install.
+      Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})))
+    )
   );
   self.skipWaiting();
 });
@@ -28,19 +32,56 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first for same-origin app files; never cache cross-origin API calls (e.g. api.github.com).
+// How long to wait for the network before serving a cached copy. Offline
+// requests can otherwise hang for several seconds before rejecting.
+const NETWORK_TIMEOUT_MS = 1500;
+
+// Network-first with a cache fallback. Online this keeps the app and news
+// fresh; offline (or on a dead connection) the cached copy wins quickly.
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+
+  const network = fetch(request).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      cache.put(request, copy);
+    }
+    return res;
+  });
+
+  if (!cached) {
+    try {
+      return await network;
+    } catch {
+      return (await cache.match("./index.html")) || Response.error();
+    }
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (res) => {
+      if (settled) return;
+      settled = true;
+      resolve(res);
+    };
+    const timer = setTimeout(() => finish(cached), NETWORK_TIMEOUT_MS);
+
+    network
+      .then((res) => {
+        clearTimeout(timer);
+        finish(res);
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        finish(cached);
+      });
+  });
+}
+
+// Never cache cross-origin API calls (e.g. api.github.com).
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
-  );
+  event.respondWith(networkFirst(event.request));
 });

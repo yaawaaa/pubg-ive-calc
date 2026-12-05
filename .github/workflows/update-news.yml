@@ -21,19 +21,30 @@ jobs:
     steps:
       - name: Check out the default branch
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Fetch the latest headlines
         run: python3 scripts/fetch_news.py
 
-      - name: Commit news.json when it changed
+      - name: Generate the AI briefing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python3 scripts/summarize_news.py
+
+      - name: Commit changes when something changed
         run: |
-          if git diff --quiet -- news.json; then
+          git add -- news.json
+          if [ -f news-summary.json ]; then
+            git add -- news-summary.json
+          fi
+          if git diff --cached --quiet; then
             echo "No news changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json
           git commit -m "chore: update PUBG news"
           git pull --rebase --autostash
           git push

@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-05T06:04:39Z",
+  "model": "seed",
+  "source": "https://pubg.com/en/news",
+  "headlineIds": [
+    11481,
+    11436,
+    11421,
+    11420,
+    11419,
+    11404
+  ],
+  "overview": "The November collaboration reward notice is the one to read first, with additional drops being issued. Update 44.2 and the December store refresh are also live.",
+  "bullets": [
+    {
+      "id": 11481,
+      "text": "Check the November collaboration reward notice for corrections and extra drops you may be owed."
+    },
+    {
+      "id": 11420,
+      "text": "The December store update is live; review the new bundles before spending G-Coin."
+    },
+    {
+      "id": 11419,
+      "text": "Update 44.2 patch notes are out, so skim them for changes that affect your event plans."
+    },
+    {
+      "id": 11404,
+      "text": "The Squad feat. IVE page is up; use it to confirm the collaboration details."
+    }
+  ]
+}

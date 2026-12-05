@@ -1789,6 +1789,16 @@ const newsState = {
   newIds: new Set()
 };
 
+const NEWS_SUMMARY_BULLET_LIMIT = 5;
+
+const newsSummaryState = {
+  status: "loading",
+  overview: "",
+  bullets: [],
+  generatedAt: "",
+  model: ""
+};
+
 function newsMeta(category) {
   return NEWS_CATEGORY_META[category] || NEWS_CATEGORY_META.news;
 }
@@ -2072,10 +2082,122 @@ function newsUpdatedLabel() {
   return stamp ? `${newsState.items.length} headlines • updated ${stamp}` : `${newsState.items.length} headlines`;
 }
 
+function cleanSummaryText(value, max) {
+  if (typeof value !== "string") return "";
+  const text = value.replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+function normalizeNewsSummary(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const overview = cleanSummaryText(raw.overview, 600);
+  const bullets = [];
+
+  if (Array.isArray(raw.bullets)) {
+    raw.bullets.forEach((bullet) => {
+      if (bullets.length >= NEWS_SUMMARY_BULLET_LIMIT) return;
+      if (typeof bullet === "string") {
+        const text = cleanSummaryText(bullet, 240);
+        if (text) bullets.push({ text, id: null });
+        return;
+      }
+      if (!bullet || typeof bullet !== "object") return;
+      const text = cleanSummaryText(bullet.text, 240);
+      if (!text) return;
+      const id = Number(bullet.id);
+      bullets.push({ text, id: Number.isInteger(id) && id > 0 ? id : null });
+    });
+  }
+
+  if (!overview && !bullets.length) return null;
+  return {
+    overview,
+    bullets,
+    generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : "",
+    model: typeof raw.model === "string" ? raw.model.slice(0, 40) : ""
+  };
+}
+
+function summaryStampLabel() {
+  const date = new Date(newsSummaryState.generatedAt);
+  if (!newsSummaryState.generatedAt || Number.isNaN(date.getTime())) return "";
+  const day = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `Generated ${day}, ${time}`;
+}
+
+function summaryItemUrl(id) {
+  if (!id) return "";
+  const item = newsState.items.find((entry) => entry.id === id);
+  return item ? item.url : "";
+}
+
+function renderNewsSummary() {
+  const card = document.getElementById("newsBrief");
+  const dash = document.getElementById("dashNewsBrief");
+  const dashText = document.getElementById("dashNewsBriefText");
+  const ready = newsSummaryState.status === "ready" && (newsSummaryState.overview || newsSummaryState.bullets.length);
+
+  if (!ready) {
+    if (card) card.hidden = true;
+    if (dash) dash.hidden = true;
+    return;
+  }
+
+  if (card) {
+    card.hidden = false;
+    const overview = document.getElementById("newsBriefOverview");
+    if (overview) {
+      overview.textContent = newsSummaryState.overview;
+      overview.hidden = !newsSummaryState.overview;
+    }
+
+    const stamp = document.getElementById("newsBriefStamp");
+    if (stamp) {
+      stamp.textContent = summaryStampLabel();
+      stamp.title = newsSummaryState.model ? `Model: ${newsSummaryState.model}` : "";
+    }
+
+    const list = document.getElementById("newsBriefList");
+    if (list) {
+      list.innerHTML = "";
+      newsSummaryState.bullets.forEach((bullet) => {
+        const li = document.createElement("li");
+        const url = summaryItemUrl(bullet.id);
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = bullet.text;
+          li.appendChild(link);
+        } else {
+          li.textContent = bullet.text;
+        }
+        list.appendChild(li);
+      });
+    }
+  }
+
+  if (dash && dashText) {
+    const line = newsSummaryState.overview || newsSummaryState.bullets[0]?.text || "";
+    if (line) {
+      const stamp = summaryStampLabel();
+      dashText.textContent = line;
+      dash.hidden = false;
+      dash.title = stamp ? `${stamp}. Open News for the full briefing.` : "Open News for the full briefing.";
+    } else {
+      dash.hidden = true;
+    }
+  }
+}
+
 function renderNews() {
   renderNewsFilters();
   renderNewsList();
   renderDashNews();
+  renderNewsSummary();
   const updated = document.getElementById("newsUpdated");
   if (updated) updated.textContent = newsUpdatedLabel();
   updateNewsBadge();
@@ -2128,6 +2250,24 @@ async function fetchNews({ silent = false } = {}) {
       btn.classList.remove("is-busy");
     }
   }
+}
+
+async function fetchNewsSummary() {
+  try {
+    const res = await fetch("./news-summary.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const summary = normalizeNewsSummary(data);
+    if (!summary) throw new Error("invalid summary");
+    Object.assign(newsSummaryState, summary, { status: "ready" });
+  } catch {
+    newsSummaryState.status = "missing";
+    newsSummaryState.overview = "";
+    newsSummaryState.bullets = [];
+    newsSummaryState.generatedAt = "";
+    newsSummaryState.model = "";
+  }
+  renderNewsSummary();
 }
 
 /* ------------------------------------------------------------
@@ -2274,11 +2414,24 @@ if (newsFilters) {
 }
 
 const newsRefresh = document.getElementById("btnNewsRefresh");
-if (newsRefresh) newsRefresh.addEventListener("click", () => fetchNews());
+if (newsRefresh) {
+  newsRefresh.addEventListener("click", () => {
+    fetchNews();
+    fetchNewsSummary();
+  });
+}
 
 const dashNewsViewAll = document.getElementById("dashNewsViewAll");
 if (dashNewsViewAll) {
   dashNewsViewAll.addEventListener("click", () => {
+    setTab("news");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+const dashNewsBrief = document.getElementById("dashNewsBrief");
+if (dashNewsBrief) {
+  dashNewsBrief.addEventListener("click", () => {
     setTab("news");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
@@ -2389,6 +2542,7 @@ updateAll(false);
 setTab("overview");
 loadNewsSeen();
 fetchNews({ silent: true });
+fetchNewsSummary();
 
 setInterval(() => {
   updateHeroCountdown();
