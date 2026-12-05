@@ -21,7 +21,7 @@ private GitHub Gist.
 - **Free events** — Golden Egg exchange, RENEGADE, December check-ins, Weekly
   Supply, and one-time missions with To do / Plan / Done states.
 - **Live news feed** — the newest patch notes, notices, and dev letters from
-  `pubg.com/en/news`, cached in `news.json` and refreshed every three hours by a
+  `pubg.com/en/news`, cached in `news.json` and refreshed every 30 minutes by a
   GitHub Actions job, with category filters and an unread badge.
 - **Golden Egg tracker** — 28-day calendar, projected eggs, and redemption cost.
 - **Progress sync** — copy a summary, export/import a share link or `IVE1:` code,
@@ -56,7 +56,7 @@ previous single-file version carries over. Theme preference uses
 HTML, but the site sends no CORS headers, so the static calculator cannot fetch
 it directly. Instead:
 
-1. `.github/workflows/update-news.yml` runs every three hours (and on demand)
+1. `.github/workflows/update-news.yml` runs every 30 minutes (and on demand)
    on the default branch.
 2. `scripts/fetch_news.py` downloads the all-news, patch-note, notice, and
    dev-letter pages, parses the embedded `__NUXT__` data without executing
@@ -78,6 +78,14 @@ Opening the News panel marks the current headlines as read; genuinely new
 headlines show an unread count on the sidebar and mobile navigation. If
 `news.json` cannot be loaded, the panel links straight to the official
 newsroom instead of failing silently.
+
+### Offline behaviour
+
+Once the site has been opened online, the service worker precaches the app and
+`news.json`. Offline, the calculator and the last downloaded headlines still
+load, and the “updated” timestamp shows how fresh that snapshot is. A first-ever
+visit while offline cannot load anything, as with any website. The panel talks
+to the site’s own `news.json`, never to `pubg.com` directly.
 
 ## Run locally
 

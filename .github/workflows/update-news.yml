@@ -2,8 +2,9 @@ name: Update PUBG news
 
 on:
   schedule:
-    # Every 3 hours. GitHub may delay scheduled runs during peak load.
-    - cron: "23 */3 * * *"
+    # Every 30 minutes, offset from the top of the hour to reduce scheduling load.
+    # GitHub may still delay scheduled runs during peak times.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
