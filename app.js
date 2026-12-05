@@ -256,12 +256,16 @@ function setSelected(btn, selected, done = false) {
    Controls
    ------------------------------------------------------------ */
 
-function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = false }) {
+function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = false, hardMax = false }) {
   const wrap = document.createElement("div");
   wrap.className = "control";
   wrap.id = `row_${key}`;
+  const clampVal = (v) => {
+    const clean = Math.max(min, Math.floor(Number(v) || 0));
+    return hardMax ? Math.min(max, clean) : clean;
+  };
   const readout = editable
-    ? `<input id="num_${key}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" class="step-input" />`
+    ? `<input id="num_${key}" type="number" inputmode="numeric" min="${min}"${hardMax ? ` max="${max}"` : ""} step="1" class="step-input" />`
     : `<span id="val_${key}" class="step-val"></span>`;
   wrap.innerHTML = `
     <div class="control-head">
@@ -287,7 +291,7 @@ function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = f
     const num = wrap.querySelector(`#num_${key}`);
     num.value = getSliderTarget(key)[key];
     num.addEventListener("input", (e) => {
-      getSliderTarget(key)[key] = Math.max(min, Math.floor(Number(e.target.value) || 0));
+      getSliderTarget(key)[key] = clampVal(e.target.value);
       rng.value = Math.min(max, getSliderTarget(key)[key]);
       updateAll();
     });
@@ -301,7 +305,7 @@ function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = f
   });
   wrap.querySelector(`[data-inc="${key}"]`).addEventListener("click", () => {
     const tgt = getSliderTarget(key);
-    tgt[key] = editable ? tgt[key] + step : Math.min(max, tgt[key] + step);
+    tgt[key] = editable && !hardMax ? tgt[key] + step : Math.min(max, tgt[key] + step);
     rng.value = Math.min(max, tgt[key]);
     updateAll();
   });
@@ -378,8 +382,8 @@ function buildControls() {
     { key: "invTickets", label: "THE SQUAD Tickets in Inventory", min: 0, max: 60, editable: true },
     { key: "openedPulls", label: "THE SQUAD Pulls Already Opened", min: 0, max: 120, editable: true },
     { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000, editable: true },
-    { key: "bpBought", label: "THE SQUAD Store BP Bought", min: 0, max: 50, editable: true, hint: "(50 maximum)" },
-    { key: "bpToPlan", label: "Planned Original IVE BP Tickets", min: 0, max: 50, editable: true, hint: "(10,000 BP each)" }
+    { key: "bpBought", label: "THE SQUAD Store BP Bought", min: 0, max: 50, editable: true, hardMax: true, hint: "(50 maximum)" },
+    { key: "bpToPlan", label: "Planned Original IVE BP Tickets", min: 0, max: 50, editable: true, hardMax: true, hint: "(10,000 BP each)" }
   ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
 
   /* --- shared wallet --- */
@@ -910,17 +914,20 @@ function updateAll(markDirty = true) {
 
   const passGCoinNow = res.passGCoin;
   const extraGNow = res.customGCoin;
+  const earlyLimited = res.limitedBucket === "early" ? res.limitedGCoinUsable : 0;
+  const earlyPreDec16NonRollover = earlyLimited + (state.passPgc === "plan" ? 400 : 0);
   const midLimited = res.limitedBucket === "mid" ? res.limitedGCoinUsable : 0;
   const lateLimited = res.limitedBucket === "late" ? res.limitedGCoinUsable : 0;
   const midExpiringEarlyPool = res.eggWeek1GCoin + res.addDropsGCoin + res.compGCoin + midLimited;
   const earlyAndMidCombined = midExpiringEarlyPool + res.eggWeek2GCoin;
   const midPoolTotal = earlyAndMidCombined;
   const origReserved = isOrig ? 0 : res.origGCoinReserved;
-  const overflowToPerm = Math.max(0, origReserved - earlyAndMidCombined);
+  const origLeftAfterNonRollover = Math.max(0, origReserved - earlyPreDec16NonRollover);
+  const overflowToPerm = Math.max(0, origLeftAfterNonRollover - earlyAndMidCombined);
   const permLeftAfterStage1 = Math.max(0, state.currentGCoin - overflowToPerm);
-  const midLeftAfterOrig = Math.max(0, midExpiringEarlyPool - origReserved);
+  const midLeftAfterOrig = Math.max(0, midExpiringEarlyPool - origLeftAfterNonRollover);
   const step2UncoveredCost = Math.max(0, (b.step2 === "plan" ? 800 : 0) - midLeftAfterOrig);
-  const eggWeek2AfterOrig = Math.max(0, Math.min(res.eggWeek2GCoin, earlyAndMidCombined - origReserved));
+  const eggWeek2AfterOrig = Math.max(0, Math.min(res.eggWeek2GCoin, earlyAndMidCombined - origLeftAfterNonRollover));
   const eggWeek2Rollover = isOrig ? 0 : Math.max(0, eggWeek2AfterOrig - step2UncoveredCost);
   const latePeakPool = res.lateDecGCoin + permLeftAfterStage1 + lateLimited + passGCoinNow + extraGNow + eggWeek2Rollover;
 
@@ -959,10 +966,16 @@ function updateAll(markDirty = true) {
     ? `<div><strong class="text-ok">November collaboration compensation (${fmt(res.compGCoin)} G-Coin, 7-day expiry):</strong> starts rolling out sequentially on <strong>December 9</strong> (expires around December 16). Use it before December 16 on Original IVE Step 4 or THE SQUAD Step 2.</div>`
     : "";
 
+  const origStage1Note = b.step4 === "bought"
+    ? `Step 4 marked <strong>Bought</strong> (0 extra G-Coin needed)${res.totalGCoinSpent > 0 ? ` — currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on other Original IVE plans` : ""}, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
+    : (res.totalGCoinSpent > 0
+      ? `Currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on planned Original IVE packs or draws, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
+      : `If you plan <strong>Original IVE Step 4 (3,750 G-Coin)</strong>, <span class="mono">${fmt(Math.max(0, res.rawAvailableGCoin - 3750))} G-Coin</span> will carry forward to THE SQUAD.`);
+
   document.getElementById("gcoinExpiryPlan").innerHTML = isOrig
     ? `
       ${limitedWarningHtml}
-      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + planned Golden Egg Weeks 1–2 + Additional Drops + November IVE compensation + PGC Pass). Buying <strong>Original IVE Step 4 (3,750 G-Coin)</strong> leaves <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.</div>
+      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + planned Golden Egg Weeks 1–2 + Additional Drops + November IVE compensation + PGC Pass). ${origStage1Note}</div>
     `
     : `
       ${limitedWarningHtml}
@@ -2475,7 +2488,7 @@ document.querySelectorAll(".eggplay-btn").forEach((b) => {
 ["inpExtraTickets", "inpExtraBp", "inpExtraGCoin"].forEach((id) => {
   const map = { inpExtraTickets: "extraTickets", inpExtraBp: "extraBp", inpExtraGCoin: "extraGCoin" };
   document.getElementById(id).addEventListener("input", (e) => {
-    active()[map[id]] = Math.max(0, Number(e.target.value) || 0);
+    active()[map[id]] = Math.max(0, Math.floor(Number(e.target.value) || 0));
     updateAll();
   });
 });
@@ -2483,9 +2496,9 @@ document.querySelectorAll(".eggplay-btn").forEach((b) => {
 document.getElementById("customEventForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("ceName").value.trim() || "Custom event";
-  const tickets = Math.max(0, Number(document.getElementById("ceTickets").value) || 0);
-  const bp = Math.max(0, Number(document.getElementById("ceBp").value) || 0);
-  const gcoin = Math.max(0, Number(document.getElementById("ceGCoin").value) || 0);
+  const tickets = Math.max(0, Math.floor(Number(document.getElementById("ceTickets").value) || 0));
+  const bp = Math.max(0, Math.floor(Number(document.getElementById("ceBp").value) || 0));
+  const gcoin = Math.max(0, Math.floor(Number(document.getElementById("ceGCoin").value) || 0));
   if (!tickets && !bp && !gcoin) return;
   active().customEvents.push({ name, tickets, bp, gcoin });
   document.getElementById("ceName").value = "";
