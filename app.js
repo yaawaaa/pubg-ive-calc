@@ -1789,12 +1789,15 @@ const newsState = {
   newIds: new Set()
 };
 
-const NEWS_SUMMARY_BULLET_LIMIT = 5;
+const NEWS_SUMMARY_ARTICLE_LIMIT = 8;
+const NEWS_SUMMARY_POINT_LIMIT = 6;
+const NEWS_SUMMARY_ACTION_LIMIT = 6;
 
 const newsSummaryState = {
   status: "loading",
   overview: "",
-  bullets: [],
+  actions: [],
+  articles: [],
   generatedAt: "",
   model: ""
 };
@@ -2091,29 +2094,46 @@ function cleanSummaryText(value, max) {
 
 function normalizeNewsSummary(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const overview = cleanSummaryText(raw.overview, 600);
-  const bullets = [];
+  const overview = cleanSummaryText(raw.overview, 1600);
 
-  if (Array.isArray(raw.bullets)) {
-    raw.bullets.forEach((bullet) => {
-      if (bullets.length >= NEWS_SUMMARY_BULLET_LIMIT) return;
-      if (typeof bullet === "string") {
-        const text = cleanSummaryText(bullet, 240);
-        if (text) bullets.push({ text, id: null });
-        return;
-      }
-      if (!bullet || typeof bullet !== "object") return;
-      const text = cleanSummaryText(bullet.text, 240);
-      if (!text) return;
-      const id = Number(bullet.id);
-      bullets.push({ text, id: Number.isInteger(id) && id > 0 ? id : null });
+  const actions = [];
+  if (Array.isArray(raw.actions)) {
+    raw.actions.forEach((action) => {
+      if (actions.length >= NEWS_SUMMARY_ACTION_LIMIT) return;
+      const text = cleanSummaryText(action, 280);
+      if (text && !actions.includes(text)) actions.push(text);
     });
   }
 
-  if (!overview && !bullets.length) return null;
+  const articles = [];
+  const seen = new Set();
+  if (Array.isArray(raw.articles)) {
+    raw.articles.forEach((entry) => {
+      if (articles.length >= NEWS_SUMMARY_ARTICLE_LIMIT || !entry || typeof entry !== "object") return;
+      const id = Number(entry.id);
+      if (!Number.isInteger(id) || id <= 0 || seen.has(id)) return;
+      const summary = cleanSummaryText(entry.summary, 1600);
+      if (!summary) return;
+
+      const points = [];
+      if (Array.isArray(entry.points)) {
+        entry.points.forEach((point) => {
+          if (points.length >= NEWS_SUMMARY_POINT_LIMIT) return;
+          const text = cleanSummaryText(point, 280);
+          if (text && !points.includes(text)) points.push(text);
+        });
+      }
+
+      seen.add(id);
+      articles.push({ id, summary, points });
+    });
+  }
+
+  if (!overview && !articles.length && !actions.length) return null;
   return {
     overview,
-    bullets,
+    actions,
+    articles,
     generatedAt: typeof raw.generatedAt === "string" ? raw.generatedAt : "",
     model: typeof raw.model === "string" ? raw.model.slice(0, 40) : ""
   };
@@ -2127,17 +2147,62 @@ function summaryStampLabel() {
   return `Generated ${day}, ${time}`;
 }
 
-function summaryItemUrl(id) {
-  if (!id) return "";
-  const item = newsState.items.find((entry) => entry.id === id);
-  return item ? item.url : "";
+function summaryNewsItem(id) {
+  return newsState.items.find((entry) => entry.id === id) || null;
+}
+
+function buildSummaryArticle(entry, item) {
+  const article = document.createElement("article");
+  article.className = "ai-brief-article";
+
+  const meta = document.createElement("div");
+  meta.className = "ai-brief-article-meta";
+
+  const info = newsMeta(item.category);
+  const chip = document.createElement("span");
+  chip.className = `news-chip is-${info.cls}`;
+  chip.textContent = info.label;
+  meta.appendChild(chip);
+
+  const time = document.createElement("time");
+  time.className = "news-date";
+  time.dateTime = item.published;
+  time.textContent = newsDateLabel(item.published);
+  meta.appendChild(time);
+
+  const title = document.createElement("a");
+  title.className = "ai-brief-article-title";
+  title.href = item.url;
+  title.target = "_blank";
+  title.rel = "noopener noreferrer";
+  title.textContent = item.title;
+
+  const summary = document.createElement("p");
+  summary.className = "ai-brief-article-summary";
+  summary.textContent = entry.summary;
+
+  article.append(meta, title, summary);
+
+  if (entry.points.length) {
+    const points = document.createElement("ul");
+    points.className = "ai-brief-points";
+    entry.points.forEach((point) => {
+      const li = document.createElement("li");
+      li.textContent = point;
+      points.appendChild(li);
+    });
+    article.appendChild(points);
+  }
+
+  return article;
 }
 
 function renderNewsSummary() {
   const card = document.getElementById("newsBrief");
   const dash = document.getElementById("dashNewsBrief");
   const dashText = document.getElementById("dashNewsBriefText");
-  const ready = newsSummaryState.status === "ready" && (newsSummaryState.overview || newsSummaryState.bullets.length);
+  const ready = newsSummaryState.status === "ready"
+    && (newsSummaryState.overview || newsSummaryState.actions.length || newsSummaryState.articles.length);
 
   if (!ready) {
     if (card) card.hidden = true;
@@ -2147,6 +2212,7 @@ function renderNewsSummary() {
 
   if (card) {
     card.hidden = false;
+
     const overview = document.getElementById("newsBriefOverview");
     if (overview) {
       overview.textContent = newsSummaryState.overview;
@@ -2159,29 +2225,30 @@ function renderNewsSummary() {
       stamp.title = newsSummaryState.model ? `Model: ${newsSummaryState.model}` : "";
     }
 
-    const list = document.getElementById("newsBriefList");
-    if (list) {
-      list.innerHTML = "";
-      newsSummaryState.bullets.forEach((bullet) => {
+    const actionsBox = document.getElementById("newsBriefActionsBox");
+    const actionsList = document.getElementById("newsBriefActions");
+    if (actionsBox && actionsList) {
+      actionsList.innerHTML = "";
+      newsSummaryState.actions.forEach((action) => {
         const li = document.createElement("li");
-        const url = summaryItemUrl(bullet.id);
-        if (url) {
-          const link = document.createElement("a");
-          link.href = url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = bullet.text;
-          li.appendChild(link);
-        } else {
-          li.textContent = bullet.text;
-        }
-        list.appendChild(li);
+        li.textContent = action;
+        actionsList.appendChild(li);
+      });
+      actionsBox.hidden = !newsSummaryState.actions.length;
+    }
+
+    const articlesBox = document.getElementById("newsBriefArticles");
+    if (articlesBox) {
+      articlesBox.innerHTML = "";
+      newsSummaryState.articles.forEach((entry) => {
+        const item = summaryNewsItem(entry.id);
+        if (item) articlesBox.appendChild(buildSummaryArticle(entry, item));
       });
     }
   }
 
   if (dash && dashText) {
-    const line = newsSummaryState.overview || newsSummaryState.bullets[0]?.text || "";
+    const line = newsSummaryState.overview || newsSummaryState.articles[0]?.summary || "";
     if (line) {
       const stamp = summaryStampLabel();
       dashText.textContent = line;
@@ -2263,7 +2330,8 @@ async function fetchNewsSummary() {
   } catch {
     newsSummaryState.status = "missing";
     newsSummaryState.overview = "";
-    newsSummaryState.bullets = [];
+    newsSummaryState.actions = [];
+    newsSummaryState.articles = [];
     newsSummaryState.generatedAt = "";
     newsSummaryState.model = "";
   }
