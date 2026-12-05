@@ -121,6 +121,15 @@ try {
   await switchBanner("squad");
   assert.doesNotMatch(await page.locator("#gcoinWindowNote").textContent(), /reserved for Original IVE/);
 
+  // Detailed AI-ready copy summary builds cleanly with all key sections.
+  const copySummary = await page.evaluate(() => buildProgressSummary());
+  assert.match(copySummary, /\[SHARED ACCOUNT WALLET\]/);
+  assert.match(copySummary, /\[BANNER 1: ORIGINAL IVE/);
+  assert.match(copySummary, /\[BANNER 2: THE SQUAD/);
+  assert.match(copySummary, /\[FREE EVENTS CHECKLIST/);
+  assert.match(copySummary, /\[GOLDEN EGG WEB EVENT\]/);
+  assert.match(copySummary, /\[ACTION PLAN CHECKLIST/);
+
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
   await page.locator("#btnSync").click();
   assert.equal(await page.locator("#syncModal").evaluate((el) => !el.classList.contains("hidden")), true);
