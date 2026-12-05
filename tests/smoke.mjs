@@ -101,8 +101,8 @@ try {
   await page.locator("#todo_one_drops [data-val='plan']").click();
   await openTab("stats");
   await page.locator("[data-opt='novIveCargoComp'][data-val='plan']").click();
-  await page.locator("#num_novIveUniqueItems").fill("2");
-  await page.locator("#num_novIveUniqueItems").dispatchEvent("input");
+  await page.locator("#rng_novIveUniqueItems").fill("2");
+  await page.locator("#rng_novIveUniqueItems").dispatchEvent("input");
 
   // Original IVE Step 4 = Plan spends 3,750 -> reserves it out of THE SQUAD; Bought = 0 reserved.
   await switchBanner("orig");
