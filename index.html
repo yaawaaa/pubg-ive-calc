@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=33" />
+  <link rel="stylesheet" href="./styles.css?v=34" />
   <title>SUPPLY BAY — PUBG × IVE Pull Planner</title>
 </head>
 <body>
@@ -59,6 +59,11 @@
         <button type="button" class="nav-btn" data-tab="events">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>
           <span>Free events</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="news">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h11v14H5z"/><path d="M16 8h3v11a2 2 0 0 1-2 2h-1"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>
+          <span>News</span>
+          <span class="nav-badge" id="newsBadgeSide" hidden></span>
         </button>
       </nav>
 
@@ -255,6 +260,17 @@
               <div id="dualTicketSummary" class="compare-list"></div>
             </section>
           </div>
+
+          <section class="card news-preview-card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Latest from PUBG</h2>
+                <p class="card-desc" id="dashNewsMeta">Official news, patch notes and events</p>
+              </div>
+              <button type="button" id="dashNewsViewAll" class="btn btn-ghost btn-sm" data-go="news">View all</button>
+            </div>
+            <div id="dashNewsList" class="news-mini-list" aria-live="polite"></div>
+          </section>
 
           <section class="card">
             <details class="disclosure">
@@ -667,6 +683,36 @@
           </div>
         </section>
 
+        <!-- ============================================================ -->
+        <!-- PANEL: NEWS                                                   -->
+        <!-- ============================================================ -->
+        <section id="panelNews" class="panel" aria-labelledby="newsHeading">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Live feed</p>
+              <h1 id="newsHeading" class="page-title">News</h1>
+              <p class="page-sub">Patch notes, notices and event announcements from the official PUBG: BATTLEGROUNDS newsroom.</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="https://pubg.com/en/news" target="_blank" rel="noopener noreferrer">Open pubg.com</a>
+          </div>
+
+          <section class="card news-toolbar">
+            <div id="newsFilters" class="news-filters" role="group" aria-label="Filter headlines"></div>
+            <div class="news-toolbar-right">
+              <span class="news-updated" id="newsUpdated">Loading headlines&hellip;</span>
+              <button type="button" id="btnNewsRefresh" class="btn btn-ghost btn-sm">Refresh</button>
+            </div>
+          </section>
+
+          <div id="newsStatus" class="news-status" role="status" aria-live="polite">Loading the latest headlines&hellip;</div>
+          <div id="newsList" class="news-list"></div>
+
+          <p class="news-source">
+            Headlines and thumbnails come from <a href="https://pubg.com/en/news" target="_blank" rel="noopener noreferrer">pubg.com/en/news</a>.
+            The feed refreshes itself every three hours through GitHub Actions; each headline opens the official article.
+          </p>
+        </section>
+
         <footer class="site-foot">
           <span>SUPPLY BAY — unofficial PUBG × IVE planner.</span>
           <span>Progress is stored on this device. Use Sync to move it.</span>
@@ -692,6 +738,11 @@
     <button type="button" class="bottom-btn" data-tab="events">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg>
       <span>Events</span>
+    </button>
+    <button type="button" class="bottom-btn" data-tab="news">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h11v14H5z"/><path d="M16 8h3v11a2 2 0 0 1-2 2h-1"/><path d="M8 9h5M8 12h5M8 15h3"/></svg>
+      <span>News</span>
+      <span class="nav-badge" id="newsBadgeBottom" hidden></span>
     </button>
   </nav>
 
@@ -773,6 +824,6 @@
     <div class="noscript">This planner needs JavaScript to calculate your pulls.</div>
   </noscript>
 
-  <script src="./app.js?v=33" defer></script>
+  <script src="./app.js?v=34" defer></script>
 </body>
 </html>

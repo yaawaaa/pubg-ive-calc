@@ -9,6 +9,8 @@ const STORAGE_KEY = "pubg_the_squad_ive_calc_v13";
 const GIST_CFG_KEY = "pubg_ive_gist_cfg_v1";
 const GIST_FILENAME = "pubg-ive-calc-state.json";
 const THEME_KEY = "pubg_ive_theme_v1";
+const NEWS_SEEN_KEY = "pubg_ive_news_seen_v1";
+const NEWS_LIMIT = 30;
 
 /* ------------------------------------------------------------
    Defaults & data
@@ -1718,14 +1720,16 @@ const TAB_PANELS = {
   overview: "panelOverview",
   plan: "panelPlan",
   stats: "panelStats",
-  events: "panelEvents"
+  events: "panelEvents",
+  news: "panelNews"
 };
 
 const TAB_LABELS = {
   overview: "Dashboard",
   plan: "Action plan",
   stats: "My inventory",
-  events: "Free events"
+  events: "Free events",
+  news: "News"
 };
 
 function setTab(name) {
@@ -1742,6 +1746,7 @@ function setTab(name) {
   });
   const page = document.getElementById("topbarPage");
   if (page) page.textContent = TAB_LABELS[name] || "Dashboard";
+  if (name === "news") markNewsSeen();
 }
 
 function applyTheme(theme) {
@@ -1759,6 +1764,371 @@ try {
   const savedTheme = localStorage.getItem(THEME_KEY);
   if (savedTheme === "light") document.documentElement.dataset.theme = "light";
 } catch {}
+
+/* ------------------------------------------------------------
+   News feed
+   ------------------------------------------------------------ */
+
+const NEWS_CATEGORY_META = {
+  patch_notes: { label: "Patch notes", cls: "patch", initials: "PN" },
+  notice: { label: "Notice", cls: "notice", initials: "NT" },
+  dev_notes: { label: "Dev letter", cls: "dev", initials: "DL" },
+  universe: { label: "Universe", cls: "universe", initials: "UV" },
+  news: { label: "News", cls: "news", initials: "NW" }
+};
+const NEWS_FILTER_ORDER = ["patch_notes", "notice", "dev_notes", "universe", "news"];
+
+const newsState = {
+  items: [],
+  updatedAt: "",
+  filter: "all",
+  status: "loading",
+  error: "",
+  seen: "",
+  initialized: false,
+  newIds: new Set()
+};
+
+function newsMeta(category) {
+  return NEWS_CATEGORY_META[category] || NEWS_CATEGORY_META.news;
+}
+
+function safeHttps(value, hosts) {
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== "https:") return "";
+    if (hosts && !hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+function normalizeNewsItem(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const id = Number(raw.id);
+  const title = typeof raw.title === "string" ? raw.title.replace(/\s+/g, " ").trim() : "";
+  const published = typeof raw.published === "string" ? raw.published : "";
+  const url = safeHttps(raw.url, ["pubg.com"]);
+  if (!Number.isInteger(id) || id <= 0 || !title || !url || !/^\d{4}-\d{2}-\d{2}/.test(published)) return null;
+  const category = typeof raw.category === "string" && NEWS_CATEGORY_META[raw.category] ? raw.category : "news";
+  const labels = Array.isArray(raw.labels)
+    ? raw.labels.filter((l) => l === "pc" || l === "console" || l === "esports")
+    : [];
+  const image = raw.image ? safeHttps(raw.image, ["krafton.com", "pubg.com"]) : "";
+  return { id, title, published, category, labels, image, url };
+}
+
+function loadNewsSeen() {
+  try {
+    const raw = localStorage.getItem(NEWS_SEEN_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && typeof data.seen === "string") {
+      newsState.seen = data.seen;
+      newsState.initialized = true;
+    }
+  } catch {}
+}
+
+function saveNewsSeen() {
+  try {
+    localStorage.setItem(NEWS_SEEN_KEY, JSON.stringify({ seen: newsState.seen }));
+  } catch {}
+}
+
+function computeNewNewsIds() {
+  if (!newsState.initialized || !newsState.seen) return new Set();
+  return new Set(newsState.items.filter((item) => item.published > newsState.seen).map((item) => item.id));
+}
+
+function updateNewsBadge() {
+  const count = newsState.initialized && newsState.seen
+    ? newsState.items.filter((item) => item.published > newsState.seen).length
+    : 0;
+  ["newsBadgeSide", "newsBadgeBottom"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (count > 0) {
+      el.textContent = count > 9 ? "9+" : String(count);
+      el.title = `${count} unread headline${count === 1 ? "" : "s"}`;
+      el.hidden = false;
+    } else {
+      el.textContent = "";
+      el.title = "";
+      el.hidden = true;
+    }
+  });
+}
+
+function markNewsSeen() {
+  if (!newsState.items.length) return;
+  const latest = newsState.items[0].published;
+  if (newsState.initialized && newsState.seen >= latest) return;
+  newsState.seen = latest;
+  newsState.initialized = true;
+  saveNewsSeen();
+  updateNewsBadge();
+}
+
+function newsDateLabel(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+  if (!m) return "";
+  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function newsUpdateStamp() {
+  const date = new Date(newsState.updatedAt);
+  if (!newsState.updatedAt || Number.isNaN(date.getTime())) return "";
+  const day = date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `${day}, ${time}`;
+}
+
+function renderNewsFilters() {
+  const box = document.getElementById("newsFilters");
+  if (!box) return;
+  const present = new Set(newsState.items.map((item) => item.category));
+  const filters = ["all", ...NEWS_FILTER_ORDER.filter((key) => present.has(key))];
+  if (!filters.includes(newsState.filter)) newsState.filter = "all";
+  box.innerHTML = "";
+  filters.forEach((key) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "news-filter" + (newsState.filter === key ? " is-active" : "");
+    btn.dataset.newsFilter = key;
+    btn.setAttribute("aria-pressed", String(newsState.filter === key));
+    btn.textContent = key === "all" ? "All" : newsMeta(key).label;
+    box.appendChild(btn);
+  });
+}
+
+function newsThumb(item) {
+  const link = document.createElement("a");
+  link.className = "news-thumb";
+  link.href = item.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.tabIndex = -1;
+  link.setAttribute("aria-hidden", "true");
+
+  const fallback = document.createElement("span");
+  fallback.className = "news-thumb-fallback";
+  fallback.textContent = newsMeta(item.category).initials;
+  link.appendChild(fallback);
+
+  if (item.image) {
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => img.remove());
+    link.appendChild(img);
+  }
+  return link;
+}
+
+function buildNewsItem(item) {
+  const card = document.createElement("article");
+  card.className = "news-item";
+  const isNew = newsState.newIds.has(item.id);
+  if (isNew) card.classList.add("is-new");
+  card.appendChild(newsThumb(item));
+
+  const body = document.createElement("div");
+  body.className = "news-body";
+
+  const meta = document.createElement("div");
+  meta.className = "news-meta";
+
+  const metaInfo = newsMeta(item.category);
+  const chip = document.createElement("span");
+  chip.className = `news-chip is-${metaInfo.cls}`;
+  chip.textContent = metaInfo.label;
+  meta.appendChild(chip);
+
+  const date = document.createElement("time");
+  date.className = "news-date";
+  date.dateTime = item.published;
+  date.textContent = newsDateLabel(item.published);
+  meta.appendChild(date);
+
+  item.labels.forEach((label) => {
+    const tag = document.createElement("span");
+    tag.className = "news-label";
+    tag.textContent = label === "pc" ? "PC" : label === "console" ? "Console" : "Esports";
+    meta.appendChild(tag);
+  });
+
+  if (isNew) {
+    const badge = document.createElement("span");
+    badge.className = "news-new";
+    badge.textContent = "New";
+    meta.appendChild(badge);
+  }
+
+  const title = document.createElement("a");
+  title.className = "news-title";
+  title.href = item.url;
+  title.target = "_blank";
+  title.rel = "noopener noreferrer";
+  title.textContent = item.title;
+
+  body.append(meta, title);
+  card.appendChild(body);
+  return card;
+}
+
+function renderNewsList() {
+  const list = document.getElementById("newsList");
+  const status = document.getElementById("newsStatus");
+  if (!list || !status) return;
+  list.innerHTML = "";
+
+  if (newsState.status === "loading" && !newsState.items.length) {
+    status.hidden = false;
+    status.className = "news-status";
+    status.textContent = "Loading the latest headlines…";
+    return;
+  }
+
+  if (newsState.status === "error" && !newsState.items.length) {
+    status.hidden = false;
+    status.className = "news-status is-error";
+    status.textContent = newsState.error;
+    return;
+  }
+
+  const visible = newsState.filter === "all"
+    ? newsState.items
+    : newsState.items.filter((item) => item.category === newsState.filter);
+
+  if (!visible.length) {
+    status.hidden = false;
+    status.className = "news-status";
+    status.textContent = "No headlines in this category yet.";
+    return;
+  }
+
+  status.hidden = true;
+  const frag = document.createDocumentFragment();
+  visible.forEach((item) => frag.appendChild(buildNewsItem(item)));
+  list.appendChild(frag);
+}
+
+function renderDashNews() {
+  const box = document.getElementById("dashNewsList");
+  const meta = document.getElementById("dashNewsMeta");
+  if (!box) return;
+  box.innerHTML = "";
+
+  if (!newsState.items.length) {
+    const note = document.createElement("p");
+    note.className = "news-mini-empty";
+    note.textContent = newsState.status === "error"
+      ? "Headlines are unavailable right now. Open the News tab for the official source."
+      : "Loading the latest headlines…";
+    box.appendChild(note);
+    return;
+  }
+
+  if (meta) {
+    const stamp = newsUpdateStamp();
+    meta.textContent = stamp ? `Official news • updated ${stamp}` : "Official news, patch notes and events";
+  }
+
+  newsState.items.slice(0, 3).forEach((item) => {
+    const row = document.createElement("a");
+    row.className = "news-mini";
+    row.href = item.url;
+    row.target = "_blank";
+    row.rel = "noopener noreferrer";
+
+    const date = document.createElement("span");
+    date.className = "news-mini-date";
+    date.textContent = newsDateLabel(item.published);
+
+    const title = document.createElement("span");
+    title.className = "news-mini-title";
+    title.textContent = item.title;
+
+    const info = newsMeta(item.category);
+    const chip = document.createElement("span");
+    chip.className = `news-chip is-${info.cls}`;
+    chip.textContent = info.label;
+
+    row.append(date, title, chip);
+    box.appendChild(row);
+  });
+}
+
+function newsUpdatedLabel() {
+  if (newsState.status === "loading") return "Checking for new headlines…";
+  if (newsState.status === "error") return "Could not check for updates";
+  const stamp = newsUpdateStamp();
+  return stamp ? `${newsState.items.length} headlines • updated ${stamp}` : `${newsState.items.length} headlines`;
+}
+
+function renderNews() {
+  renderNewsFilters();
+  renderNewsList();
+  renderDashNews();
+  const updated = document.getElementById("newsUpdated");
+  if (updated) updated.textContent = newsUpdatedLabel();
+  updateNewsBadge();
+}
+
+async function fetchNews({ silent = false } = {}) {
+  newsState.status = "loading";
+  newsState.error = "";
+  renderNews();
+
+  const btn = document.getElementById("btnNewsRefresh");
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+  }
+
+  try {
+    const res = await fetch("./news.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || !Array.isArray(data.items)) throw new Error("invalid feed");
+
+    const items = data.items.map(normalizeNewsItem).filter(Boolean).slice(0, NEWS_LIMIT);
+    if (!items.length) throw new Error("empty feed");
+
+    newsState.items = items;
+    newsState.updatedAt = typeof data.updatedAt === "string" ? data.updatedAt : "";
+    newsState.status = "ready";
+
+    if (!newsState.initialized) {
+      newsState.seen = items[0].published;
+      newsState.initialized = true;
+      saveNewsSeen();
+      newsState.newIds = new Set();
+    } else {
+      newsState.newIds = computeNewNewsIds();
+    }
+
+    renderNews();
+    if (!silent) showToast("News updated");
+  } catch {
+    newsState.status = "error";
+    newsState.error = "The news feed could not be loaded. It refreshes automatically after deployment; you can also open the official newsroom.";
+    newsState.newIds = new Set();
+    renderNews();
+    if (!silent) showToast("Could not load the news feed");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+    }
+  }
+}
 
 /* ------------------------------------------------------------
    Event wiring
@@ -1892,6 +2262,28 @@ document.querySelectorAll("[data-tab]").forEach((btn) => {
   });
 });
 
+const newsFilters = document.getElementById("newsFilters");
+if (newsFilters) {
+  newsFilters.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-news-filter]");
+    if (!btn) return;
+    newsState.filter = btn.dataset.newsFilter;
+    renderNewsFilters();
+    renderNewsList();
+  });
+}
+
+const newsRefresh = document.getElementById("btnNewsRefresh");
+if (newsRefresh) newsRefresh.addEventListener("click", () => fetchNews());
+
+const dashNewsViewAll = document.getElementById("dashNewsViewAll");
+if (dashNewsViewAll) {
+  dashNewsViewAll.addEventListener("click", () => {
+    setTab("news");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
 document.getElementById("nextActions").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-go]");
   if (!btn) return;
@@ -1995,6 +2387,8 @@ buildControls();
 renderTimeline();
 updateAll(false);
 setTab("overview");
+loadNewsSeen();
+fetchNews({ silent: true });
 
 setInterval(() => {
   updateHeroCountdown();
