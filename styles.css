@@ -2416,6 +2416,17 @@ textarea:focus {
   background: var(--panel-soft);
 }
 
+[data-theme="light"] .btn-ghost {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+[data-theme="light"] .btn-ghost:hover {
+  background: var(--panel);
+  border-color: rgba(22, 19, 32, 0.28);
+}
+
 .btn-sm {
   padding: 7px 12px;
   border-radius: 9px;

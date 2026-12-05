@@ -1,9 +1,9 @@
-const CACHE_NAME = "pubg-ive-calc-v37";
+const CACHE_NAME = "pubg-ive-calc-v38";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=36",
-  "./app.js?v=36",
+  "./styles.css?v=38",
+  "./app.js?v=38",
   "./news.json",
   "./news-summary.json",
   "./manifest.webmanifest?v=18",
@@ -26,7 +26,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith("pubg-ive-calc-") && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -42,10 +46,12 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
 
-  const network = fetch(request).then((res) => {
+  const network = fetch(request).then(async (res) => {
     if (res && res.ok) {
       const copy = res.clone();
-      cache.put(request, copy);
+      try {
+        await cache.put(request, copy);
+      } catch {}
     }
     return res;
   });

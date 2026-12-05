@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=38" />
   <title>SUPPLY BAY — PUBG × IVE Pull Planner</title>
 </head>
 <body>
@@ -143,12 +143,12 @@
                 <button type="button" id="btnBannerOrig" data-banner="orig" class="banner-btn" role="tab" aria-selected="false">
                   <span class="banner-kicker"><span class="banner-dot dot-orig" aria-hidden="true"></span>Original IVE</span>
                   <span class="banner-name">Returning skins</span>
-                  <span class="banner-meta">Ends Dec 16 &bull; 8:00 AM PHT</span>
+                  <span class="banner-meta">Ends December 16 &bull; 8:00 AM Philippine Time</span>
                 </button>
                 <button type="button" id="btnBannerSquad" data-banner="squad" class="banner-btn is-active" role="tab" aria-selected="true">
                   <span class="banner-kicker"><span class="banner-dot dot-squad" aria-hidden="true"></span>THE SQUAD</span>
                   <span class="banner-name">An Yujin guarantee</span>
-                  <span class="banner-meta">Ends Jan 6, 2027 &bull; 8:00 AM PHT</span>
+                  <span class="banner-meta">Ends January 6, 2027 &bull; 8:00 AM Philippine Time</span>
                 </button>
               </div>
 
@@ -233,7 +233,7 @@
               <span class="pill pill-soft">85 = Guarantee</span>
             </div>
             <div class="milestone-track">
-              <div class="track-rail"><div class="track-fill" id="milestoneFill"></div></div>
+              <div class="track-rail" role="progressbar" aria-label="Projected pull progress toward 85" aria-valuemin="0" aria-valuemax="85" aria-valuenow="0"><div class="track-fill" id="milestoneFill"></div></div>
               <div class="track-marks">
                 <div class="mark" id="m15"><span class="mark-dot"></span><strong>15</strong><small>+1 ticket</small></div>
                 <div class="mark" id="m30"><span class="mark-dot"></span><strong>30</strong><small>10k credits</small></div>
@@ -348,7 +348,7 @@
               </div>
               <span class="pill" id="planProgressText">0 / 0 done</span>
             </div>
-            <div class="progress slim"><div class="progress-fill" id="planProgressFill"></div></div>
+            <div class="progress slim" role="progressbar" aria-label="Action plan checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="planProgressFill"></div></div>
             <div id="planStepsList" class="timeline"></div>
           </section>
 
@@ -548,7 +548,7 @@
               <h1 id="eventsHeading" class="page-title">Free events</h1>
               <p class="page-sub">Set each reward to <strong>Plan</strong> to count it, or <strong>Done</strong> if it is already in your inventory.</p>
             </div>
-            <span class="pill pill-soft">Dec 3 – Dec 30</span>
+            <span class="pill pill-soft">December 3 – December 30</span>
           </div>
 
           <section id="origEventsNotice" class="callout hidden">
@@ -573,7 +573,7 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Golden Egg exchange</h2>
-                  <p class="card-desc">Resets Thursday 10:00 AM PHT</p>
+                  <p class="card-desc">Resets Thursday 10:00 AM Philippine Time</p>
                 </div>
                 <div class="card-head-side">
                   <span class="pill" id="lblGoldenEgg"></span>
@@ -668,7 +668,7 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Weekly Supply resets</h2>
-                  <p class="card-desc">Reset every Wednesday at 10:00 AM PHT.</p>
+                  <p class="card-desc">Reset every Wednesday at 10:00 AM Philippine Time.</p>
                 </div>
                 <span class="pill" id="lblSupply"></span>
               </div>
@@ -774,7 +774,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- ================= COPY MODAL ================= -->
-  <div id="copyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+  <div id="copyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle" tabindex="-1">
     <div class="modal-card">
       <div class="modal-head">
         <div>
@@ -791,7 +791,7 @@
   </div>
 
   <!-- ================= SYNC MODAL ================= -->
-  <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" tabindex="-1">
     <div class="modal-card modal-card-wide">
       <div class="modal-head">
         <div>
@@ -848,6 +848,6 @@
     <div class="noscript">This planner needs JavaScript to calculate your pulls.</div>
   </noscript>
 
-  <script src="./app.js?v=36" defer></script>
+  <script src="./app.js?v=38" defer></script>
 </body>
 </html>

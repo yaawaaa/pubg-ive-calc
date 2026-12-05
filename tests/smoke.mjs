@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
+import { chromium } from "playwright";
+
+const appJs = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const workerJs = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+
+// Validate JS syntax before launching Chromium.
+new Script(appJs, { filename: "app.js" });
+new Script(workerJs, { filename: "sw.js" });
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ serviceWorkers: "block" });
+await context.addInitScript(() => {
+  if (!sessionStorage.getItem("__smoke_initialized")) {
+    localStorage.clear();
+    sessionStorage.setItem("__smoke_initialized", "1");
+  }
+});
+
+const page = await context.newPage();
+const pageErrors = [];
+const consoleErrors = [];
+const failedRequests = [];
+page.on("pageerror", (err) => pageErrors.push(err.message));
+page.on("console", (msg) => {
+  if (msg.type() === "error") consoleErrors.push(msg.text());
+});
+page.on("requestfailed", (req) => {
+  // Ignore external font/image CDN blocks in sandboxed CI if any; check same-origin strictly.
+  if (req.url().startsWith("http://127.0.0.1:4173/")) {
+    failedRequests.push(`${req.url()}: ${req.failure()?.errorText}`);
+  }
+});
+
+try {
+  const res = await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  assert.equal(res?.status(), 200, "Index page must return HTTP 200");
+  assert.match(await page.title(), /SUPPLY BAY/i);
+  assert.equal(await page.locator("#sumPulls").textContent(), "0");
+  assert.equal(await page.locator(".track-rail").getAttribute("aria-valuenow"), "0");
+
+  // Theme toggle dark <-> light and persists on reload.
+  await page.locator("#themeToggle").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await page.locator("#themeToggle").click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+
+  // Keyboard arrow switches banner tabs cleanly; Original IVE shows banner-specific labels.
+  await page.locator("[data-tab='stats']").first().click();
+  await page.locator("#btnBannerSquad").focus();
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await page.locator("#btnBannerOrig").getAttribute("aria-selected"), "true");
+  for (const [id, expected] of [
+    ["lbl_invTickets", "Original IVE tickets in inventory"],
+    ["lbl_openedPulls", "Original IVE pulls already opened"],
+    ["lbl_ownedTokens", "Original IVE tokens owned"],
+    ["lbl_bpBought", "Original IVE Store BP bought"]
+  ]) {
+    assert.equal((await page.locator(`#${id}`).textContent()).trim(), expected, `Mismatch for ${id}`);
+  }
+  assert.equal(await page.locator("#row_bpToPlan").isVisible(), true);
+  assert.equal(await page.locator("#origSharedHint").isVisible(), true);
+  assert.equal(await page.locator("#squadOnlyStatsWrap").isVisible(), false);
+
+  // Inventory numeric edit updates total pulls and persists across reload.
+  await page.locator("#num_invTickets").fill("4");
+  await page.locator("#num_invTickets").dispatchEvent("input");
+  assert.equal(await page.locator("#sumPulls").textContent(), "4");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("#sumPulls").textContent(), "4");
+
+  // Reset confirmation returns both banners to 0 / 85.
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#btnReset").click();
+  assert.equal(await page.locator("#sumPulls").textContent(), "0");
+
+  // Test Pre-Dec 16 G-Coin reservation: Golden Egg W1+W2 (800) + Add Drops (500) + Nov Comp (1000) + 2 items (2000) = 4,300.
+  await page.locator("#btnBannerSquad").click();
+  await page.locator("[data-tab='events']").first().click();
+  await page.locator("#todo_egg_0 [data-val='plan']").click();
+  await page.locator("#todo_egg_1 [data-val='plan']").click();
+  await page.locator("#todo_one_drops [data-val='plan']").click();
+  await page.locator("[data-tab='stats']").first().click();
+  await page.locator("[data-opt='novIveCargoComp'][data-val='plan']").click();
+  await page.locator("#num_novIveUniqueItems").fill("2");
+  await page.locator("#num_novIveUniqueItems").dispatchEvent("input");
+
+  // Original IVE Step 4 = Plan spends 3,750 -> reserves it out of THE SQUAD; Bought = 0 reserved.
+  await page.locator("#btnBannerOrig").click();
+  assert.match(await page.locator("#origPoolBannerNote").textContent(), /4,300 G-Coin/);
+  await page.locator("[data-step='step4'][data-val='plan']").click();
+  assert.equal(await page.locator("#sumGCoin").textContent(), "550");
+  await page.locator("#btnBannerSquad").click();
+  assert.match(await page.locator("#gcoinWindowNote").textContent(), /3,750/);
+  await page.locator("#btnBannerOrig").click();
+  await page.locator("[data-step='step4'][data-val='bought']").click();
+  await page.locator("#btnBannerSquad").click();
+  assert.doesNotMatch(await page.locator("#gcoinWindowNote").textContent(), /reserved for Original IVE/);
+
+  // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
+  await page.locator("#btnSync").click();
+  assert.equal(await page.locator("#syncModal").evaluate((el) => !el.classList.contains("hidden")), true);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#syncModal").evaluate((el) => el.classList.contains("hidden")), true);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "btnSync");
+
+  // News panel renders items and AI briefing.
+  await page.locator("[data-tab='news']").first().click();
+  assert.ok((await page.locator("#newsList .news-item").count()) >= 1, "Expected rendered news items");
+  assert.equal(await page.locator("#newsBrief").isHidden(), false, "Expected seeded AI news briefing");
+
+  // Clean reset at end + responsive overflow check across 320px..1440px.
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#btnReset").click();
+  await page.locator("[data-tab='overview']").first().click();
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflow, false, `Horizontal overflow detected at ${width}px`);
+  }
+
+  assert.deepEqual(pageErrors, [], `Uncaught page errors: ${pageErrors.join("; ")}`);
+  assert.deepEqual(consoleErrors, [], `Console errors: ${consoleErrors.join("; ")}`);
+  assert.deepEqual(failedRequests, [], `Same-origin request failures: ${failedRequests.join("; ")}`);
+  console.log("All SUPPLY BAY smoke tests passed.");
+} finally {
+  await browser.close();
+}

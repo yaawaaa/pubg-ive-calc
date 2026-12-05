@@ -1025,7 +1025,9 @@ function updateAll(markDirty = true) {
     ringFill.style.opacity = pct > 0 ? "1" : "0";
   }
   document.querySelector(".hero")?.classList.toggle("is-complete", res.totalPulls >= 85);
-  document.getElementById("milestoneFill").style.width = `${pct}%`;
+  const mFill = document.getElementById("milestoneFill");
+  mFill.style.width = `${pct}%`;
+  if (mFill.parentElement) mFill.parentElement.setAttribute("aria-valuenow", String(Math.min(85, res.totalPulls)));
   document.getElementById("milestonePct").textContent = `${res.totalPulls} / 85`;
   [15, 30, 55, 85].forEach((m) => {
     document.getElementById(`m${m}`).classList.toggle("is-hit", res.totalPulls >= m);
@@ -1287,7 +1289,10 @@ function updatePlanProgress() {
   const pct = total ? Math.round((done / total) * 100) : 0;
   const fill = document.getElementById("planProgressFill");
   const label = document.getElementById("planProgressText");
-  if (fill) fill.style.width = `${pct}%`;
+  if (fill) {
+    fill.style.width = `${pct}%`;
+    if (fill.parentElement) fill.parentElement.setAttribute("aria-valuenow", String(pct));
+  }
   if (label) label.textContent = `${done} / ${total} done`;
 }
 
@@ -1408,7 +1413,9 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
 }
 
-async function copyProgress() {
+let lastModalTrigger = null;
+
+async function copyProgress(triggerEl = null) {
   const text = buildProgressSummary();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
@@ -1417,11 +1424,28 @@ async function copyProgress() {
       return;
     } catch {}
   }
+  lastModalTrigger = triggerEl || document.activeElement;
   const ta = document.getElementById("copyTextArea");
   ta.value = text;
   document.getElementById("copyModal").classList.remove("hidden");
   ta.focus();
   ta.select();
+}
+
+function closeCopyModal() {
+  const modal = document.getElementById("copyModal");
+  if (!modal || modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  if (lastModalTrigger && typeof lastModalTrigger.focus === "function") lastModalTrigger.focus();
+  lastModalTrigger = null;
+}
+
+function closeSyncModal() {
+  const modal = document.getElementById("syncModal");
+  if (!modal || modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  if (lastModalTrigger && typeof lastModalTrigger.focus === "function") lastModalTrigger.focus();
+  lastModalTrigger = null;
 }
 
 /* ------------------------------------------------------------
@@ -1690,7 +1714,8 @@ function scheduleCloudPush() {
   syncPushTimer = setTimeout(() => { pushToGist(true); }, 1200);
 }
 
-function openSyncModal() {
+function openSyncModal(triggerEl = null) {
+  lastModalTrigger = triggerEl || document.activeElement;
   document.getElementById("syncOutPreview").value = getSyncUrl();
   document.getElementById("syncInInput").value = "";
   document.getElementById("gistTokenInput").value = gistCfg.token || "";
@@ -1699,6 +1724,7 @@ function openSyncModal() {
     gistCfg.token ? "badge badge-ok" : "badge"
   );
   document.getElementById("syncModal").classList.remove("hidden");
+  document.getElementById("gistTokenInput").focus();
 }
 
 async function copyTextSafe(text, msg) {
@@ -2342,14 +2368,12 @@ async function fetchNewsSummary() {
    Event wiring
    ------------------------------------------------------------ */
 
-document.getElementById("btnCopy").addEventListener("click", copyProgress);
-document.getElementById("btnCopySide").addEventListener("click", copyProgress);
+document.getElementById("btnCopy").addEventListener("click", (e) => copyProgress(e.currentTarget));
+document.getElementById("btnCopySide").addEventListener("click", (e) => copyProgress(e.currentTarget));
 
-document.getElementById("closeCopyModal").addEventListener("click", () => {
-  document.getElementById("copyModal").classList.add("hidden");
-});
+document.getElementById("closeCopyModal").addEventListener("click", closeCopyModal);
 document.getElementById("copyModal").addEventListener("click", (e) => {
-  if (e.target.id === "copyModal") document.getElementById("copyModal").classList.add("hidden");
+  if (e.target.id === "copyModal") closeCopyModal();
 });
 document.getElementById("modalCopyBtn").addEventListener("click", () => {
   const ta = document.getElementById("copyTextArea");
@@ -2358,7 +2382,7 @@ document.getElementById("modalCopyBtn").addEventListener("click", () => {
   ta.setSelectionRange(0, ta.value.length);
   try {
     if (document.execCommand("copy")) {
-      document.getElementById("copyModal").classList.add("hidden");
+      closeCopyModal();
       showToast("Progress copied to clipboard!");
       return;
     }
@@ -2367,6 +2391,7 @@ document.getElementById("modalCopyBtn").addEventListener("click", () => {
 });
 
 function resetAll() {
+  if (!confirm("Reset all entered inventory stats, wallets, Step-Up choices, and event checklists back to 0?")) return;
   state = structuredClone(DEFAULT_STATE);
   buildControls();
   renderTimeline();
@@ -2381,6 +2406,14 @@ document.querySelectorAll(".banner-btn").forEach((b) => {
   b.addEventListener("click", () => {
     state.activeBanner = b.dataset.banner === "orig" ? "orig" : "squad";
     updateAll();
+  });
+  b.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const next = b.dataset.banner === "orig" ? "squad" : "orig";
+    state.activeBanner = next;
+    updateAll();
+    document.querySelector(`.banner-btn[data-banner="${next}"]`)?.focus();
   });
 });
 
@@ -2517,13 +2550,16 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   applyTheme(current === "light" ? "dark" : "light");
 });
 
-document.getElementById("btnSync").addEventListener("click", openSyncModal);
-document.getElementById("btnSyncSide").addEventListener("click", openSyncModal);
-document.getElementById("closeSyncModal").addEventListener("click", () => {
-  document.getElementById("syncModal").classList.add("hidden");
-});
+document.getElementById("btnSync").addEventListener("click", (e) => openSyncModal(e.currentTarget));
+document.getElementById("btnSyncSide").addEventListener("click", (e) => openSyncModal(e.currentTarget));
+document.getElementById("closeSyncModal").addEventListener("click", closeSyncModal);
 document.getElementById("syncModal").addEventListener("click", (e) => {
-  if (e.target.id === "syncModal") document.getElementById("syncModal").classList.add("hidden");
+  if (e.target.id === "syncModal") closeSyncModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  closeSyncModal();
+  closeCopyModal();
 });
 
 document.getElementById("btnGistConnect").addEventListener("click", async () => {
@@ -2577,7 +2613,7 @@ document.getElementById("btnLoadSync").addEventListener("click", () => {
     buildControls();
     renderTimeline();
     updateAll();
-    document.getElementById("syncModal").classList.add("hidden");
+    closeSyncModal();
     showToast("Progress synced!");
   } catch {
     showToast("Invalid sync link or code");
