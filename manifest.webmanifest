@@ -1,10 +1,12 @@
 {
-  "name": "PUBG THE SQUAD (IVE) Pull Calculator",
-  "short_name": "IVE Calc",
+  "name": "SUPPLY BAY — PUBG × IVE Pull Planner",
+  "short_name": "SUPPLY BAY",
+  "description": "Track tickets, BP, G-Coin, tokens and milestone rewards across Original IVE and THE SQUAD.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#2563eb",
+  "background_color": "#06060a",
+  "theme_color": "#06060a",
   "icons": [
     {
       "src": "./ive-icon-192.png",
