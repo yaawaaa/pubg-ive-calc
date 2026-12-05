@@ -2746,8 +2746,10 @@ textarea:focus {
   .week-grid { grid-template-columns: 1fr; }
 
   .todo-row { flex-direction: column; align-items: stretch; gap: 9px; }
-  .todo-right { justify-content: space-between; }
-  .todo-reward { text-align: left; }
+  .todo-right { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .todo-reward { text-align: left; white-space: normal; }
+  .todo-seg { width: 100%; }
+  .todo-seg button { flex: 1; }
 
   .event-toolbar { flex-direction: column; align-items: stretch; }
 

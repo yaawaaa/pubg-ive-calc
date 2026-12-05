@@ -53,4 +53,29 @@ python -m http.server 8765 --bind 127.0.0.1
 # open http://localhost:8765/index.html
 ```
 
+## Modeling assumptions
+
+The calculator is a planner, not a guarantee of in-game RNG. A few deliberate
+simplifications:
+
+- **G-Coin is treated as one pool.** Step-Up packs and direct draws are costed
+  together, even though rewards arrive on different dates. The G-Coin timing
+  notes spell out the intended claim order (mid-December vs late December).
+- **Expired limited-time G-Coin is excluded** from projections and flagged in
+  the G-Coin panel; permanent G-Coin is always counted.
+- **The 50-ticket Store BP cap is applied per banner**, since each Supply Bay
+  has its own limit. Purchases made for one banner still consume shared BP.
+- **"Plan" counts an unclaimed reward; "Done" means it is already in your
+  inventory** and is therefore not added to the projection. Enter owned
+  tickets/tokens/BP/G-Coin in My Inventory.
+- **A Step-Up pack marked "Bought" is assumed to already be in your inventory**;
+  plan packs you still intend to buy.
+- **Free event rewards are not auto-expired.** Set finished or missed events
+  back to To do so they no longer count.
+- **Golden Egg weeks bundle the 400 G-Coin and 5,000 BP exchange items**
+  (500 eggs per week). Optional sets cost 300 eggs each; chests/polymers 100 each.
+- **Christmas Dinner! is modeled at +500 G-Coin** (200 at 10 spins + 300 at 20).
+- **Step-Up packs are independently selectable.** If the in-game store enforces
+  sequential unlocks, only the combinations it allows are actually possible.
+
 > Unofficial fan tool. Not affiliated with PUBG, KRAFTON, or IVE.

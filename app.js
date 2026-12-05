@@ -172,7 +172,7 @@ const ACTION_PLAN_STEPS = [
   { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 G-Coin", tag: "+400 G-Coin (15-Day Expiry)", detail: "Wait until December 22 or 23 to claim Golden Egg Week 3 (+400 G-Coin) so its 15-day timer remains active through January 6–7, 2027." },
   { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour PC window and survive 60 minutes total (spectating teammates counts) for +300 G-Coin and 100 Contraband Coupons." },
   { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Stage 2 — Late December Overlap & THE SQUAD Step-Up Packs", tag: "2,675 G-Coin Overlap (Step 2 + Step 3)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin, 15-day) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin, 7-day). Before December 30 at 8:00 AM: if buying Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin), buy it now and combine your rolled-over G-Coin to purchase THE SQUAD Step 1, Step 2 (800), and Step 3 (1,875) before 7-day timers expire." },
-  { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim An Yujin at 85 Pulls", tag: "Final Cutoff!", detail: "Convert remaining BP into 10,000 BP Cargo Tickets (50 Store limit), trade tokens (200 = 1 ticket, or save 750 Emote / 500 Gear / 2,000 Member Set), open Supply Bay before January 6 at 8:00 AM, and spend leftover Special Crafting tokens before January 11 at 8:00 AM." }
+  { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim An Yujin at 85 Pulls", tag: "Final Cutoff!", detail: "Convert remaining BP into 10,000 BP Cargo Tickets (50 Store limit), trade tokens (200 = 1 ticket, or save 750 Emote / 500 Gear / 2,000 Member Set), open Supply Bay before January 6 at 8:00 AM, and spend leftover Special Crafting tokens before January 11 at 8:00 AM." }
 ];
 
 /* ------------------------------------------------------------
@@ -259,7 +259,7 @@ function makeSliderRow({ key, label, min, max, step = 1, hint = "", editable = f
   wrap.className = "control";
   wrap.id = `row_${key}`;
   const readout = editable
-    ? `<input id="num_${key}" type="number" inputmode="numeric" min="${min}" step="1" class="step-input" />`
+    ? `<input id="num_${key}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" class="step-input" />`
     : `<span id="val_${key}" class="step-val"></span>`;
   wrap.innerHTML = `
     <div class="control-head">
@@ -408,7 +408,7 @@ function buildControls() {
   /* --- G-Coin draw mode --- */
   const gWrap = document.getElementById("customGCoinDrawWrap");
   gWrap.innerHTML = "";
-  gWrap.appendChild(makeSliderRow({ key: "customGCoinDraws", label: "Single draws to buy", min: 0, max: 50, editable: true, hint: "(250 G-Coin each)" }));
+  gWrap.appendChild(makeSliderRow({ key: "customGCoinDraws", label: "Single draws to buy", min: 0, max: 200, editable: true, hint: "(250 G-Coin each)" }));
 
   /* --- Golden Egg tracker --- */
   const eggBalBox = document.getElementById("eggBalanceControl");
@@ -561,12 +561,16 @@ function calculateBanner(bannerKey) {
 
   const lateDecGCoin = isSquad ? (eggLateGCoin + xmasGCoinDone + heatwaveGCoin) : 0;
   const exp = state.limitedGCoinExpiry || "2026-12-18";
-  const limitedBucket = state.limitedGCoin > 0
+  const limitedRaw = Math.max(0, Number(state.limitedGCoin) || 0);
+  const eventDay = new Date(Date.now() - 2 * 3600 * 1000).toISOString().slice(0, 10);
+  const limitedExpired = limitedRaw > 0 && exp < eventDay;
+  const limitedGCoinUsable = limitedExpired ? 0 : limitedRaw;
+  const limitedBucket = limitedGCoinUsable > 0
     ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
-    : "none";
-  const preDec16Pool = state.currentGCoin + state.limitedGCoin + eggMidGCoin + addDropsGCoin + compGCoin + (pgcPlanned ? 400 : 0);
+    : (limitedExpired ? "expired" : "none");
+  const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + (pgcPlanned ? 400 : 0);
   const rawAvailableGCoin = isSquad
-    ? (state.currentGCoin + state.limitedGCoin + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
+    ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
     : (preDec16Pool + customGCoin);
   const availableGCoin = Math.max(0, rawAvailableGCoin - origGCoinReserved);
 
@@ -668,7 +672,7 @@ function calculateBanner(bannerKey) {
   return {
     bannerKey, openedPulls: b.openedPulls,
     totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
-    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket,
+    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compGCoin, limitedBucket, limitedGCoinUsable,
     activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
     renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, customBp, customGCoin,
     remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
@@ -904,8 +908,8 @@ function updateAll(markDirty = true) {
 
   const passGCoinNow = res.passGCoin;
   const extraGNow = res.customGCoin;
-  const midLimited = res.limitedBucket === "mid" ? state.limitedGCoin : 0;
-  const lateLimited = res.limitedBucket === "late" ? state.limitedGCoin : 0;
+  const midLimited = res.limitedBucket === "mid" ? res.limitedGCoinUsable : 0;
+  const lateLimited = res.limitedBucket === "late" ? res.limitedGCoinUsable : 0;
   const midExpiringEarlyPool = res.eggWeek1GCoin + res.addDropsGCoin + res.compGCoin + midLimited;
   const earlyAndMidCombined = midExpiringEarlyPool + res.eggWeek2GCoin;
   const midPoolTotal = earlyAndMidCombined;
@@ -938,7 +942,9 @@ function updateAll(markDirty = true) {
   const expDateLabel = formatFullDate(state.limitedGCoinExpiry);
   let limitedWarningHtml = "";
   if (state.limitedGCoin > 0) {
-    if (res.limitedBucket === "early") {
+    if (res.limitedBucket === "expired") {
+      limitedWarningHtml = `<div class="plan-note"><strong class="text-err">Limited-time G-Coin expired:</strong> your ${fmt(state.limitedGCoin)} limited-time G-Coin expired on <strong>${expDateLabel}</strong> and is no longer counted in these projections. Update the expiry date, or set the amount to 0 if this is stale data.</div>`;
+    } else if (res.limitedBucket === "early") {
       limitedWarningHtml = `<div class="plan-note"><strong class="text-err">Limited-time G-Coin warning:</strong> your ${fmt(state.limitedGCoin)} limited-time G-Coin expires on <strong>${expDateLabel}</strong> (before Golden Egg Week 2 opens on December 10). Spend it on single draws (250 G-Coin each) or Original IVE before it expires.</div>`;
     } else if (res.limitedBucket === "mid") {
       limitedWarningHtml = `<div class="plan-note"><strong class="text-warn">Limited-time G-Coin note:</strong> your ${fmt(state.limitedGCoin)} limited-time G-Coin expires on <strong>${expDateLabel}</strong>. Use it before December 16 toward Original IVE Step 4 or THE SQUAD Step 2.</div>`;
@@ -1043,7 +1049,7 @@ function updateAll(markDirty = true) {
   const sideGcoin = document.getElementById("sideGcoin");
   const sidePulls = document.getElementById("sidePulls");
   if (sideBp) sideBp.textContent = fmt(state.currentBp);
-  if (sideGcoin) sideGcoin.textContent = fmt(state.currentGCoin + state.limitedGCoin);
+  if (sideGcoin) sideGcoin.textContent = fmt(state.currentGCoin + res.limitedGCoinUsable);
   if (sidePulls) sidePulls.innerHTML = `${res.totalPulls}<span class="muted"> / 85</span>`;
 
   /* --- pull source breakdown --- */
@@ -1206,10 +1212,17 @@ function renderNextActions(res) {
     .filter((e) => new Date(e.end).getTime() > Date.now())
     .sort((a, b) => new Date(a.end) - new Date(b.end))[0];
   if (nextEvent) {
-    const days = Math.max(0, Math.ceil((new Date(nextEvent.end).getTime() - Date.now()) / 86400000));
+    const nowMs = Date.now();
+    const startMs = new Date(nextEvent.start).getTime();
+    const endMs = new Date(nextEvent.end).getTime();
+    const upcoming = nowMs < startMs;
+    const days = Math.max(0, Math.ceil(((upcoming ? startMs : endMs) - nowMs) / 86400000));
+    const when = days === 0
+      ? (upcoming ? "starts today" : "ends today")
+      : `${upcoming ? "starts" : "ends"} in ${days} day${days === 1 ? "" : "s"}`;
     items.push({
       kind: "calendar",
-      title: `${nextEvent.title} ${days === 0 ? "ends today" : `ends in ${days} day${days === 1 ? "" : "s"}`}`,
+      title: `${nextEvent.title} ${when}`,
       sub: nextEvent.date,
       go: "plan",
       cta: "Timeline"
@@ -1371,10 +1384,13 @@ function buildProgressSummary() {
   ].join(", ");
   const doneN = ALL_FREE_TODOS.filter((x) => isDone(x.id)).length;
   const planN = ALL_FREE_TODOS.filter((x) => isPlanTask(x.id)).length;
+  const limitedLabel = state.limitedGCoin > 0 && rSquad.limitedGCoinUsable === 0
+    ? "expired, excluded from projections"
+    : `expires ${state.limitedGCoinExpiry}`;
 
   return [
     "PUBG PC — IVE Supply Bay Progress",
-    `• Account wallet: ${fmt(state.currentBp)} BP | ${fmt(state.currentGCoin)} permanent + ${fmt(state.limitedGCoin)} limited G-Coin (expires ${state.limitedGCoinExpiry})`,
+    `• Account wallet: ${fmt(state.currentBp)} BP | ${fmt(state.currentGCoin)} permanent + ${fmt(state.limitedGCoin)} limited G-Coin (${limitedLabel})`,
     `• Original IVE: ${rOrig.totalPulls} / 85 (${o.openedPulls} opened + ${rOrig.ticketsToOpen} projected) | ${o.invTickets} tickets | ${o.ownedTokens} tokens | ${rOrig.totalBpUsedCap}/50 Store BP | Reserved G-Coin: ${rOrig.totalGCoinSpent}`,
     `• THE SQUAD (IVE): ${rSquad.totalPulls} / 85 (${s.openedPulls} opened + ${rSquad.ticketsToOpen} projected, +${rSquad.milestoneBonus} milestone) | ${s.invTickets} tickets | ${s.ownedTokens} tokens | ${rSquad.totalBpUsedCap}/50 Store BP | G-Coin left: ${rSquad.gCoinRemaining}`,
     `• THE SQUAD Step-Ups: ${activeSteps} | Passes: ${passes} | Tokens left: ${rSquad.totalTokensAfterTrade}`,
@@ -1800,7 +1816,7 @@ document.querySelectorAll(".gmode-btn").forEach((b) => {
     const cur = active();
     cur.gcoinDrawMode = b.dataset.gmode;
     if (cur.gcoinDrawMode === "custom" && cur.customGCoinDraws === 0) {
-      cur.customGCoinDraws = calculate().maxSingleDraws;
+      cur.customGCoinDraws = Math.min(200, calculate().maxSingleDraws);
     }
     updateAll();
   });
