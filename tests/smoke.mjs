@@ -25,14 +25,27 @@ const consoleErrors = [];
 const failedRequests = [];
 page.on("pageerror", (err) => pageErrors.push(err.message));
 page.on("console", (msg) => {
-  if (msg.type() === "error") consoleErrors.push(msg.text());
+  if (msg.type() !== "error") return;
+  const text = msg.text();
+  const url = msg.location()?.url || "";
+  // Third-party news thumbnails or fonts may 403/fail in isolated CI runners; keep same-origin & script errors strict.
+  if (url && !url.startsWith("http://127.0.0.1:4173/")) return;
+  consoleErrors.push(text);
 });
 page.on("requestfailed", (req) => {
-  // Ignore external font/image CDN blocks in sandboxed CI if any; check same-origin strictly.
   if (req.url().startsWith("http://127.0.0.1:4173/")) {
     failedRequests.push(`${req.url()}: ${req.failure()?.errorText}`);
   }
 });
+
+async function openTab(tab) {
+  await page.locator(`.sidebar [data-tab='${tab}']`).click();
+}
+
+async function switchBanner(banner) {
+  await openTab("overview");
+  await page.locator(banner === "orig" ? "#btnBannerOrig" : "#btnBannerSquad").click();
+}
 
 try {
   const res = await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
@@ -49,11 +62,13 @@ try {
   await page.locator("#themeToggle").click();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
 
-  // Keyboard arrow switches banner tabs cleanly; Original IVE shows banner-specific labels.
-  await page.locator("[data-tab='stats']").first().click();
+  // Keyboard arrow on Dashboard switches banner tabs cleanly; Original IVE shows banner-specific labels.
+  await openTab("overview");
   await page.locator("#btnBannerSquad").focus();
   await page.keyboard.press("ArrowLeft");
   assert.equal(await page.locator("#btnBannerOrig").getAttribute("aria-selected"), "true");
+
+  await openTab("stats");
   for (const [id, expected] of [
     ["lbl_invTickets", "Original IVE tickets in inventory"],
     ["lbl_openedPulls", "Original IVE pulls already opened"],
@@ -79,26 +94,31 @@ try {
   assert.equal(await page.locator("#sumPulls").textContent(), "0");
 
   // Test Pre-Dec 16 G-Coin reservation: Golden Egg W1+W2 (800) + Add Drops (500) + Nov Comp (1000) + 2 items (2000) = 4,300.
-  await page.locator("#btnBannerSquad").click();
-  await page.locator("[data-tab='events']").first().click();
+  await switchBanner("squad");
+  await openTab("events");
   await page.locator("#todo_egg_0 [data-val='plan']").click();
   await page.locator("#todo_egg_1 [data-val='plan']").click();
   await page.locator("#todo_one_drops [data-val='plan']").click();
-  await page.locator("[data-tab='stats']").first().click();
+  await openTab("stats");
   await page.locator("[data-opt='novIveCargoComp'][data-val='plan']").click();
   await page.locator("#num_novIveUniqueItems").fill("2");
   await page.locator("#num_novIveUniqueItems").dispatchEvent("input");
 
   // Original IVE Step 4 = Plan spends 3,750 -> reserves it out of THE SQUAD; Bought = 0 reserved.
-  await page.locator("#btnBannerOrig").click();
+  await switchBanner("orig");
+  await openTab("stats");
   assert.match(await page.locator("#origPoolBannerNote").textContent(), /4,300 G-Coin/);
   await page.locator("[data-step='step4'][data-val='plan']").click();
   assert.equal(await page.locator("#sumGCoin").textContent(), "550");
-  await page.locator("#btnBannerSquad").click();
+
+  await switchBanner("squad");
   assert.match(await page.locator("#gcoinWindowNote").textContent(), /3,750/);
-  await page.locator("#btnBannerOrig").click();
+
+  await switchBanner("orig");
+  await openTab("stats");
   await page.locator("[data-step='step4'][data-val='bought']").click();
-  await page.locator("#btnBannerSquad").click();
+
+  await switchBanner("squad");
   assert.doesNotMatch(await page.locator("#gcoinWindowNote").textContent(), /reserved for Original IVE/);
 
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
@@ -109,14 +129,14 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement?.id), "btnSync");
 
   // News panel renders items and AI briefing.
-  await page.locator("[data-tab='news']").first().click();
+  await openTab("news");
   assert.ok((await page.locator("#newsList .news-item").count()) >= 1, "Expected rendered news items");
   assert.equal(await page.locator("#newsBrief").isHidden(), false, "Expected seeded AI news briefing");
 
-  // Clean reset at end + responsive overflow check across 320px..1440px.
+  // Clean reset at end + responsive overflow check across 320px..1280px.
   page.once("dialog", (d) => d.accept());
   await page.locator("#btnReset").click();
-  await page.locator("[data-tab='overview']").first().click();
+  await openTab("overview");
   for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width, height });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
