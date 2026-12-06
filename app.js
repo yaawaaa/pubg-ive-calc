@@ -1309,16 +1309,71 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
     badge.className = "pill pill-soft";
   }
 
-  const origGLine = resOrig.totalGCoinSpent === 0
-    ? `<strong>Pre-December 16 G-Coin:</strong> <span class="mono">${fmt(resOrig.rawAvailableGCoin)} G-Coin</span> pool ready (0 planned here; carries to THE SQUAD).`
-    : (resOrig.gCoinDiff < 0
-      ? `<strong>Pre-December 16 G-Coin:</strong> <span class="text-err">short ${fmt(Math.abs(resOrig.gCoinDiff))} G-Coin</span> (${fmt(resOrig.rawAvailableGCoin)} available vs ${fmt(resOrig.totalGCoinSpent)} planned — December 14 Fantasy can cover 100–300+).`
-      : `<strong>Pre-December 16 G-Coin:</strong> <span class="text-ok">covered</span> (${fmt(resOrig.gCoinRemaining)} carries forward to THE SQUAD).`);
-
   const reward2Current = Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
-  const origRebateLine = resOrig.totalPulls >= 85
-    ? `<strong>December 22 Rebate:</strong> Unlocking a new Original IVE member item before Dec 16/21 raises Reward 2 from <span class="mono">${fmt(reward2Current)}</span> to <span class="mono">${fmt(reward2Current + 1000)}</span> 5-year Bonus G-Coin.`
-    : `<strong>Tokens:</strong> <span class="mono">${fmt(resOrig.totalTokensAfterTrade)}</span> left (${resOrig.totalTokensAfterTrade >= 750 ? "Emote Set ready" : `${Math.max(0, 85 - resOrig.totalPulls)} pulls left for 85 guarantee`}).`;
+  const origLedgerLines = [];
+  if (state.currentGCoin > 0) {
+    origLedgerLines.push(`${fmt(state.currentGCoin)} (in wallet now — permanent)`);
+  }
+  if (resOrig.limitedBucket !== "none" && resOrig.limitedBucket !== "expired" && resOrig.limitedGCoinUsable > 0) {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}${fmt(resOrig.limitedGCoinUsable)} (limited-time — expires ${formatFullDate(state.limitedGCoinExpiry)})`);
+  }
+  if (state.passPgc === "plan") {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}400 (PGC $3.99 Pass — 100 Free + 300 Premium)`);
+  }
+  if (state.novIveCargoComp === "plan") {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}1,000 (November Reward 1 — December 9)`);
+  }
+  if (isPlanTask("one_drops")) {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}500 (Additional Drops — December 9 to 16)`);
+  }
+  if (isPlanTask("egg_0")) {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}400 (Golden Egg Week 1 — before December 10, 9:59 AM)`);
+  }
+  if (isPlanTask("egg_1")) {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}400 (Golden Egg Week 2 — December 10, 10:00 AM)`);
+  }
+  if (resOrig.customGCoin > 0) {
+    origLedgerLines.push(`${origLedgerLines.length ? "+ " : ""}${fmt(resOrig.customGCoin)} (custom / extra G-Coin)`);
+  }
+  if (!origLedgerLines.length) {
+    origLedgerLines.push("0 (no pre-December 16 G-Coin entered or planned yet)");
+  }
+
+  let origTotalExpr = `= ${fmt(resOrig.rawAvailableGCoin)} G-Coin total`;
+  if (resOrig.totalGCoinSpent > 0) {
+    origTotalExpr = resOrig.gCoinDiff < 0
+      ? `= ${fmt(resOrig.rawAvailableGCoin)} G-Coin total → ${fmt(resOrig.totalGCoinSpent)} − ${fmt(resOrig.rawAvailableGCoin)} = ${fmt(Math.abs(resOrig.gCoinDiff))} G-Coin needed`
+      : `= ${fmt(resOrig.rawAvailableGCoin)} G-Coin total → ${fmt(resOrig.rawAvailableGCoin)} − ${fmt(resOrig.totalGCoinSpent)} = ${fmt(resOrig.gCoinRemaining)} left for THE SQUAD`;
+  } else {
+    origTotalExpr = resOrig.rawAvailableGCoin >= 3750
+      ? `= ${fmt(resOrig.rawAvailableGCoin)} G-Coin total → ${fmt(resOrig.rawAvailableGCoin - 3750)} left if planning Step 4 (3,750)`
+      : `= ${fmt(resOrig.rawAvailableGCoin)} G-Coin total → ${fmt(3750 - resOrig.rawAvailableGCoin)} short of Step 4 (3,750)`;
+  }
+
+  const origShort = Math.abs(Math.min(0, resOrig.gCoinDiff));
+  let bestMoveTitle = "Best Move Right Now";
+  let bestMoveIntro = "";
+  const bestMoveBullets = [];
+  if (resOrig.totalPulls >= 85 && origShort > 0) {
+    const lowAfter = Math.max(0, origShort - 300);
+    const highAfter = Math.max(0, origShort - 100);
+    bestMoveIntro = "Wait until December 14 (after 10:00 AM Philippine Time) to claim PUBG Fantasy: PGC 2026 rewards first (lock Finals rosters on December 11–13):";
+    bestMoveBullets.push(`Every <strong>100–300 G-Coin</strong> from Fantasy drops your <span class="mono">${fmt(origShort)}</span> gap down to <span class="mono">${fmt(lowAfter)}–${fmt(highAfter)} G-Coin</span> before the <strong>December 16 (8:00 AM)</strong> cutoff.`);
+    if (state.passPgc === "plan") {
+      if (state.currentGCoin >= 100) {
+        bestMoveBullets.push(`<strong>PGC Free Track check:</strong> If your <span class="mono">${fmt(state.currentGCoin)}</span> wallet G-Coin already includes PGC's 100 Free Track, you need <span class="mono">${fmt(origShort + 100)}</span> before Fantasy (<span class="mono">${fmt(Math.max(0, origShort - 200))}–${fmt(origShort)}</span> after Fantasy).`);
+      }
+      bestMoveBullets.push("Once you buy the <strong>$3.99 PGC 2026 Pass</strong> and claim its rewards, update your Account Wallet and switch PGC Pass from <strong>Plan</strong> to <strong>Done</strong> so nothing is double-counted.");
+    }
+    bestMoveBullets.push(`Open all Original IVE tickets and spend Selection Tickets before <strong>December 16 (8:00 AM)</strong> — unlocking a new unique Member Set raises Reward 2 to <span class="mono">${fmt(reward2Current + 1000)}</span> Bonus G-Coin on <strong>December 22</strong>.`);
+  } else if (resOrig.totalPulls >= 85) {
+    bestMoveIntro = "Original IVE pulls and G-Coin are ready before December 16:";
+    bestMoveBullets.push(`Open all remaining Original IVE tickets and claim your <strong>85-pull Member Set Selection Ticket</strong> before <strong>December 16 (8:00 AM Philippine Time)</strong>.`);
+    bestMoveBullets.push(`Unlocking a new unique Member Set raises Reward 2 from <span class="mono">${fmt(reward2Current)}</span> to <span class="mono">${fmt(reward2Current + 1000)}</span> 5-year Bonus G-Coin on <strong>December 22</strong>.`);
+  } else {
+    bestMoveIntro = `Need ${85 - resOrig.totalPulls} more pulls to reach 85 on Original IVE:`;
+    bestMoveBullets.push("Plan remaining Step-Up Packs or raise Planned Original IVE BP Tickets before <strong>December 16 (8:00 AM Philippine Time)</strong>.");
+  }
 
   const squadPullGap = Math.max(0, 85 - resSquad.totalPulls);
   const squadBpLine = resSquad.totalPulls >= 85
@@ -1340,11 +1395,15 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
         <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (Dec 16)</span>
         <span class="pill ${origStatusOk ? "text-ok" : ""}">${resOrig.totalPulls} / 85</span>
       </div>
-      <ul class="advisor-list">
-        <li><strong>Pulls:</strong> <span class="mono">${resOrig.totalPulls} / 85</span> (${resOrig.totalPulls >= 85 ? '<span class="text-ok">Guarantee met</span>' : `${85 - resOrig.totalPulls} short`}) • <span class="mono">${fmt(resOrig.totalTokensAfterTrade)}</span> tokens left.</li>
-        <li>${origGLine}</li>
-        <li>${origRebateLine}</li>
-      </ul>
+      <div class="advisor-ledger">
+        ${origLedgerLines.map((line) => `<div class="advisor-ledger-row">${line}</div>`).join("")}
+        <div class="advisor-ledger-total ${resOrig.gCoinDiff < 0 ? "text-err" : "text-ok"}">${origTotalExpr}</div>
+      </div>
+      <div class="advisor-move">
+        <div class="advisor-move-title">${bestMoveTitle}</div>
+        <p class="advisor-move-intro">${bestMoveIntro}</p>
+        <ul class="advisor-list">${bestMoveBullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+      </div>
     </div>
     <div class="advisor-box">
       <div class="advisor-box-head">

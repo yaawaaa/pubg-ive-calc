@@ -135,9 +135,11 @@ try {
   assert.match(copySummary, /\[GOLDEN EGG WEB EVENT\]/);
   assert.match(copySummary, /\[ACTION PLAN CHECKLIST/);
 
-  // Live Strategy Advisor renders Stage 1 & Stage 2 cards and setup alerts on Dashboard.
+  // Live Strategy Advisor renders Stage 1 ledger + Best Move Right Now & Stage 2 cards on Dashboard.
   await openTab("overview");
   assert.equal(await page.locator("#advisorGrid .advisor-box").count(), 2);
+  assert.match(await page.locator("#advisorGrid .advisor-ledger").textContent(), /G-Coin total/);
+  assert.match(await page.locator("#advisorGrid .advisor-move").textContent(), /Best Move Right Now/);
   assert.ok((await page.locator("#advisorAlerts .advisor-alert").count()) >= 1);
 
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.

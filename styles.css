@@ -1368,6 +1368,46 @@ button.action-item:hover {
 
 .advisor-list strong { color: var(--ink); }
 
+.advisor-ledger {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.advisor-ledger-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-strong);
+  font-weight: 700;
+}
+
+.advisor-move {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.advisor-move-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.advisor-move-intro {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
 .advisor-alerts {
   margin-top: 12px;
   display: flex;
