@@ -135,10 +135,12 @@ try {
   assert.match(copySummary, /\[GOLDEN EGG WEB EVENT\]/);
   assert.doesNotMatch(copySummary, /\[ACTION PLAN CHECKLIST/);
 
-  // 4 focused tabs only (no Action plan tab); static plan card never mutates on toggles; Free events has zero strikethrough.
+  // 4 focused tabs only (no Action plan tab); static plan ledger & Best Move Right Now never mutate on toggles.
   await openTab("overview");
   assert.equal(await page.locator("[data-tab='plan']").count(), 0);
   assert.equal(await page.locator("#staticPlanGrid .advisor-box").count(), 2);
+  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /1,050 G-Coin needed/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Best Move Right Now/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
