@@ -1437,6 +1437,12 @@ button.action-item:hover {
 .advisor-alert.is-ok { border-left-color: var(--green); }
 .advisor-alert strong { color: var(--ink); }
 .advisor-alert .btn { flex-shrink: 0; }
+.advisor-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
 
 /* ---------- disclosure ---------- */
 .disclosure {
@@ -2273,12 +2279,38 @@ textarea:focus {
 
 .todo-row.is-done::before { background: var(--green); }
 
-.todo-row.is-done .todo-title {
+.todo-row.is-done .todo-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.todo-tier-badge {
+  padding: 2px 7px;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.todo-title {
   text-decoration: line-through;
 }
 
 .todo-info {
   min-width: 0;
+}
+
+.todo-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.todo-tier-badge {
+  padding: 2px 7px;
+  font-size: 9px;
+  line-height: 1.3;
 }
 
 .todo-title {

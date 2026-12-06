@@ -99,10 +99,10 @@ const TODO_FREE = {
     { id: "sup_4", title: "Weekly Supply (December 30)", sub: "Resets Wednesday 10:00 AM", bp: 23000, reward: "+23,000 BP" }
   ],
   onetime: [
-    { id: "one_born", title: "Born to SurvIVE", sub: "December 12 to December 24 (10:00 AM)", tickets: 1, reward: "+1 ticket" },
+    { id: "one_born", title: "Born to SurvIVE", sub: "December 12 to December 24 (10:00 AM)", tickets: 1, tier: "optional", tierNote: "Optional (2+ friends)", reward: "+1 ticket" },
     { id: "one_demo", title: "Demolition Veteran", sub: "December 2 to December 30 (10:00 AM)", bp: 5000, reward: "+5,000 BP" },
     { id: "one_drops", title: "Additional Drops (Enter Lobby)", sub: "December 9 to December 16 (10:00 AM)", gcoin: 500, bucket: "mid", reward: "+500 G-Coin (7-day)" },
-    { id: "one_heat", title: "Weekend Heatwave", sub: "December 25 (7:00 PM to 1:00 AM)", gcoin: 300, bucket: "late", reward: "+300 G-Coin (7-day)" },
+    { id: "one_heat", title: "Weekend Heatwave", sub: "December 25 (7:00 PM to 1:00 AM)", gcoin: 300, bucket: "late", tier: "optional", tierNote: "Optional (Dec 25, 7 PM–1 AM)", reward: "+300 G-Coin (7-day)" },
     { id: "one_xmas", title: "Christmas Dinner! (20 Spins)", sub: "December 24 to December 31 (10:00 AM)", gcoin: 500, bucket: "late", reward: "+500 G-Coin (7-day)" },
     { id: "one_vault", title: "Weapon Vault (10 Rookie Skins)", sub: "Event Center > Weapon Vault", bp: 30000, reward: "+30,000 BP" }
   ]
@@ -321,9 +321,16 @@ function buildTodoGroup(containerId, items) {
     const row = document.createElement("div");
     row.id = `todo_${item.id}`;
     row.className = "todo-row";
+    const isOptional = item.tier === "optional";
+    const badgeHtml = isOptional
+      ? `<span class="badge badge-warn todo-tier-badge">${item.tierNote || "Optional"}</span>`
+      : `<span class="badge badge-ok todo-tier-badge">Recommended</span>`;
     row.innerHTML = `
       <div class="todo-info">
-        <div class="todo-title">${item.title}</div>
+        <div class="todo-title-wrap">
+          <span class="todo-title">${item.title}</span>
+          ${badgeHtml}
+        </div>
         <div class="todo-sub">${item.sub}</div>
       </div>
       <div class="todo-right">
@@ -1422,12 +1429,28 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
   `;
 
   const alerts = [];
-  if (todoCount > 0 && (resSquad.remFreeTickets > 0 || resSquad.remFreeBp > 0 || resSquad.remFreeGCoin > 0)) {
+  const todoItems = ALL_FREE_TODOS.filter((item) => getTaskStatus(item.id) === "todo");
+  const recTodos = todoItems.filter((item) => item.tier !== "optional");
+  const optTodos = todoItems.filter((item) => item.tier === "optional");
+  if (recTodos.length > 0) {
+    const recTickets = recTodos.reduce((s, x) => s + (x.tickets || 0), 0);
+    const recBp = recTodos.reduce((s, x) => s + (x.bp || 0), 0);
+    const recGCoin = recTodos.reduce((s, x) => s + (x.gcoin || 0), 0);
     alerts.push({
       cls: "is-warn",
-      text: `<strong>${todoCount} Free Event${todoCount === 1 ? "" : "s"} on To Do:</strong> <span class="mono">+${resSquad.remFreeTickets} tickets</span>, <span class="mono">+${fmt(resSquad.remFreeBp)} BP</span>, <span class="mono">+${fmt(resSquad.remFreeGCoin)} G-Coin</span> not counted yet.`,
-      go: "events",
-      cta: "Open Free events"
+      text: `<strong>${recTodos.length} Recommended Free Event${recTodos.length === 1 ? "" : "s"} not planned:</strong> missing <span class="mono">+${recTickets} tickets</span>, <span class="mono">+${fmt(recBp)} BP</span>, and <span class="mono">+${fmt(recGCoin)} G-Coin</span>.`,
+      actions: [
+        { cls: "btn btn-primary btn-sm", attrs: 'data-action="plan-recommended"', label: "Plan recommended" },
+        { cls: "btn btn-ghost btn-sm", attrs: 'data-go="events"', label: "Review" }
+      ]
+    });
+  } else if (optTodos.length > 0) {
+    const optTickets = optTodos.reduce((s, x) => s + (x.tickets || 0), 0);
+    const optGCoin = optTodos.reduce((s, x) => s + (x.gcoin || 0), 0);
+    alerts.push({
+      cls: "",
+      text: `<strong>${optTodos.length} Optional Free Event${optTodos.length === 1 ? "" : "s"} left (${optTodos.map((x) => x.title).join(" &amp; ")}):</strong> <span class="mono">+${optTickets} ticket</span> &amp; <span class="mono">+${fmt(optGCoin)} G-Coin</span> if you can make them.`,
+      actions: [{ cls: "btn btn-ghost btn-sm", attrs: 'data-go="events"', label: "Open Free events" }]
     });
   }
   if (state.limitedGCoin > 0) {
@@ -1436,15 +1459,13 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
       alerts.push({
         cls: "is-err",
         text: `<strong>Expired Limited-Time G-Coin:</strong> ${fmt(state.limitedGCoin)} G-Coin expired on <strong>${expDate}</strong> and is excluded. Set it to 0 or update the expiry date.`,
-        go: "stats",
-        cta: "Edit wallet"
+        actions: [{ cls: "btn btn-ghost btn-sm", attrs: 'data-go="stats"', label: "Edit wallet" }]
       });
     } else if (resSquad.limitedBucket === "early") {
       alerts.push({
         cls: "is-err",
         text: `<strong>Expiring Early (${expDate}):</strong> ${fmt(state.limitedGCoin)} Limited-Time G-Coin expires before December 9–10 rewards arrive — spend it before expiry so it isn't wasted.`,
-        go: "stats",
-        cta: "Check wallet"
+        actions: [{ cls: "btn btn-ghost btn-sm", attrs: 'data-go="stats"', label: "Check wallet" }]
       });
     }
   }
@@ -1455,23 +1476,21 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
     alerts.push({
       cls: "is-ok",
       text: `<strong>Unused Spare G-Coin:</strong> You have <span class="mono">${fmt(activeBannerRes.gCoinRemaining)} G-Coin</span> left (<span class="mono">+${spareDraws}</span> single draw${spareDraws === 1 ? "" : "s"}) while Single Draws is set to <strong>Save G-Coin</strong>.`,
-      go: "stats",
-      cta: "Open My inventory"
+      actions: [{ cls: "btn btn-ghost btn-sm", attrs: 'data-go="stats"', label: "Open My inventory" }]
     });
   }
   if (resSquad.goldenEggSurplus >= 400) {
     alerts.push({
       cls: "is-ok",
       text: `<strong>Golden Egg Surplus (<span class="mono">+${fmt(resSquad.goldenEggSurplus)}</span> Eggs):</strong> Enough extra for optional Hunter's Chests, Polymers, Cosmetic Sets, and Lucky Draws.`,
-      go: "events",
-      cta: "Golden Egg shop"
+      actions: [{ cls: "btn btn-ghost btn-sm", attrs: 'data-go="events"', label: "Golden Egg shop" }]
     });
   }
 
   alertsEl.innerHTML = alerts.map((a) => `
     <div class="advisor-alert ${a.cls}">
       <div>${a.text}</div>
-      ${a.go ? `<button type="button" class="btn btn-ghost btn-sm" data-go="${a.go}">${a.cta}</button>` : ""}
+      ${a.actions?.length ? `<div class="advisor-alert-actions">${a.actions.map((btn) => `<button type="button" class="${btn.cls}" ${btn.attrs}>${btn.label}</button>`).join("")}</div>` : ""}
     </div>
   `).join("");
 }
@@ -2715,6 +2734,22 @@ document.querySelectorAll(".trade-btn").forEach((b) => {
   b.addEventListener("click", () => { active().tradeMode = b.dataset.trade; updateAll(); });
 });
 
+function planRecommendedEvents() {
+  let added = 0;
+  ALL_FREE_TODOS.forEach((item) => {
+    if (item.tier !== "optional" && getTaskStatus(item.id) === "todo") {
+      state.doneTasks[item.id] = "plan";
+      added += 1;
+    }
+  });
+  updateAll();
+  showToast(added > 0
+    ? `Planned ${added} recommended event${added === 1 ? "" : "s"}`
+    : "All recommended events are already handled");
+}
+
+document.getElementById("btnPlanRecommended").addEventListener("click", planRecommendedEvents);
+
 document.getElementById("btnPlanAllTodo").addEventListener("click", () => {
   ALL_FREE_TODOS.forEach((item) => {
     if (getTaskStatus(item.id) === "todo") state.doneTasks[item.id] = "plan";
@@ -2794,6 +2829,11 @@ if (newsRefresh) {
 }
 
 document.getElementById("main").addEventListener("click", (e) => {
+  const actBtn = e.target.closest("[data-action]");
+  if (actBtn && actBtn.dataset.action === "plan-recommended") {
+    planRecommendedEvents();
+    return;
+  }
   const btn = e.target.closest("[data-go]");
   if (!btn) return;
   setTab(btn.dataset.go);

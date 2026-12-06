@@ -144,6 +144,16 @@ try {
   assert.ok((await page.locator("#advisorAlerts .advisor-alert").count()) >= 1);
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
+  // One-click Plan Recommended adds solo/guaranteed free events while keeping Optional events on To do.
+  await page.locator("#advisorAlerts [data-action='plan-recommended']").click();
+  assert.equal(await page.evaluate(() => getTaskStatus("one_vault")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("egg_2")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("one_born")), "todo");
+  assert.equal(await page.evaluate(() => getTaskStatus("one_heat")), "todo");
+  await openTab("events");
+  assert.equal(await page.locator("#btnPlanRecommended").isVisible(), true);
+  assert.equal(await page.locator("#todo_one_born .todo-tier-badge").textContent(), "Optional (2+ friends)");
+
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
   await page.locator("#btnSync").click();
   assert.equal(await page.locator("#syncModal").evaluate((el) => !el.classList.contains("hidden")), true);
