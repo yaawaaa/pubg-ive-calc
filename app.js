@@ -1156,6 +1156,7 @@ function updateAll(markDirty = true) {
 
   updatePlanProgress();
   renderNextActions(res);
+  renderAdvisorSummary(resOrig, resSquad, todoCount);
   renderCustomChips();
 }
 
@@ -1286,6 +1287,137 @@ function renderNextActions(res) {
       ? `<button type="button" class="action-item" data-go="${item.go}">${inner}</button>`
       : `<div class="action-item">${inner}</div>`;
   }).join("");
+}
+
+function renderAdvisorSummary(resOrig, resSquad, todoCount) {
+  const grid = document.getElementById("advisorGrid");
+  const alertsEl = document.getElementById("advisorAlerts");
+  const badge = document.getElementById("advisorBadge");
+  if (!grid || !alertsEl || !badge) return;
+
+  const overlapSquad = computeGCoinOverlapSummary(resSquad);
+  const origStatusOk = resOrig.totalPulls >= 85 && resOrig.gCoinDiff >= 0;
+  const squadStatusOk = resSquad.totalPulls >= 85 && resSquad.gCoinDiff >= 0;
+  if (origStatusOk && squadStatusOk) {
+    badge.textContent = "Both banners ready";
+    badge.className = "pill text-ok";
+  } else if (resSquad.totalPulls >= 85 || resOrig.totalPulls >= 85) {
+    badge.textContent = "One banner ready";
+    badge.className = "pill pill-soft";
+  } else {
+    badge.textContent = "In progress";
+    badge.className = "pill pill-soft";
+  }
+
+  const origGLine = resOrig.totalGCoinSpent === 0
+    ? `<strong>Pre-December 16 G-Coin:</strong> <span class="mono">${fmt(resOrig.rawAvailableGCoin)} G-Coin</span> pool ready (0 planned here; carries to THE SQUAD).`
+    : (resOrig.gCoinDiff < 0
+      ? `<strong>Pre-December 16 G-Coin:</strong> <span class="text-err">short ${fmt(Math.abs(resOrig.gCoinDiff))} G-Coin</span> (${fmt(resOrig.rawAvailableGCoin)} available vs ${fmt(resOrig.totalGCoinSpent)} planned — December 14 Fantasy can cover 100–300+).`
+      : `<strong>Pre-December 16 G-Coin:</strong> <span class="text-ok">covered</span> (${fmt(resOrig.gCoinRemaining)} carries forward to THE SQUAD).`);
+
+  const reward2Current = Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
+  const origRebateLine = resOrig.totalPulls >= 85
+    ? `<strong>December 22 Rebate:</strong> Unlocking a new Original IVE member item before Dec 16/21 raises Reward 2 from <span class="mono">${fmt(reward2Current)}</span> to <span class="mono">${fmt(reward2Current + 1000)}</span> 5-year Bonus G-Coin.`
+    : `<strong>Tokens:</strong> <span class="mono">${fmt(resOrig.totalTokensAfterTrade)}</span> left (${resOrig.totalTokensAfterTrade >= 750 ? "Emote Set ready" : `${Math.max(0, 85 - resOrig.totalPulls)} pulls left for 85 guarantee`}).`;
+
+  const squadPullGap = Math.max(0, 85 - resSquad.totalPulls);
+  const squadBpLine = resSquad.totalPulls >= 85
+    ? `<strong>Pull Target:</strong> <span class="text-ok">85 / 85 reached cleanly</span> (${fmt(resSquad.totalTokensAfterTrade)} tokens left).`
+    : (resSquad.bpGapFor85 === null
+      ? `<strong>Pull Gap:</strong> <span class="text-warn">${squadPullGap} pulls needed</span> (50/50 Store BP cap alone won't cover it — add Events, Passes, or G-Coin draws).`
+      : `<strong>BP / Pull Target:</strong> <span class="mono">${squadPullGap}</span> more pulls needed (<span class="mono">${fmt(resSquad.bpGapFor85)} BP</span> → ~${Math.max(1, Math.ceil(resSquad.bpGapFor85 / 3000))} Casual match days at ~3,000 BP/day).`);
+
+  const squadStep3Ok = overlapSquad.latePeakPool >= overlapSquad.stage2Need;
+  const squadGLine = resSquad.gCoinDiff < 0
+    ? `<strong>G-Coin Balance:</strong> <span class="text-err">short ${fmt(Math.abs(resSquad.gCoinDiff))} G-Coin</span> after Original IVE.`
+    : `<strong>Step 3 Overlap (Dec 25–31):</strong> <span class="${squadStep3Ok ? "text-ok" : "text-warn"}">${fmt(overlapSquad.latePeakPool)} / ${fmt(overlapSquad.stage2Need)} G-Coin</span> (${fmt(resSquad.gCoinRemaining)} total G-Coin unspent).`;
+
+  const squadTokLine = `<strong>Tokens Left:</strong> <span class="mono">${fmt(resSquad.totalTokensAfterTrade)}</span> tokens (${resSquad.totalTokensAfterTrade >= 2000 ? "Member Set ready" : (resSquad.totalTokensAfterTrade >= 750 ? "Emote Set ready" : `${Math.max(0, 750 - resSquad.totalTokensAfterTrade)} to Emote Set`)}).`;
+
+  grid.innerHTML = `
+    <div class="advisor-box">
+      <div class="advisor-box-head">
+        <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (Dec 16)</span>
+        <span class="pill ${origStatusOk ? "text-ok" : ""}">${resOrig.totalPulls} / 85</span>
+      </div>
+      <ul class="advisor-list">
+        <li><strong>Pulls:</strong> <span class="mono">${resOrig.totalPulls} / 85</span> (${resOrig.totalPulls >= 85 ? '<span class="text-ok">Guarantee met</span>' : `${85 - resOrig.totalPulls} short`}) • <span class="mono">${fmt(resOrig.totalTokensAfterTrade)}</span> tokens left.</li>
+        <li>${origGLine}</li>
+        <li>${origRebateLine}</li>
+      </ul>
+    </div>
+    <div class="advisor-box">
+      <div class="advisor-box-head">
+        <span class="advisor-title"><span class="banner-dot dot-squad"></span>Stage 2: THE SQUAD (Jan 6)</span>
+        <span class="pill ${squadStatusOk ? "text-ok" : ""}">${resSquad.totalPulls} / 85</span>
+      </div>
+      <ul class="advisor-list">
+        <li>${squadBpLine}</li>
+        <li>${squadGLine}</li>
+        <li>${squadTokLine}</li>
+      </ul>
+    </div>
+  `;
+
+  const alerts = [];
+  if (todoCount > 0 && (resSquad.remFreeTickets > 0 || resSquad.remFreeBp > 0 || resSquad.remFreeGCoin > 0)) {
+    alerts.push({
+      cls: "is-warn",
+      text: `<strong>${todoCount} Free Event${todoCount === 1 ? "" : "s"} still on To Do:</strong> <span class="mono">+${resSquad.remFreeTickets} tickets</span>, <span class="mono">+${fmt(resSquad.remFreeBp)} BP</span>, and <span class="mono">+${fmt(resSquad.remFreeGCoin)} G-Coin</span> are currently excluded. Plan upcoming ones or mark claimed ones Done.`,
+      go: "events",
+      cta: "Open Free events"
+    });
+  }
+  if (state.limitedGCoin > 0) {
+    const expDate = formatFullDate(state.limitedGCoinExpiry);
+    if (resSquad.limitedBucket === "expired") {
+      alerts.push({
+        cls: "is-err",
+        text: `<strong>Expired Limited-Time G-Coin:</strong> ${fmt(state.limitedGCoin)} G-Coin expired on <strong>${expDate}</strong> and is excluded. Set it to 0 or update the expiry date.`,
+        go: "stats",
+        cta: "Edit wallet"
+      });
+    } else if (resSquad.limitedBucket === "early") {
+      alerts.push({
+        cls: "is-err",
+        text: `<strong>Expiring Early (${expDate}):</strong> ${fmt(state.limitedGCoin)} Limited-Time G-Coin expires before December 9–10 rewards arrive — spend it before expiry so it isn't wasted.`,
+        go: "stats",
+        cta: "Check wallet"
+      });
+    }
+  }
+  const activeBannerState = active();
+  const activeBannerRes = state.activeBanner === "orig" ? resOrig : resSquad;
+  if (activeBannerState.gcoinDrawMode === "none" && activeBannerRes.gCoinRemaining >= 250 && activeBannerRes.totalPulls < 85) {
+    const spareDraws = Math.floor(activeBannerRes.gCoinRemaining / 250);
+    alerts.push({
+      cls: "is-ok",
+      text: `<strong>Unused Spare G-Coin:</strong> You have <span class="mono">${fmt(activeBannerRes.gCoinRemaining)} G-Coin</span> left (<span class="mono">+${spareDraws}</span> single draw${spareDraws === 1 ? "" : "s"}) while Single Draws is set to <strong>Save G-Coin</strong>.`,
+      go: "stats",
+      cta: "Open My inventory"
+    });
+  }
+  if (state.passPgc === "plan" && state.currentGCoin >= 100) {
+    alerts.push({
+      cls: "",
+      text: `<strong>PGC Pass Check:</strong> Planning PGC 2026 Pass counts all +400 G-Coin (100 Free + 300 Premium). If your Permanent G-Coin already includes the 100 Free Track, expect 100 less until claimed.`
+    });
+  }
+  if (resSquad.goldenEggSurplus >= 400) {
+    alerts.push({
+      cls: "is-ok",
+      text: `<strong>Golden Egg Surplus (<span class="mono">+${fmt(resSquad.goldenEggSurplus)}</span> Eggs):</strong> Enough extra to buy optional Hunter's Chests, Polymers, Cosmetic Sets, and Lucky Draws.`,
+      go: "events",
+      cta: "Golden Egg shop"
+    });
+  }
+
+  alertsEl.innerHTML = alerts.map((a) => `
+    <div class="advisor-alert ${a.cls}">
+      <div>${a.text}</div>
+      ${a.go ? `<button type="button" class="btn btn-ghost btn-sm" data-go="${a.go}">${a.cta}</button>` : ""}
+    </div>
+  `).join("");
 }
 
 function renderCustomChips() {
@@ -2683,23 +2815,7 @@ if (newsRefresh) {
   });
 }
 
-const dashNewsViewAll = document.getElementById("dashNewsViewAll");
-if (dashNewsViewAll) {
-  dashNewsViewAll.addEventListener("click", () => {
-    setTab("news");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-}
-
-const dashNewsBrief = document.getElementById("dashNewsBrief");
-if (dashNewsBrief) {
-  dashNewsBrief.addEventListener("click", () => {
-    setTab("news");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-}
-
-document.getElementById("nextActions").addEventListener("click", (e) => {
+document.getElementById("main").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-go]");
   if (!btn) return;
   setTab(btn.dataset.go);

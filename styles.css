@@ -1323,6 +1323,81 @@ button.action-item:hover {
   line-height: 1.5;
 }
 
+/* ---------- strategy advisor ---------- */
+.advisor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.advisor-box {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.advisor-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.advisor-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.advisor-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.advisor-list strong { color: var(--ink); }
+
+.advisor-alerts {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.advisor-alerts:empty { display: none; }
+
+.advisor-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--pink-line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.advisor-alert.is-warn { border-left-color: var(--gold); }
+.advisor-alert.is-err { border-left-color: var(--red); }
+.advisor-alert.is-ok { border-left-color: var(--green); }
+.advisor-alert strong { color: var(--ink); }
+.advisor-alert .btn { flex-shrink: 0; }
+
 /* ---------- disclosure ---------- */
 .disclosure {
   border: 1px solid var(--line);
@@ -3290,6 +3365,8 @@ textarea:focus {
   .page-sub { font-size: 11.5px; }
 
   .step-grid { grid-template-columns: 1fr; }
+  .advisor-grid { grid-template-columns: 1fr; }
+  .advisor-alert { flex-direction: column; align-items: flex-start; }
   .inp-grid-3 { grid-template-columns: 1fr; }
   .inp-grid-2 { grid-template-columns: 1fr; }
   .col-span-2 { grid-column: auto; }
