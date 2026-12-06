@@ -126,21 +126,23 @@ try {
   await switchBanner("squad");
   assert.doesNotMatch(await page.locator("#gcoinWindowNote").textContent(), /reserved for Original IVE/);
 
-  // Detailed AI-ready copy summary builds cleanly with all key sections.
+  // Detailed AI-ready copy summary builds cleanly with all key sections (4-tab UI without Action Plan).
   const copySummary = await page.evaluate(() => buildProgressSummary());
   assert.match(copySummary, /\[SHARED ACCOUNT WALLET\]/);
   assert.match(copySummary, /\[BANNER 1: ORIGINAL IVE/);
   assert.match(copySummary, /\[BANNER 2: THE SQUAD/);
   assert.match(copySummary, /\[FREE EVENTS CHECKLIST/);
   assert.match(copySummary, /\[GOLDEN EGG WEB EVENT\]/);
-  assert.match(copySummary, /\[ACTION PLAN CHECKLIST/);
+  assert.doesNotMatch(copySummary, /\[ACTION PLAN CHECKLIST/);
 
-  // Live Strategy Advisor renders Stage 1 ledger + Best Move Right Now & Stage 2 cards on Dashboard.
+  // 4 focused tabs only (no Action plan tab); Plan at a glance & collapsed Details render cleanly on Dashboard.
   await openTab("overview");
+  assert.equal(await page.locator("[data-tab='plan']").count(), 0);
   assert.equal(await page.locator("#advisorGrid .advisor-box").count(), 2);
   assert.match(await page.locator("#advisorGrid .advisor-ledger").textContent(), /G-Coin total/);
   assert.match(await page.locator("#advisorGrid .advisor-move").textContent(), /Best Move Right Now/);
   assert.ok((await page.locator("#advisorAlerts .advisor-alert").count()) >= 1);
+  assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
   await page.locator("#btnSync").click();

@@ -1154,7 +1154,6 @@ function updateAll(markDirty = true) {
     meter.querySelector(".group-meter-text").textContent = `${done + planned}/${items.length} handled • ${planned} planned`;
   });
 
-  updatePlanProgress();
   renderNextActions(res);
   renderAdvisorSummary(resOrig, resSquad, todoCount);
   renderCustomChips();
@@ -1268,13 +1267,13 @@ function renderNextActions(res) {
       kind: "calendar",
       title: `${nextEvent.title} ${when}`,
       sub: nextEvent.date,
-      go: "plan",
-      cta: "Timeline"
+      go: "events",
+      cta: "Free events"
     });
   }
 
   const box = document.getElementById("nextActions");
-  box.innerHTML = items.slice(0, 4).map((item) => {
+  box.innerHTML = items.slice(0, 3).map((item) => {
     const inner = `
       ${actionIcon(item.kind)}
       <span class="action-copy">
@@ -1357,22 +1356,23 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
   if (resOrig.totalPulls >= 85 && origShort > 0) {
     const lowAfter = Math.max(0, origShort - 300);
     const highAfter = Math.max(0, origShort - 100);
-    bestMoveIntro = "Wait until December 14 (after 10:00 AM Philippine Time) to claim PUBG Fantasy: PGC 2026 rewards first (lock Finals rosters on December 11–13):";
-    bestMoveBullets.push(`Every <strong>100–300 G-Coin</strong> from Fantasy drops your <span class="mono">${fmt(origShort)}</span> gap down to <span class="mono">${fmt(lowAfter)}–${fmt(highAfter)} G-Coin</span> before the <strong>December 16 (8:00 AM)</strong> cutoff.`);
+    bestMoveIntro = "1. Claim Fantasy rewards December 14 (10 AM) — lock Finals December 11–13:";
+    bestMoveBullets.push(`Fantasy gives <span class="mono">+100–300</span> G-Coin, cutting your <span class="mono">${fmt(origShort)}</span> gap to <span class="mono">${fmt(lowAfter)}–${fmt(highAfter)}</span> before <strong>December 16 (8 AM)</strong>.`);
     if (state.passPgc === "plan") {
       if (state.currentGCoin >= 100) {
-        bestMoveBullets.push(`<strong>PGC Free Track check:</strong> If your <span class="mono">${fmt(state.currentGCoin)}</span> wallet G-Coin already includes PGC's 100 Free Track, you need <span class="mono">${fmt(origShort + 100)}</span> before Fantasy (<span class="mono">${fmt(Math.max(0, origShort - 200))}–${fmt(origShort)}</span> after Fantasy).`);
+        bestMoveBullets.push(`If your <span class="mono">${fmt(state.currentGCoin)}</span> wallet G-Coin already includes PGC's 100 Free Track, add <span class="mono">100</span> (<span class="mono">${fmt(origShort + 100)}</span> before Fantasy). Switch PGC Pass to <strong>Done</strong> once bought.`);
+      } else {
+        bestMoveBullets.push("After buying the <strong>$3.99 PGC 2026 Pass</strong>, update your wallet and switch PGC Pass to <strong>Done</strong>.");
       }
-      bestMoveBullets.push("Once you buy the <strong>$3.99 PGC 2026 Pass</strong> and claim its rewards, update your Account Wallet and switch PGC Pass from <strong>Plan</strong> to <strong>Done</strong> so nothing is double-counted.");
     }
-    bestMoveBullets.push(`Open all Original IVE tickets and spend Selection Tickets before <strong>December 16 (8:00 AM)</strong> — unlocking a new unique Member Set raises Reward 2 to <span class="mono">${fmt(reward2Current + 1000)}</span> Bonus G-Coin on <strong>December 22</strong>.`);
+    bestMoveBullets.push(`Spend Selection Tickets before <strong>December 16 (8 AM)</strong> — a new unique Member Set raises Reward 2 to <span class="mono">${fmt(reward2Current + 1000)}</span> G-Coin on <strong>December 22</strong>.`);
   } else if (resOrig.totalPulls >= 85) {
-    bestMoveIntro = "Original IVE pulls and G-Coin are ready before December 16:";
-    bestMoveBullets.push(`Open all remaining Original IVE tickets and claim your <strong>85-pull Member Set Selection Ticket</strong> before <strong>December 16 (8:00 AM Philippine Time)</strong>.`);
-    bestMoveBullets.push(`Unlocking a new unique Member Set raises Reward 2 from <span class="mono">${fmt(reward2Current)}</span> to <span class="mono">${fmt(reward2Current + 1000)}</span> 5-year Bonus G-Coin on <strong>December 22</strong>.`);
+    bestMoveIntro = "Original IVE is ready before December 16:";
+    bestMoveBullets.push("Open all tickets and spend Selection Tickets before <strong>December 16 (8 AM Philippine Time)</strong>.");
+    bestMoveBullets.push(`A new unique Member Set raises Reward 2 from <span class="mono">${fmt(reward2Current)}</span> to <span class="mono">${fmt(reward2Current + 1000)}</span> Bonus G-Coin on <strong>December 22</strong>.`);
   } else {
-    bestMoveIntro = `Need ${85 - resOrig.totalPulls} more pulls to reach 85 on Original IVE:`;
-    bestMoveBullets.push("Plan remaining Step-Up Packs or raise Planned Original IVE BP Tickets before <strong>December 16 (8:00 AM Philippine Time)</strong>.");
+    bestMoveIntro = `Need ${85 - resOrig.totalPulls} more pulls for Original IVE:`;
+    bestMoveBullets.push("Raise Step-Up Packs or Planned BP Tickets before <strong>December 16 (8 AM Philippine Time)</strong>.");
   }
 
   const squadPullGap = Math.max(0, 85 - resSquad.totalPulls);
@@ -1380,7 +1380,7 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
     ? `<strong>Pull Target:</strong> <span class="text-ok">85 / 85 reached cleanly</span> (${fmt(resSquad.totalTokensAfterTrade)} tokens left).`
     : (resSquad.bpGapFor85 === null
       ? `<strong>Pull Gap:</strong> <span class="text-warn">${squadPullGap} pulls needed</span> (50/50 Store BP cap alone won't cover it — add Events, Passes, or G-Coin draws).`
-      : `<strong>BP / Pull Target:</strong> <span class="mono">${squadPullGap}</span> more pulls needed (<span class="mono">${fmt(resSquad.bpGapFor85)} BP</span> → ~${Math.max(1, Math.ceil(resSquad.bpGapFor85 / 3000))} Casual match days at ~3,000 BP/day).`);
+      : `<strong>BP / Pull Target:</strong> <span class="mono">${squadPullGap}</span> more pulls needed (<span class="mono">${fmt(resSquad.bpGapFor85)} BP</span> → ~${Math.max(1, Math.ceil(resSquad.bpGapFor85 / 3000))} Casual match days).`);
 
   const squadStep3Ok = overlapSquad.latePeakPool >= overlapSquad.stage2Need;
   const squadGLine = resSquad.gCoinDiff < 0
@@ -1388,16 +1388,19 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
     : `<strong>Step 3 Overlap (Dec 25–31):</strong> <span class="${squadStep3Ok ? "text-ok" : "text-warn"}">${fmt(overlapSquad.latePeakPool)} / ${fmt(overlapSquad.stage2Need)} G-Coin</span> (${fmt(resSquad.gCoinRemaining)} total G-Coin unspent).`;
 
   const squadTokLine = `<strong>Tokens Left:</strong> <span class="mono">${fmt(resSquad.totalTokensAfterTrade)}</span> tokens (${resSquad.totalTokensAfterTrade >= 2000 ? "Member Set ready" : (resSquad.totalTokensAfterTrade >= 750 ? "Emote Set ready" : `${Math.max(0, 750 - resSquad.totalTokensAfterTrade)} to Emote Set`)}).`;
+  const origLedgerCls = resOrig.gCoinDiff < 0
+    ? "text-err"
+    : (resOrig.totalGCoinSpent === 0 && resOrig.rawAvailableGCoin < 3750 ? "text-warn" : "text-ok");
 
   grid.innerHTML = `
     <div class="advisor-box">
       <div class="advisor-box-head">
-        <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (Dec 16)</span>
+        <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (December 16)</span>
         <span class="pill ${origStatusOk ? "text-ok" : ""}">${resOrig.totalPulls} / 85</span>
       </div>
       <div class="advisor-ledger">
         ${origLedgerLines.map((line) => `<div class="advisor-ledger-row">${line}</div>`).join("")}
-        <div class="advisor-ledger-total ${resOrig.gCoinDiff < 0 ? "text-err" : "text-ok"}">${origTotalExpr}</div>
+        <div class="advisor-ledger-total ${origLedgerCls}">${origTotalExpr}</div>
       </div>
       <div class="advisor-move">
         <div class="advisor-move-title">${bestMoveTitle}</div>
@@ -1407,7 +1410,7 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
     </div>
     <div class="advisor-box">
       <div class="advisor-box-head">
-        <span class="advisor-title"><span class="banner-dot dot-squad"></span>Stage 2: THE SQUAD (Jan 6)</span>
+        <span class="advisor-title"><span class="banner-dot dot-squad"></span>Stage 2: THE SQUAD (January 6)</span>
         <span class="pill ${squadStatusOk ? "text-ok" : ""}">${resSquad.totalPulls} / 85</span>
       </div>
       <ul class="advisor-list">
@@ -1422,7 +1425,7 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
   if (todoCount > 0 && (resSquad.remFreeTickets > 0 || resSquad.remFreeBp > 0 || resSquad.remFreeGCoin > 0)) {
     alerts.push({
       cls: "is-warn",
-      text: `<strong>${todoCount} Free Event${todoCount === 1 ? "" : "s"} still on To Do:</strong> <span class="mono">+${resSquad.remFreeTickets} tickets</span>, <span class="mono">+${fmt(resSquad.remFreeBp)} BP</span>, and <span class="mono">+${fmt(resSquad.remFreeGCoin)} G-Coin</span> are currently excluded. Plan upcoming ones or mark claimed ones Done.`,
+      text: `<strong>${todoCount} Free Event${todoCount === 1 ? "" : "s"} on To Do:</strong> <span class="mono">+${resSquad.remFreeTickets} tickets</span>, <span class="mono">+${fmt(resSquad.remFreeBp)} BP</span>, <span class="mono">+${fmt(resSquad.remFreeGCoin)} G-Coin</span> not counted yet.`,
       go: "events",
       cta: "Open Free events"
     });
@@ -1456,16 +1459,10 @@ function renderAdvisorSummary(resOrig, resSquad, todoCount) {
       cta: "Open My inventory"
     });
   }
-  if (state.passPgc === "plan" && state.currentGCoin >= 100) {
-    alerts.push({
-      cls: "",
-      text: `<strong>PGC Pass Check:</strong> Planning PGC 2026 Pass counts all +400 G-Coin (100 Free + 300 Premium). If your Permanent G-Coin already includes the 100 Free Track, expect 100 less until claimed.`
-    });
-  }
   if (resSquad.goldenEggSurplus >= 400) {
     alerts.push({
       cls: "is-ok",
-      text: `<strong>Golden Egg Surplus (<span class="mono">+${fmt(resSquad.goldenEggSurplus)}</span> Eggs):</strong> Enough extra to buy optional Hunter's Chests, Polymers, Cosmetic Sets, and Lucky Draws.`,
+      text: `<strong>Golden Egg Surplus (<span class="mono">+${fmt(resSquad.goldenEggSurplus)}</span> Eggs):</strong> Enough extra for optional Hunter's Chests, Polymers, Cosmetic Sets, and Lucky Draws.`,
       go: "events",
       cta: "Golden Egg shop"
     });
@@ -1513,23 +1510,8 @@ function renderCustomChips() {
    Timeline & countdowns
    ------------------------------------------------------------ */
 
-function updatePlanProgress() {
-  const total = ACTION_PLAN_STEPS.length;
-  const done = ACTION_PLAN_STEPS.filter((x) => !!state.doneTimeline[x.id]).length;
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  const fill = document.getElementById("planProgressFill");
-  const label = document.getElementById("planProgressText");
-  if (fill) {
-    fill.style.width = `${pct}%`;
-    if (fill.parentElement) fill.parentElement.setAttribute("aria-valuenow", String(pct));
-  }
-  if (label) label.textContent = `${done} / ${total} done`;
-}
-
 function renderTimeline() {
-  const now = new Date();
-  const nowMs = now.getTime();
-
+  const nowMs = Date.now();
   const targets = [
     { label: "Original IVE cutoff", date: "2026-12-16T08:00:00+08:00" },
     { label: "PGC Event Pass ends", date: "2026-12-16T08:00:00+08:00" },
@@ -1537,6 +1519,7 @@ function renderTimeline() {
     { label: "Token crafting expires", date: "2027-01-11T08:00:00+08:00" }
   ];
   const grid = document.getElementById("countdownGrid");
+  if (!grid) return;
   grid.innerHTML = targets.map((t) => {
     const diffDays = Math.max(0, Math.ceil((new Date(t.date).getTime() - nowMs) / 86400000));
     return `
@@ -1546,62 +1529,6 @@ function renderTimeline() {
       </div>
     `;
   }).join("");
-
-  function renderChecklistSection(containerId, items) {
-    const list = document.getElementById(containerId);
-    if (!list) return;
-    list.innerHTML = "";
-
-    items.forEach((item) => {
-      const done = !!state.doneTimeline[item.id];
-      const startMs = new Date(item.start).getTime();
-      const endMs = new Date(item.end).getTime();
-      let statusText = "UPCOMING";
-      let statusClass = "badge";
-      let stateClass = "is-upcoming";
-
-      if (done) {
-        statusText = "DONE"; statusClass = "badge badge-ok"; stateClass = "is-done";
-      } else if (nowMs >= startMs && nowMs <= endMs) {
-        const hrsLeft = (endMs - nowMs) / 3600000;
-        statusText = hrsLeft <= 72 ? "ENDS SOON" : "LIVE NOW";
-        statusClass = hrsLeft <= 72 ? "badge badge-warn" : "badge badge-ok";
-        stateClass = hrsLeft <= 72 ? "is-soon" : "is-live";
-      } else if (nowMs > endMs) {
-        statusText = "ENDED";
-        statusClass = "badge";
-        stateClass = "is-ended";
-      }
-
-      const row = document.createElement("article");
-      row.className = `timeline-item ${stateClass}`;
-      row.innerHTML = `
-        <div class="timeline-top">
-          <label class="check">
-            <input type="checkbox" ${done ? "checked" : ""} />
-            <span class="timeline-title">${item.title}</span>
-          </label>
-          <span class="${statusClass}">${statusText}</span>
-        </div>
-        <div class="timeline-meta">${item.date} &bull; ${item.tag}</div>
-        <div class="timeline-detail">${item.detail}</div>
-        ${item.url ? `<div><a href="${item.url}" target="_blank" rel="noopener noreferrer" class="link-chip">${item.urlLabel || "Open official page ↗"}</a></div>` : ""}
-      `;
-      row.querySelector("input").addEventListener("change", (e) => {
-        state.doneTimeline[item.id] = e.target.checked;
-        state.updatedAt = Date.now();
-        saveState();
-        scheduleCloudPush();
-        renderTimeline();
-        showToast(e.target.checked ? "Marked as done" : "Moved back to upcoming");
-      });
-      list.appendChild(row);
-    });
-  }
-
-  renderChecklistSection("planStepsList", ACTION_PLAN_STEPS);
-  renderChecklistSection("timelineList", TIMELINE_EVENTS);
-  updatePlanProgress();
 }
 
 /* ------------------------------------------------------------
@@ -1708,8 +1635,6 @@ function buildProgressSummary() {
 
   const skippedEggDays = Object.keys(state.goldenEggSkipDays).filter((k) => state.goldenEggSkipDays[k]).sort();
   const checkedSets = GOLDEN_EGG_SETS.filter((_, i) => state.goldenEggSets[i]).map((x) => x.title);
-  const doneTimelineTitles = ACTION_PLAN_STEPS.filter((x) => !!state.doneTimeline[x.id]).map((x) => x.title);
-  const pendingTimelineTitles = ACTION_PLAN_STEPS.filter((x) => !state.doneTimeline[x.id]).map((x) => x.title);
 
   const capturedAt = new Date().toLocaleString("en-US", {
     timeZone: "Asia/Manila",
@@ -1749,11 +1674,7 @@ function buildProgressSummary() {
     `- Balance Now: ${fmt(state.goldenEggBalance)} Golden Eggs | Include Today: ${state.goldenEggIncludeToday ? "Yes" : "No"} | Daily Erangel Mission: +${state.goldenEggPlayTier}/day`,
     `- Calendar Active Days Left: ${rSquad.activeEggDaysCount} | Skipped Dates: ${skippedEggDays.length ? skippedEggDays.join(", ") : "None"}`,
     `- Extra Redemptions: Hunter's Chests=${state.goldenEggChests}, Polymers=${state.goldenEggPolymers}, Cosmetic Sets=${checkedSets.length ? checkedSets.join(", ") : "None"}`,
-    `- Projected Golden Eggs: ${fmt(rSquad.projectedGoldenEggs)} vs Planned Cost: ${fmt(rSquad.plannedGoldenEggCost)} (Net: ${rSquad.goldenEggSurplus >= 0 ? "+" : ""}${fmt(rSquad.goldenEggSurplus)})`,
-    "",
-    `[ACTION PLAN CHECKLIST (${doneTimelineTitles.length}/${ACTION_PLAN_STEPS.length} Done)]`,
-    `- Completed: ${doneTimelineTitles.length ? doneTimelineTitles.join(" | ") : "None"}`,
-    `- Remaining: ${pendingTimelineTitles.length ? pendingTimelineTitles.join(" | ") : "All completed!"}`
+    `- Projected Golden Eggs: ${fmt(rSquad.projectedGoldenEggs)} vs Planned Cost: ${fmt(rSquad.plannedGoldenEggCost)} (Net: ${rSquad.goldenEggSurplus >= 0 ? "+" : ""}${fmt(rSquad.goldenEggSurplus)})`
   ].join("\n");
 }
 
@@ -2096,7 +2017,6 @@ async function copyTextSafe(text, msg) {
 
 const TAB_PANELS = {
   overview: "panelOverview",
-  plan: "panelPlan",
   stats: "panelStats",
   events: "panelEvents",
   news: "panelNews"
@@ -2104,7 +2024,6 @@ const TAB_PANELS = {
 
 const TAB_LABELS = {
   overview: "Dashboard",
-  plan: "Action plan",
   stats: "My inventory",
   events: "Free events",
   news: "News"
