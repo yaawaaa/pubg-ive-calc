@@ -135,24 +135,29 @@ try {
   assert.match(copySummary, /\[GOLDEN EGG WEB EVENT\]/);
   assert.doesNotMatch(copySummary, /\[ACTION PLAN CHECKLIST/);
 
-  // 4 focused tabs only (no Action plan tab); Plan at a glance & collapsed Details render cleanly on Dashboard.
+  // 4 focused tabs only (no Action plan tab); static plan card never mutates on toggles; Free events has zero strikethrough.
   await openTab("overview");
   assert.equal(await page.locator("[data-tab='plan']").count(), 0);
-  assert.equal(await page.locator("#advisorGrid .advisor-box").count(), 2);
-  assert.match(await page.locator("#advisorGrid .advisor-ledger").textContent(), /G-Coin total/);
-  assert.match(await page.locator("#advisorGrid .advisor-move").textContent(), /Best Move Right Now/);
-  assert.ok((await page.locator("#advisorAlerts .advisor-alert").count()) >= 1);
+  assert.equal(await page.locator("#staticPlanGrid .advisor-box").count(), 2);
+  const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
-  // One-click Plan Recommended adds solo/guaranteed free events while keeping Optional events on To do.
-  await page.locator("#advisorAlerts [data-action='plan-recommended']").click();
+  // Plan recommended on Free events leaves Optional events on To do, keeps static plan unchanged, and has no strikethrough even on Done.
+  await openTab("events");
+  assert.equal(await page.locator("#btnPlanRecommended").isVisible(), true);
+  await page.locator("#btnPlanRecommended").click();
   assert.equal(await page.evaluate(() => getTaskStatus("one_vault")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("egg_2")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("one_born")), "todo");
   assert.equal(await page.evaluate(() => getTaskStatus("one_heat")), "todo");
-  await openTab("events");
-  assert.equal(await page.locator("#btnPlanRecommended").isVisible(), true);
+  await page.locator("#todo_chk_0 [data-val='done']").click();
+  const titleDecoTodo = await page.locator("#todo_one_born .todo-title").evaluate((el) => getComputedStyle(el).textDecorationLine);
+  const titleDecoDone = await page.locator("#todo_chk_0 .todo-title").evaluate((el) => getComputedStyle(el).textDecorationLine);
+  assert.equal(titleDecoTodo.includes("line-through"), false, "Expected no strikethrough on Free events titles");
+  assert.equal(titleDecoDone.includes("line-through"), false, "Expected no strikethrough on Done Free events titles");
   assert.equal(await page.locator("#todo_one_born .todo-tier-badge").textContent(), "Optional (2+ friends)");
+  await openTab("overview");
+  assert.equal(await page.locator("#staticPlanGrid").innerHTML(), planHtmlBefore, "Static plan must never change");
 
   // Dialog accessibility: Sync opens with focus on token input and Escape restores opener focus.
   await page.locator("#btnSync").click();
