@@ -40,7 +40,7 @@ function makeBannerDefaults(drawMode = "max") {
 const GLOBAL_SLIDER_KEYS = new Set([
   "currentBp", "currentGCoin", "limitedGCoin",
   "goldenEggBalance", "goldenEggChests", "goldenEggPolymers", "novIveUniqueItems",
-  "starlightPractice", "starlightBanked"
+  "starlightPractice", "starlightBanked", "starlightPoints", "starlightSpecialCrates", "starlightStatBoosts"
 ]);
 
 const DEFAULT_STATE = {
@@ -64,6 +64,10 @@ const DEFAULT_STATE = {
   starlightBanked: 0,
   starlightIncludeToday: true,
   starlightDailyTier: 1000,
+  starlightPoints: 0,
+  starlightSpecialCrates: 0,
+  starlightStatBoosts: 0,
+  starlightShopItems: [false, false, false],
   novIveCargoComp: "none",
   novIveUniqueItems: 0,
   passPgc: "none",
@@ -158,6 +162,13 @@ const GOLDEN_EGG_SETS = [
   { title: "Agent Hopper Set", sub: "Week 3 • 300 Golden Eggs" },
   { title: "Golden Egg Emblem", sub: "Week 4 • 300 Golden Eggs" }
 ];
+
+const STARLIGHT_SHOP_ITEMS = [
+  { title: "Kitty T-Shirt", sub: "200 Points • Point Shop" },
+  { title: "Night Stalker Gloves", sub: "500 Points • Point Shop" },
+  { title: "Glacier Edge Jacket", sub: "500 Points • Point Shop" }
+];
+const STARLIGHT_SHOP_COSTS = [200, 500, 500];
 
 const TIMELINE_EVENTS = [
   { id: "tl_demo", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T10:00:00+08:00", date: "December 2 to December 30 (10:00 AM)", title: "Demolition Veteran + Weapon Vault", tag: "5,000+ Free BP", detail: "Play 1 Demolition match (3+ minutes) for 5,000 BP; disassemble up to 10 free Rookie skins in Event Center > Weapon Vault (Casual Mode counts) without losing Veteran Mk14." },
@@ -443,6 +454,17 @@ function buildControls() {
     ].forEach((cfg) => starBox.appendChild(makeSliderRow(cfg)));
   }
 
+  const starPointBox = document.getElementById("starlightPointControls");
+  if (starPointBox) {
+    starPointBox.innerHTML = "";
+    [
+      { key: "starlightPoints", label: "Points owned now", min: 0, max: 2000, step: 10, editable: true },
+      { key: "starlightSpecialCrates", label: "Special Crate (Unlimited)", min: 0, max: 40, step: 1, editable: true, hint: "(50 Points each — outfits/timed gear)" },
+      { key: "starlightStatBoosts", label: "Trainee Stat Boost (+10 attribute)", min: 0, max: 20, step: 1, editable: true, hint: "(100 Points each — stage stats only, no Practice)" }
+    ].forEach((cfg) => starPointBox.appendChild(makeSliderRow(cfg)));
+  }
+  buildWeekToggleGrid("starlightShopGrid", STARLIGHT_SHOP_ITEMS, "starlightShopItems");
+
   /* --- Golden Egg tracker --- */
   const eggBalBox = document.getElementById("eggBalanceControl");
   eggBalBox.innerHTML = "";
@@ -604,7 +626,19 @@ function computeStarlightStats(eventDay) {
   }
   const debutsUnlockedNow = Math.min(6, Math.floor(startTotal / 5000));
   const debutsProjected = Math.min(6, Math.floor(running / 5000));
-  return { startTotal, dailyPace, activeDays, projectedTotal: running, preDec16Total, debutsUnlockedNow, debutsProjected, milestoneDates, thresholds };
+  const pointsOwned = Math.max(0, Number(state.starlightPoints) || 0);
+  const dailyPointsPace = dailyPace >= 1000 ? 50 : (dailyPace >= 700 ? 30 : 0);
+  const remainingCyclePoints = activeDays * dailyPointsPace;
+  const projectedPoints = pointsOwned + remainingCyclePoints;
+  const shopItemsCost = STARLIGHT_SHOP_COSTS.reduce((sum, cost, idx) => sum + (state.starlightShopItems?.[idx] ? cost : 0), 0);
+  const specialCratesCost = Math.max(0, Number(state.starlightSpecialCrates) || 0) * 50;
+  const statBoostsCost = Math.max(0, Number(state.starlightStatBoosts) || 0) * 100;
+  const plannedPointsCost = shopItemsCost + specialCratesCost + statBoostsCost;
+  const pointSurplus = projectedPoints - plannedPointsCost;
+  return {
+    startTotal, dailyPace, activeDays, projectedTotal: running, preDec16Total, debutsUnlockedNow, debutsProjected, milestoneDates, thresholds,
+    pointsOwned, dailyPointsPace, remainingCyclePoints, projectedPoints, shopItemsCost, specialCratesCost, statBoostsCost, plannedPointsCost, pointSurplus
+  };
 }
 
 function calculateBanner(bannerKey) {
@@ -924,6 +958,7 @@ function updateAll(markDirty = true) {
     customGCoinDraws: " pulls",
     goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
     starlightPractice: " Practice", starlightBanked: " Practice",
+    starlightPoints: " Points", starlightSpecialCrates: " crates", starlightStatBoosts: " boosts",
     novIveUniqueItems: " items"
   };
   Object.entries(units).forEach(([k, u]) => {
@@ -971,6 +1006,10 @@ function updateAll(markDirty = true) {
 
   state.goldenEggSets.forEach((on, i) => {
     const el = document.getElementById(`goldenEggSets_${i}`);
+    if (el) el.className = on ? "week-toggle is-active" : "week-toggle";
+  });
+  (state.starlightShopItems || []).forEach((on, i) => {
+    const el = document.getElementById(`starlightShopItems_${i}`);
     if (el) el.className = on ? "week-toggle is-active" : "week-toggle";
   });
   document.getElementById("chkEggIncludeToday").checked = !!state.goldenEggIncludeToday;
@@ -1051,7 +1090,7 @@ function updateAll(markDirty = true) {
   const stStats = res.starlightStats;
   const starSumEl = document.getElementById("lblStarlightSummary");
   if (starSumEl && stStats) {
-    starSumEl.textContent = `${fmt(stStats.projectedTotal)} projected Practice (${stStats.debutsProjected}/6 Debuts)`;
+    starSumEl.textContent = `${fmt(stStats.projectedTotal)} Practice (${stStats.debutsProjected}/6 Debuts) • ${fmt(stStats.projectedPoints)} Points`;
   }
   const starBoxEl = document.getElementById("starlightTrackerStatus");
   if (starBoxEl && stStats) {
@@ -1060,10 +1099,14 @@ function updateAll(markDirty = true) {
       const when = stStats.milestoneDates[t.debut];
       return `<strong>Debut ${t.debut} (${fmt(t.req)}):</strong> ${when ? `<span class="text-ok">${when}</span>` : `<span class="muted">Not reached</span>`}`;
     }).join(" &bull; ");
+    const pointSurplusText = stStats.pointSurplus >= 0
+      ? `<strong class="text-ok">+${fmt(stStats.pointSurplus)} Points left</strong> (enough for ${Math.floor(stStats.pointSurplus / 50)} Special Crates at 50 Points each)`
+      : `<strong class="text-err">Short by ${fmt(Math.abs(stStats.pointSurplus))} Points</strong> for your Point Shop plan`;
     starBoxEl.innerHTML = `
       <div><strong>Projected Practice by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedTotal)}</span> (${fmt(stStats.startTotal)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPace)}/day) &rarr; <strong class="${stStats.debutsProjected >= 4 ? "text-ok" : "text-warn"}">${stStats.debutsProjected} / 6 Debuts</strong></div>
       <div><strong>Before December 16 cutoff (Original IVE):</strong> <span class="mono">${fmt(stStats.preDec16Total)}</span> Practice &mdash; ${preDec16Ready ? `<strong class="text-ok">Debut 1 Lucky G-Coin Box ready (${stStats.milestoneDates[1]})!</strong>` : `<strong class="text-warn">Need ${fmt(5000 - stStats.preDec16Total)} more Practice before December 16 for Debut 1.</strong>`}</div>
       <div>${debutLine}</div>
+      <div><strong>Point Shop (/03) by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedPoints)} Points</span> (${fmt(stStats.pointsOwned)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPointsPace)}/day) &minus; <span class="mono">${fmt(stStats.plannedPointsCost)}</span> planned = ${pointSurplusText}</div>
     `;
   }
   document.getElementById("lblTokenTrades").textContent = `+${res.tokenTrades} pulls`;
@@ -1634,6 +1677,7 @@ function buildProgressSummary() {
   const extraBatchLine = (state.limitedBatches || []).length
     ? state.limitedBatches.map((b) => `- Extra Limited-Time Batch: ${fmt(b.amount)} G-Coin (Expires ${formatFullDate(b.exp)})`)
     : [];
+  const checkedShopItems = STARLIGHT_SHOP_ITEMS.filter((_, i) => state.starlightShopItems?.[i]).map((x) => x.title);
   const stStats = rSquad.starlightStats;
 
   return [
@@ -1670,7 +1714,8 @@ function buildProgressSummary() {
     "",
     "[STARLIGHT TRAINEE WEB EVENT]",
     `- Invested=${fmt(state.starlightPractice)}, Unspent Bank=${fmt(state.starlightBanked)}, Daily Pace=+${fmt(state.starlightDailyTier)}/day, Include Today=${state.starlightIncludeToday ? "Yes" : "No"}`,
-    `- Projected Practice by Jan 5: ${fmt(stStats.projectedTotal)} (${stStats.debutsProjected}/6 Debuts; Pre-Dec 16=${fmt(stStats.preDec16Total)})`
+    `- Projected Practice by Jan 5: ${fmt(stStats.projectedTotal)} (${stStats.debutsProjected}/6 Debuts; Pre-Dec 16=${fmt(stStats.preDec16Total)})`,
+    `- Point Shop (/03): Points=${fmt(state.starlightPoints)} (+${fmt(stStats.dailyPointsPace)}/day) | Projected=${fmt(stStats.projectedPoints)} vs Planned Cost=${fmt(stStats.plannedPointsCost)} (Crates=${state.starlightSpecialCrates}, StatBoosts=${state.starlightStatBoosts}, Items=${checkedShopItems.length ? checkedShopItems.join(", ") : "None"}, Net=${stStats.pointSurplus >= 0 ? "+" : ""}${fmt(stStats.pointSurplus)})`
   ].join("\n");
 }
 
@@ -1770,6 +1815,10 @@ function normalizeState(parsed) {
     starlightBanked: Math.max(0, Math.floor(Number(p.starlightBanked) || 0)),
     starlightIncludeToday: p.starlightIncludeToday !== undefined ? !!p.starlightIncludeToday : true,
     starlightDailyTier: Number(p.starlightDailyTier) || 1000,
+    starlightPoints: Math.max(0, Math.floor(Number(p.starlightPoints) || 0)),
+    starlightSpecialCrates: Math.max(0, Math.floor(Number(p.starlightSpecialCrates) || 0)),
+    starlightStatBoosts: Math.max(0, Math.floor(Number(p.starlightStatBoosts) || 0)),
+    starlightShopItems: [0, 1, 2].map((i) => !!(Array.isArray(p.starlightShopItems) && p.starlightShopItems[i])),
     orig: normalizeBannerState(p.orig, "none"),
     squad: normalizeBannerState(squadSrc, "max"),
     passPgc: normOptMode(p.passPgc),

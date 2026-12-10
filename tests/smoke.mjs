@@ -189,7 +189,7 @@ try {
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Main limited-time G-Coin/);
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Extra limited-time batch/);
 
-  // Starlight Trainee tracker range slider, stepper +, and numeric input all stay in sync and update Debut projections.
+  // Starlight Trainee tracker range slider, stepper +, Point Shop (/03), and numeric input all stay in sync and update projections.
   await openTab("events");
   await page.locator("#starlightTrackerDetails summary").click();
   await page.locator("#rng_starlightPractice").fill("5000");
@@ -198,8 +198,16 @@ try {
   await page.locator("[data-inc='starlightPractice']").click();
   assert.equal(await page.locator("#num_starlightPractice").inputValue(), "5100");
   assert.equal(await page.locator("#rng_starlightPractice").inputValue(), "5100");
+  await page.locator("#rng_starlightPoints").fill("100");
+  await page.locator("#rng_starlightPoints").dispatchEvent("input");
+  assert.equal(await page.locator("#num_starlightPoints").inputValue(), "100");
+  await page.locator("#starlightShopItems_0").click();
+  await page.locator("[data-inc='starlightSpecialCrates']").click();
+  assert.equal(await page.locator("#num_starlightSpecialCrates").inputValue(), "1");
   assert.match(await page.locator("#lblStarlightSummary").textContent(), /Debuts/);
   assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Debut 1/);
+  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Point Shop \(\/03\)/);
+  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /250 planned/);
 
   // Starlight G-Coin toggles count cleanly into mid-December and late-December G-Coin windows without double-counting.
   await page.locator("#todo_star_1 [data-val='todo']").click();

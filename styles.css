@@ -2456,6 +2456,10 @@ textarea:focus {
   margin-top: 9px;
 }
 
+.week-grid.starlight-shop-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .week-toggle {
   padding: 9px 11px;
   border: 1px solid var(--line);
@@ -3429,7 +3433,8 @@ textarea:focus {
   .egg-calendar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .eggplay-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .eggplay-group.starplay-group { grid-template-columns: 1fr; }
-  .week-grid { grid-template-columns: 1fr; }
+  .week-grid,
+  .week-grid.starlight-shop-grid { grid-template-columns: 1fr; }
 
   .todo-row { flex-direction: column; align-items: stretch; gap: 9px; }
   .todo-right { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
