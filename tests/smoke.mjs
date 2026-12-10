@@ -218,9 +218,18 @@ try {
   await openTab("overview");
   assert.match(await page.locator("#gcoinWindowNote").textContent(), /2,400 mid-December/);
 
-  // Clean reset at end + responsive overflow check across 320px..1280px.
+  // Clean reset at end + responsive overflow check across 320px..1280px (including expanded Starlight Point Shop steppers).
   page.once("dialog", (d) => d.accept());
   await page.locator("#btnReset").click();
+  await openTab("events");
+  await page.locator("#starlightTrackerDetails").evaluate((el) => { el.open = true; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const stepperOverflow = await page.evaluate(() => {
+    const box = document.getElementById("starlightPointControls").getBoundingClientRect();
+    const btns = Array.from(document.querySelectorAll("#starlightPointControls .stepper-btn"));
+    return btns.some((btn) => btn.getBoundingClientRect().right > box.right + 1);
+  });
+  assert.equal(stepperOverflow, false, "Point Shop stepper button overflows container at 390px");
   await openTab("overview");
   for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width, height });
