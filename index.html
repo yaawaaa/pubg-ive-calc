@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=48" />
+  <link rel="stylesheet" href="./styles.css?v=49" />
   <title>SUPPLY BAY — PUBG × IVE Pull Planner</title>
 </head>
 <body>
@@ -397,6 +397,16 @@
               </div>
             </div>
             <div id="walletControls" class="controls"></div>
+            <form id="limitedBatchForm" class="custom-form">
+              <h3>Extra expiring G-Coin batches</h3>
+              <p class="hint" style="margin:0 0 8px;">Put your soonest-expiring G-Coin above (e.g., 500 expiring December 16) and add longer-lasting batches here (e.g., 400 Golden Egg expiring December 24).</p>
+              <div class="inp-grid-2">
+                <input id="lbAmount" type="number" min="50" step="50" placeholder="G-Coin amount (e.g. 400)" class="mono" aria-label="Additional limited-time G-Coin amount" />
+                <input id="lbExpiry" type="date" value="2026-12-24" class="date-input" aria-label="Additional limited-time G-Coin expiry date" />
+                <button type="submit" class="btn btn-primary col-span-2">Add expiring G-Coin batch</button>
+              </div>
+            </form>
+            <div id="limitedBatchChips" class="chips"></div>
           </section>
 
           <section class="card">
@@ -708,6 +718,40 @@
                 <span class="pill" id="lblStarlight"></span>
               </div>
               <div id="starlightGrid" class="todo-list"></div>
+
+              <details id="starlightTrackerDetails" class="disclosure">
+                <summary>
+                  <span>
+                    <strong>Starlight Trainee tracker &amp; Debut planner</strong>
+                    <small id="lblStarlightSummary">0 projected Practice</small>
+                  </span>
+                  <span class="chev" aria-hidden="true"></span>
+                </summary>
+                <div class="stack">
+                  <div id="starlightControls" class="controls"></div>
+                  <label class="check-row">
+                    <div>
+                      <strong>Include today's remaining daily Practice (resets 10:00 AM Philippine Time)</strong>
+                      <span id="lblStarlightTodayHint">Uncheck if you already claimed today's +1,000 Practice into your totals above</span>
+                    </div>
+                    <input id="chkStarlightIncludeToday" type="checkbox" />
+                  </label>
+                  <div class="subcard">
+                    <div class="subcard-head">
+                      <div>
+                        <h3>Daily Practice pace</h3>
+                        <p>Earned each cycle (10:00 AM Philippine Time reset) through January 5, 2027.</p>
+                      </div>
+                    </div>
+                    <div class="seg eggplay-group" role="group" aria-label="Daily Starlight Practice pace">
+                      <button data-starplay="100" type="button" class="starplay-btn">Login only <span>+100/day</span></button>
+                      <button data-starplay="700" type="button" class="starplay-btn">30 min only <span>+700/day</span></button>
+                      <button data-starplay="1000" type="button" class="starplay-btn">Full daily <span>+1,000/day</span></button>
+                    </div>
+                  </div>
+                  <div id="starlightTrackerStatus" class="status-box"></div>
+                </div>
+              </details>
             </section>
           </div>
         </section>
@@ -869,6 +913,6 @@
     <div class="noscript">This planner needs JavaScript to calculate your pulls.</div>
   </noscript>
 
-  <script src="./app.js?v=48" defer></script>
+  <script src="./app.js?v=49" defer></script>
 </body>
 </html>

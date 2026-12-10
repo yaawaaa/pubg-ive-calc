@@ -175,6 +175,28 @@ try {
   assert.ok((await page.locator("#newsList .news-item").count()) >= 1, "Expected rendered news items");
   assert.equal(await page.locator("#newsBrief").isHidden(), false, "Expected seeded AI news briefing");
 
+  // Multiple Limited-Time G-Coin expiry batches sum cleanly and route late-Dec batches into Step 3.
+  await openTab("stats");
+  await page.locator("#num_limitedGCoin").fill("500");
+  await page.locator("#num_limitedGCoin").dispatchEvent("input");
+  await page.locator("#inpLimitedExpiry").fill("2026-12-16");
+  await page.locator("#inpLimitedExpiry").dispatchEvent("change");
+  await page.locator("#lbAmount").fill("400");
+  await page.locator("#lbExpiry").fill("2026-12-26");
+  await page.locator("#limitedBatchForm button[type='submit']").click();
+  assert.equal(await page.locator("#limitedBatchChips .chip").count(), 1);
+  await openTab("overview");
+  assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Main limited-time G-Coin/);
+  assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Extra limited-time batch/);
+
+  // Starlight Trainee tracker renders Debut milestones and updates when Invested Practice changes.
+  await openTab("events");
+  await page.locator("#starlightTrackerDetails summary").click();
+  await page.locator("#num_starlightPractice").fill("5000");
+  await page.locator("#num_starlightPractice").dispatchEvent("input");
+  assert.match(await page.locator("#lblStarlightSummary").textContent(), /Debuts/);
+  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Debut 1/);
+
   // Clean reset at end + responsive overflow check across 320px..1280px.
   page.once("dialog", (d) => d.accept());
   await page.locator("#btnReset").click();
