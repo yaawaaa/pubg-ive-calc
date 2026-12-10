@@ -150,6 +150,8 @@ try {
   await page.locator("#btnPlanRecommended").click();
   assert.equal(await page.evaluate(() => getTaskStatus("one_vault")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("egg_2")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("star_1")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("star_4")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("one_born")), "todo");
   assert.equal(await page.evaluate(() => getTaskStatus("one_heat")), "todo");
   await page.locator("#todo_chk_0 [data-val='done']").click();

@@ -105,6 +105,11 @@ const TODO_FREE = {
     { id: "one_heat", title: "Weekend Heatwave", sub: "December 25 (7:00 PM to 1:00 AM)", gcoin: 300, bucket: "late", tier: "optional", tierNote: "Optional (Dec 25, 7 PM–1 AM)", reward: "+300 G-Coin (7-day)" },
     { id: "one_xmas", title: "Christmas Dinner! (20 Spins)", sub: "December 24 to December 31 (10:00 AM)", gcoin: 500, bucket: "late", reward: "+500 G-Coin (7-day)" },
     { id: "one_vault", title: "Weapon Vault (10 Rookie Skins)", sub: "Event Center > Weapon Vault", bp: 30000, reward: "+30,000 BP" }
+  ],
+  starlight: [
+    { id: "star_1", title: "Starlight Debut 1 (5,000 Practice)", sub: "December 14 (1,000/day) • 66% 100 / 33% 200 / 1% 400+", gcoin: 100, bucket: "mid", reward: "+100+ G-Coin (7-day)" },
+    { id: "star_3", title: "Starlight Debut 3 (15,000 Practice)", sub: "December 24 (1,000/day) • 66% 100 / 33% 200 / 1% 400+", gcoin: 100, bucket: "late", reward: "+100+ G-Coin (7-day)" },
+    { id: "star_4", title: "Starlight Debut 4 (20,000 Practice)", sub: "December 29 (1,000/day) • 66% 300 / 22% 500 / 11% 700+", gcoin: 300, bucket: "late", reward: "+300+ G-Coin (7-day)" }
   ]
 };
 
@@ -489,6 +494,7 @@ function buildControls() {
   buildTodoGroup("checkinGrid", TODO_FREE.checkin);
   buildTodoGroup("supplyGrid", TODO_FREE.supply);
   buildTodoGroup("oneTimeGrid", TODO_FREE.onetime);
+  buildTodoGroup("starlightGrid", TODO_FREE.starlight);
 
   /* --- November unique items --- */
   const evtSliders = document.getElementById("eventSliders");
@@ -537,10 +543,13 @@ function calculateBanner(bannerKey) {
   const addDropsGCoin = isPlanTask("one_drops") ? 500 : 0;
   const heatwaveGCoin = isPlanTask("one_heat") ? 300 : 0;
   const xmasGCoinDone = isPlanTask("one_xmas") ? 500 : 0;
+  const starMidGCoin = isPlanTask("star_1") ? 100 : 0;
+  const starLateGCoin = isSquad ? ((isPlanTask("star_3") ? 100 : 0) + (isPlanTask("star_4") ? 300 : 0)) : 0;
 
   const remFreeTickets = isSquad ? (TODO_FREE.renegade.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + (getTaskStatus("one_born") === "todo" ? 1 : 0)) : 0;
   const remFreeBp = isSquad ? (remEggBp + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + TODO_FREE.supply.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + (getTaskStatus("one_demo") === "todo" ? 5000 : 0) + (getTaskStatus("one_vault") === "todo" ? 30000 : 0)) : 0;
-  const remFreeGCoin = isSquad ? (remEggGCoin + (getTaskStatus("one_drops") === "todo" ? 500 : 0) + (getTaskStatus("one_heat") === "todo" ? 300 : 0) + (getTaskStatus("one_xmas") === "todo" ? 500 : 0)) : 0;
+  const remStarGCoin = TODO_FREE.starlight.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.gcoin : 0), 0);
+  const remFreeGCoin = isSquad ? (remEggGCoin + remStarGCoin + (getTaskStatus("one_drops") === "todo" ? 500 : 0) + (getTaskStatus("one_heat") === "todo" ? 300 : 0) + (getTaskStatus("one_xmas") === "todo" ? 500 : 0)) : 0;
 
   const novCompPlanned = state.novIveCargoComp === "plan";
   const pgcPlanned = state.passPgc === "plan";
@@ -574,7 +583,7 @@ function calculateBanner(bannerKey) {
   const bpRemainder = totalBp - (bpTickets * 10000);
   const bpToNextTicket = bpTickets >= remainingBpCap ? 0 : (10000 - (bpRemainder % 10000));
 
-  const lateDecGCoin = isSquad ? (eggLateGCoin + xmasGCoinDone + heatwaveGCoin) : 0;
+  const lateDecGCoin = isSquad ? (eggLateGCoin + xmasGCoinDone + heatwaveGCoin + starLateGCoin) : 0;
   const exp = state.limitedGCoinExpiry || "2026-12-18";
   const limitedRaw = Math.max(0, Number(state.limitedGCoin) || 0);
   const eventDay = new Date(Date.now() - 2 * 3600 * 1000).toISOString().slice(0, 10);
@@ -583,9 +592,9 @@ function calculateBanner(bannerKey) {
   const limitedBucket = limitedGCoinUsable > 0
     ? (exp < "2026-12-10" ? "early" : (exp < "2026-12-25" ? "mid" : "late"))
     : (limitedExpired ? "expired" : "none");
-  const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compReward1GCoin + (pgcPlanned ? 400 : 0);
+  const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + starMidGCoin + compReward1GCoin + (pgcPlanned ? 400 : 0);
   const rawAvailableGCoin = isSquad
-    ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
+    ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + starMidGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
     : (preDec16Pool + customGCoin);
   const availableGCoin = Math.max(0, rawAvailableGCoin - origGCoinReserved);
 
@@ -687,7 +696,7 @@ function calculateBanner(bannerKey) {
   return {
     bannerKey, openedPulls: b.openedPulls,
     totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
-    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compReward1GCoin, compReward2GCoin, compGCoin, limitedBucket, limitedGCoinUsable,
+    eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, starMidGCoin, starLateGCoin, compTickets, compReward1GCoin, compReward2GCoin, compGCoin, limitedBucket, limitedGCoinUsable,
     activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
     renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, customBp, customGCoin,
     remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
@@ -716,7 +725,7 @@ function computeGCoinOverlapSummary(res) {
     return avail - used;
   };
   takeOrig(earlyLimited);
-  const midExpiringLeft = takeOrig(res.eggWeek1GCoin + res.addDropsGCoin + midLimited);
+  const midExpiringLeft = takeOrig(res.eggWeek1GCoin + res.addDropsGCoin + res.starMidGCoin + midLimited);
   const eggWeek2AfterOrig = takeOrig(res.eggWeek2GCoin);
   const pgcAfterOrig = takeOrig(state.passPgc === "plan" ? 400 : 0);
   const comp1AfterOrig = takeOrig(res.compReward1GCoin);
@@ -736,7 +745,7 @@ function computeGCoinOverlapSummary(res) {
 
   const comp2Bonus = isOrigBanner ? 0 : res.compReward2GCoin;
   const festiveG = !isOrigBanner && state.passFestive === "plan" ? 500 : 0;
-  const midPoolTotal = res.eggWeek1GCoin + res.addDropsGCoin + res.eggWeek2GCoin + res.compReward1GCoin + midLimited;
+  const midPoolTotal = res.eggWeek1GCoin + res.addDropsGCoin + res.starMidGCoin + res.eggWeek2GCoin + res.compReward1GCoin + midLimited;
   const latePeakPool = res.lateDecGCoin + comp2Bonus + eggWeek2Rollover + comp1Rollover + pgcRollover + permRollover + festiveG + lateLimited + extraGNow;
 
   const lateSources = [];
@@ -747,6 +756,8 @@ function computeGCoinOverlapSummary(res) {
   if (!isOrigBanner && isPlanTask("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
   if (res.xmasGCoinDone > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinDone} G-Coin)`);
   if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
+  if (!isOrigBanner && isPlanTask("star_3")) lateSources.push("Starlight Debut 3 (100+ G-Coin)");
+  if (!isOrigBanner && isPlanTask("star_4")) lateSources.push("Starlight Debut 4 (300+ G-Coin)");
   if (permRollover > 0) lateSources.push(`Permanent G-Coin (${fmt(permRollover)} G-Coin)`);
   if (lateLimited > 0) lateSources.push(`Limited-time G-Coin (${fmt(lateLimited)} G-Coin)`);
   if (pgcRollover + festiveG > 0) lateSources.push(`Event Passes (${fmt(pgcRollover + festiveG)} G-Coin)`);
@@ -927,6 +938,8 @@ function updateAll(markDirty = true) {
   document.getElementById("lblRenegade").textContent = `+${res.renegadeTickets} tickets`;
   document.getElementById("lblCheckins").textContent = `+${res.checkinTickets} tickets • +${fmt(res.checkinBp)} BP`;
   document.getElementById("lblSupply").textContent = `+${fmt(res.supplyBp)} BP`;
+  const starPlannedG = TODO_FREE.starlight.reduce((s, x) => s + (isPlanTask(x.id) ? x.gcoin : 0), 0);
+  document.getElementById("lblStarlight").textContent = `+${fmt(starPlannedG)}+ G-Coin`;
   document.getElementById("lblTokenTrades").textContent = `+${res.tokenTrades} pulls`;
   document.getElementById("lblGCoinDraws").textContent = `+${res.directGCoinTickets} pulls (−${fmt(res.singleDrawCost)} G-Coin)`;
   document.getElementById("gcoinTrackerInfo").textContent =
@@ -1150,7 +1163,8 @@ function updateAll(markDirty = true) {
     ["renegadeGrid", TODO_FREE.renegade],
     ["checkinGrid", TODO_FREE.checkin],
     ["supplyGrid", TODO_FREE.supply],
-    ["oneTimeGrid", TODO_FREE.onetime]
+    ["oneTimeGrid", TODO_FREE.onetime],
+    ["starlightGrid", TODO_FREE.starlight]
   ].forEach(([id, items]) => {
     const meter = document.getElementById(`meter_${id}`);
     if (!meter) return;
@@ -1482,7 +1496,7 @@ function buildProgressSummary() {
     `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 Bonus G-Coin, Dec 9): ${formatOptLabel(state.novIveCargoComp)}`,
     `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (+${fmt(state.novIveUniqueItems * 1000)} Bonus G-Coin starting Dec 22)`,
     "",
-    "[FREE EVENTS CHECKLIST (22 Total)]",
+    `[FREE EVENTS CHECKLIST (${ALL_FREE_TODOS.length} Total)]`,
     `- Planned (counted in THE SQUAD projections above — ${todoGroups.plan.length}): ${todoGroups.plan.length ? todoGroups.plan.join(", ") : "None"}`,
     `- Done (already in inventory — ${todoGroups.done.length}): ${todoGroups.done.length ? todoGroups.done.join(", ") : "None"}`,
     `- To Do (remaining unclaimed — ${todoGroups.todo.length}): ${todoGroups.todo.length ? todoGroups.todo.join(", ") : "None"}`,
