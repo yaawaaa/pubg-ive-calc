@@ -923,6 +923,7 @@ function updateAll(markDirty = true) {
     currentBp: " BP", currentGCoin: " G-Coin", limitedGCoin: " G-Coin",
     customGCoinDraws: " pulls",
     goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
+    starlightPractice: " Practice", starlightBanked: " Practice",
     novIveUniqueItems: " items"
   };
   Object.entries(units).forEach(([k, u]) => {
@@ -1110,7 +1111,7 @@ function updateAll(markDirty = true) {
       `Pre-December 16 pool: <span class="mono">${fmt(res.rawAvailableGCoin)}</span> − <span class="mono">${fmt(res.totalGCoinSpent)}</span> planned for Original IVE = <span class="mono">${fmt(res.gCoinRemaining)}</span> left for THE SQUAD.`;
   } else {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}.`;
+      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.starMidGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}.`;
   }
 
   const { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need } = computeGCoinOverlapSummary(res);
@@ -1148,13 +1149,13 @@ function updateAll(markDirty = true) {
   document.getElementById("gcoinExpiryPlan").innerHTML = isOrig
     ? `
       ${limitedWarningHtml}
-      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + Golden Egg Weeks 1–2 + Additional Drops + November Reward 1 + PGC Pass; Reward 2 arrives December 22). ${origStage1Note}</div>
+      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + Golden Egg Weeks 1–2 + Additional Drops + Starlight Debut 1 + November Reward 1 + PGC Pass; Reward 2 arrives December 22). ${origStage1Note}</div>
     `
     : `
       ${limitedWarningHtml}
       ${compNoteHtml}
-      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3.</div>
-      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
+      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong>, <strong>Starlight Debut 1 (100+ G-Coin, 7-day expiry)</strong>, and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3.</div>
+      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Starlight Debuts 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
@@ -1604,11 +1605,12 @@ function buildProgressSummary() {
   const s = state.squad;
 
   const expLabel = formatFullDate(state.limitedGCoinExpiry);
+  const primaryBatchBucket = (rSquad.limitedBatchDetails || []).find((x) => x.isPrimary)?.bucket || rSquad.limitedBucket;
   let limitedStatus = "None";
   if (state.limitedGCoin > 0) {
-    if (rSquad.limitedBucket === "expired") limitedStatus = `EXPIRED on ${expLabel} (excluded from projections)`;
-    else if (rSquad.limitedBucket === "early") limitedStatus = `Expires ${expLabel} (early — before December 10)`;
-    else if (rSquad.limitedBucket === "mid") limitedStatus = `Expires ${expLabel} (mid-December window)`;
+    if (primaryBatchBucket === "expired") limitedStatus = `EXPIRED on ${expLabel} (excluded from projections)`;
+    else if (primaryBatchBucket === "early") limitedStatus = `Expires ${expLabel} (early — before December 10)`;
+    else if (primaryBatchBucket === "mid") limitedStatus = `Expires ${expLabel} (mid-December window)`;
     else limitedStatus = `Expires ${expLabel} (late-December — counts toward Step 3)`;
   }
 

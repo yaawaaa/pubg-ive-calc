@@ -189,13 +189,26 @@ try {
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Main limited-time G-Coin/);
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Extra limited-time batch/);
 
-  // Starlight Trainee tracker renders Debut milestones and updates when Invested Practice changes.
+  // Starlight Trainee tracker range slider, stepper +, and numeric input all stay in sync and update Debut projections.
   await openTab("events");
   await page.locator("#starlightTrackerDetails summary").click();
-  await page.locator("#num_starlightPractice").fill("5000");
-  await page.locator("#num_starlightPractice").dispatchEvent("input");
+  await page.locator("#rng_starlightPractice").fill("5000");
+  await page.locator("#rng_starlightPractice").dispatchEvent("input");
+  assert.equal(await page.locator("#num_starlightPractice").inputValue(), "5000");
+  await page.locator("[data-inc='starlightPractice']").click();
+  assert.equal(await page.locator("#num_starlightPractice").inputValue(), "5100");
+  assert.equal(await page.locator("#rng_starlightPractice").inputValue(), "5100");
   assert.match(await page.locator("#lblStarlightSummary").textContent(), /Debuts/);
   assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Debut 1/);
+
+  // Starlight G-Coin toggles count cleanly into mid-December and late-December G-Coin windows without double-counting.
+  await page.locator("#todo_star_1 [data-val='todo']").click();
+  await openTab("overview");
+  assert.match(await page.locator("#gcoinWindowNote").textContent(), /2,300 mid-December/);
+  await openTab("events");
+  await page.locator("#todo_star_1 [data-val='plan']").click();
+  await openTab("overview");
+  assert.match(await page.locator("#gcoinWindowNote").textContent(), /2,400 mid-December/);
 
   // Clean reset at end + responsive overflow check across 320px..1280px.
   page.once("dialog", (d) => d.accept());
