@@ -230,6 +230,7 @@ try {
     return btns.some((btn) => btn.getBoundingClientRect().right > box.right + 1);
   });
   assert.equal(stepperOverflow, false, "Point Shop stepper button overflows container at 390px");
+  await page.setViewportSize({ width: 1280, height: 800 });
   await openTab("overview");
   for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 800]]) {
     await page.setViewportSize({ width, height });
