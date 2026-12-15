@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=53" />
+  <link rel="stylesheet" href="./styles.css?v=54" />
   <title>SUPPLY BAY — PUBG × IVE Pull Planner</title>
 </head>
 <body>
@@ -197,9 +197,9 @@
             <article class="stat">
               <span class="stat-icon icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/></svg></span>
               <div class="stat-body">
-                <span class="stat-label">Projected tokens</span>
+                <span class="stat-label">Tokens: owned &rarr; after pulls</span>
                 <strong class="stat-value" id="sumTokens">0</strong>
-                <span class="stat-sub" id="sumTokenGoal">750 to Emote</span>
+                <span class="stat-sub" id="sumTokenGoal">0 owned now</span>
               </div>
             </article>
             <article class="stat">
@@ -219,6 +219,9 @@
               </div>
             </article>
           </section>
+
+          <div id="origTokenExpiryNote" class="callout hidden" role="status"></div>
+          <div id="todoPotentialNote" class="callout hidden" role="status"></div>
 
           <section class="card milestone-card">
             <div class="card-head">
@@ -243,7 +246,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">The plan</h2>
-                <p class="card-desc">625 G-Coin before December 16 (8:00 AM Philippine Time) — fixed plan, does not change when toggling checkboxes.</p>
+                <p class="card-desc">December 15 plan: Original IVE is complete, and THE SQUAD reaches 85 pulls without spending money. Fixed text — it does not change when toggling checkboxes.</p>
               </div>
               <span class="pill pill-soft">Fixed guide</span>
             </div>
@@ -251,50 +254,49 @@
               <div class="advisor-box">
                 <div class="advisor-box-head">
                   <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (December 16)</span>
-                  <span class="pill text-warn">625 needed</span>
+                  <span class="pill text-ok">Complete</span>
                 </div>
                 <div class="advisor-ledger">
-                  <div class="advisor-ledger-row">1,625 (permanent G-Coin in your wallet)</div>
-                  <div class="advisor-ledger-row">+ 500 (Additional Drops — expires December 16)</div>
-                  <div class="advisor-ledger-row">+ 200 (Starlight Debut 1 — already claimed, expires December 22)</div>
-                  <div class="advisor-ledger-row">+ 400 (Golden Egg Week 1 — expires December 25)</div>
-                  <div class="advisor-ledger-row">+ 400 (Golden Egg Week 2 — already claimed, expires December 30)</div>
-                  <div class="advisor-ledger-total text-warn">= 3,125 G-Coin total → 3,750 − 3,125 = 625 G-Coin needed</div>
+                  <div class="advisor-ledger-row">Original IVE complete — 87 pulls opened (85 guarantee reached)</div>
+                  <div class="advisor-ledger-row">An Yujin claimed with the Member Set Selection Ticket</div>
+                  <div class="advisor-ledger-row">1,513 Supply Bay tokens + 500 from disassembling Gaeul = 2,013</div>
+                  <div class="advisor-ledger-row">Rei costs 2,000 tokens — leaves 13</div>
+                  <div class="advisor-ledger-total text-ok">= The skins are done. Only the tokens still have a deadline.</div>
                 </div>
                 <div class="advisor-move">
-                  <div class="advisor-move-title">Best Move Right Now</div>
-                  <p class="advisor-move-intro">Buy <strong>Step-Up Pack Step 4 (3,750 G-Coin)</strong> today, <strong>December 15</strong>, before the banner closes on <strong>December 16 at 8:00 AM Philippine Time</strong>:</p>
+                  <div class="advisor-move-title">Best Move Before December 21</div>
                   <ul class="advisor-list">
-                    <li>Top up at least <strong>625 G-Coin</strong> first (the smallest bundle that covers the gap). Your <strong>500 G-Coin</strong> Additional Drops batch expires on <strong>December 16</strong>, so it has to be spent in this same purchase.</li>
-                    <li>After Step 4: <strong>50 opened + 6 in inventory + 25 from Step 4 + 2 from the 55-pull milestone + 2 crafted with 400 tokens = 85 pulls</strong>. Claim the <strong>Member Set Selection Ticket</strong> and pick An Yujin before <strong>December 16 at 8:00 AM</strong>.</li>
-                    <li>Keep <strong>750 of your 933 remaining tokens</strong> for the Renegade emote. Special crafting closes <strong>December 21 at 8:00 AM</strong>.</li>
-                    <li>Unlocking any <strong>new unique Original IVE item</strong> before December 16 raises the December 22 Reward 2 bonus from <span class="mono">2,000</span> to <span class="mono">3,000 Bonus G-Coin</span>.</li>
-                    <li>Keep <strong>Starlight Debut 1</strong> and <strong>Golden Egg Week 2</strong> on <strong>Done</strong> in Free events — both G-Coin rewards are already in the wallet above, so leaving them on <strong>Plan</strong> would count the same G-Coin twice.</li>
+                    <li><strong>Choose Rei or the emote set.</strong> Rei costs <strong>2,000 tokens</strong>; disassembling Gaeul adds <strong>+500</strong> to your 1,513, which is enough. The Renegade Emote Set (750) plus one 500 item costs 1,250 and leaves 263 unused.</li>
+                    <li><strong>Rei keeps your unique count at 3</strong> (the two you keep + Rei), so the December 22 Reward 2 stays at <span class="mono">3,000 Bonus G-Coin</span>. Confirm the exchange screen says Rei is new before you commit.</li>
+                    <li><strong>Supply Bay token crafting closes December 21 at 8:00 AM Philippine Time.</strong> These tokens do not carry into THE SQUAD, so anything unspent is lost.</li>
                   </ul>
                 </div>
               </div>
               <div class="advisor-box">
                 <div class="advisor-box-head">
                   <span class="advisor-title"><span class="banner-dot dot-squad"></span>Stage 2: THE SQUAD (January 6)</span>
-                  <span class="pill text-ok">Step 2 + 3 covered</span>
+                  <span class="pill text-ok">85 pulls without paying</span>
                 </div>
                 <div class="advisor-ledger">
-                  <div class="advisor-ledger-row">2,000 (November Reward 2 — December 22, 2 items)</div>
-                  <div class="advisor-ledger-row">+ 1,000 (new unique skin unlocked before December 16)</div>
-                  <div class="advisor-ledger-row">+ 400 (Golden Egg Week 3 — claim December 22–23)</div>
+                  <div class="advisor-ledger-row">85 (G-Coin in your wallet)</div>
+                  <div class="advisor-ledger-row">+ 3,000 (November Reward 2 — 3 unique items, December 22)</div>
+                  <div class="advisor-ledger-row">+ 400 (Golden Egg Week 3 — December 22–23)</div>
                   <div class="advisor-ledger-row">+ 400 (Golden Egg Week 4 — December 24–31)</div>
-                  <div class="advisor-ledger-row">+ 500 (Christmas Dinner! 20 Spins — December 24–31)</div>
-                  <div class="advisor-ledger-row">+ 100 (Starlight Debut 3 — December 24, 15,000 Practice)</div>
-                  <div class="advisor-ledger-row">+ 300 (Starlight Debut 4 — December 29, 20,000 Practice)</div>
-                  <div class="advisor-ledger-total text-ok">= 4,700 G-Coin total → covers 2,675 (Step 2 + Step 3)</div>
+                  <div class="advisor-ledger-row">+ 500 (Christmas Dinner! — December 24–31)</div>
+                  <div class="advisor-ledger-row">+ 100 (Starlight Debut 3 — December 24)</div>
+                  <div class="advisor-ledger-row">+ 300 (Starlight Debut 4 — December 29)</div>
+                  <div class="advisor-ledger-total text-ok">= 4,785 G-Coin total → covers 2,675 (Step 2 + Step 3), with 2,110 spare</div>
                 </div>
                 <div class="advisor-move">
                   <div class="advisor-move-title">Best Move for An Yujin (85 / 85)</div>
                   <ul class="advisor-list">
-                    <li><strong>Free Tickets:</strong> Claim RENEGADE Weeks 1–3 (<strong>+6</strong>), December Check-in 2 (<strong>+2</strong>), and November Reward 1 (<strong>+10</strong>).</li>
-                    <li><strong>Free BP:</strong> Claim Weekly Supply ×5 (<strong>+115,000</strong>), Weapon Vault 10 Rookie skins (<strong>+30,000</strong>), Demolition Veteran (<strong>+5,000</strong>), Check-ins 1–4 (<strong>+10,000</strong>), and Golden Egg BP (<strong>+20,000</strong>).</li>
-                    <li><strong>Starlight Trainee (1,000/day):</strong> Do 30 min + 40 items daily (resets 10:00 AM Philippine Time) for Debut 1 (December 14), Debut 3 (December 24), and Debut 4 (December 29) = <strong>+500+ free G-Coin</strong> (Debut 6 at 30,000 is not reachable starting December 10).</li>
-                    <li><strong>Optional (skip if busy):</strong> Born to SurvIVE (+1 ticket, needs 2+ friends) and Weekend Heatwave (+300 G-Coin, December 25, 7:00 PM–1:00 AM only).</li>
+                    <li><strong>Leave Step 4 unplanned.</strong> It costs 3,750 G-Coin and is optional. Planning it turns the 2,110 spare into a 1,640 shortfall; the route below reaches 85 without it.</li>
+                    <li><strong>Plan only Step 2 + Step 3</strong> (2,675 G-Coin for 23 tickets). Buy them in late December, after Reward 2 and Golden Egg Weeks 3–4 land.</li>
+                    <li><strong>Pull ledger:</strong> 22 tickets in inventory + 3 milestone + 23 from Steps 2–3 + 23 Store BP tickets (230,000 BP) + 8–9 single draws + 6–9 token trades = <strong>85–89 pulls</strong>. Every path clears the 85 guarantee.</li>
+                    <li><strong>BP:</strong> 117,168 now + 119,000 still on To Do = 236,168. Claim the free To Do BP (Weekly Supply, Golden Egg Weeks 3–4, Demolition Veteran, Weapon Vault); spending 230,000 leaves about 6,000.</li>
+                    <li><strong>Tokens:</strong> 16 owned now → about 43–183 after 85–89 pulls, depending on how many you trade. Banner 2 tokens are separate from the 1,513 Original IVE tokens and expire January 11.</li>
+                    <li><strong>If you want the 750-token THE SQUAD emote,</strong> the zero-money route cannot also fund it — keep Step 4 planned and find 1,640 more G-Coin, or accept that the emote is out of reach.</li>
+                    <li><strong>Keep the checklist as a checklist.</strong> The projection only counts items marked Plan; the To Do callout shows the +2 tickets, +119,000 BP, and +2,000 G-Coin you still need to claim.</li>
                   </ul>
                 </div>
               </div>
@@ -924,6 +926,6 @@
     <div class="noscript">This planner needs JavaScript to calculate your pulls.</div>
   </noscript>
 
-  <script src="./app.js?v=53" defer></script>
+  <script src="./app.js?v=54" defer></script>
 </body>
 </html>

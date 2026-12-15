@@ -1121,24 +1121,28 @@ function updateAll(markDirty = true) {
   if (expInp) expInp.value = state.limitedGCoinExpiry || "2026-12-18";
 
   /* --- BP guidance --- */
+  const todoNoteHtml = (res.remFreeTickets > 0 || res.remFreeBp > 0 || res.remFreeGCoin > 0)
+    ? `<div class="plan-note"><strong>Still on To Do (not counted above):</strong> +${fmt(res.remFreeTickets)} tickets &bull; +${fmt(res.remFreeBp)} BP &bull; +${fmt(res.remFreeGCoin)} G-Coin. Claim them, or switch them to Plan to count them.</div>`
+    : "";
   const bpGapBadge = document.getElementById("lblBpGapSummary");
   const bpGuideEl = document.getElementById("bpGrindGuide");
   if (res.totalPulls >= 85) {
     bpGapBadge.textContent = "Target met";
     bpGapBadge.className = "text-ok";
-    bpGuideEl.innerHTML = `<div class="text-ok"><strong>You already have enough BP and pulls (${res.totalPulls} / 85).</strong></div>`;
+    bpGuideEl.innerHTML = `<div class="text-ok"><strong>You already have enough BP and pulls (${res.totalPulls} / 85).</strong></div>${todoNoteHtml}`;
   } else if (res.bpGapFor85 === null) {
     bpGapBadge.textContent = "50 BP cap not enough";
     bpGapBadge.className = "text-warn";
-    bpGuideEl.innerHTML = `<div class="text-warn">Even with all 50 Store BP tickets, you need more pulls from G-Coin, Step-Up Packs, Passes, or extra tickets.</div>`;
+    bpGuideEl.innerHTML = `<div class="text-warn">Even with all 50 Store BP tickets, you need more pulls from G-Coin, Step-Up Packs, Passes, or extra tickets.</div>${todoNoteHtml}`;
   } else if (isOrig && res.bpGapFor85 === 0 && res.neededBpTicketsFor85 > res.bpTickets) {
     bpGapBadge.textContent = `Plan ${res.neededBpTicketsFor85} Store BP tickets`;
     bpGapBadge.className = "text-prim";
     bpGuideEl.innerHTML = `
       <div><strong>You already have enough pre-December 16 BP.</strong> Raise <strong>Planned Original IVE BP Tickets</strong> in My Inventory to <span class="mono">${res.neededBpTicketsFor85}</span> (out of the 50 limit) to reach 85 pulls.</div>
+      ${todoNoteHtml}
     `;
   } else {
-    bpGapBadge.textContent = `${fmt(res.bpGapFor85)} more BP needed`;
+    bpGapBadge.textContent = `${fmt(res.bpGapFor85)} more BP needed${res.remFreeBp > 0 ? " (before To Do)" : ""}`;
     bpGapBadge.className = "text-warn";
     const afterVault = Math.max(0, res.bpGapFor85 - (getTaskStatus("one_vault") === "todo" ? 30000 : 0));
     bpGuideEl.innerHTML = `
@@ -1146,6 +1150,7 @@ function updateAll(markDirty = true) {
       ${isOrig ? `<div><strong>Original IVE:</strong> Adjust <strong>Planned Original IVE BP Tickets</strong> in My Inventory if buying Store BP tickets before December 16.</div>` : `<div><strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Free events." : (isDone("one_vault") ? "Marked done (already in inventory)." : `Open Free events and set it to Plan to drop the gap to ${fmt(afterVault)} BP.`)}</div>`}
       <div><strong>Daily Casual Mode (1-man squad vs bots):</strong> play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
       ${isOrig ? "" : `<div><strong>Optional passes:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin) and Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin).</div>`}
+      ${todoNoteHtml}
     `;
   }
 
@@ -1155,7 +1160,7 @@ function updateAll(markDirty = true) {
       `Pre-December 16 pool: <span class="mono">${fmt(res.rawAvailableGCoin)}</span> − <span class="mono">${fmt(res.totalGCoinSpent)}</span> planned for Original IVE = <span class="mono">${fmt(res.gCoinRemaining)}</span> left for THE SQUAD.`;
   } else {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.starMidGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}.`;
+      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.starMidGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}${res.remFreeGCoin > 0 ? ` • <span class="mono">+${fmt(res.remFreeGCoin)}</span> still on To Do` : ""}.`;
   }
 
   const { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need } = computeGCoinOverlapSummary(res);
@@ -1204,6 +1209,7 @@ function updateAll(markDirty = true) {
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
       <div>• <strong>Golden Egg Week 4, Christmas Dinner! and Weekend Heatwave:</strong> claim and earn these on <strong>December 25 or 26</strong> so every 7-day and 15-day timer overlaps through January 1, 2027.</div>
+      ${todoNoteHtml}
     `;
 
   /* --- headline metrics --- */
@@ -1237,15 +1243,40 @@ function updateAll(markDirty = true) {
       tokGoal.textContent = `${Math.max(0, 750 - res.totalTokensAfterTrade)} to Emote`; tokGoal.className = "stat-sub";
     }
   }
+  tokGoal.textContent = `${fmt(b.ownedTokens)} owned now • ${tokGoal.textContent}`;
 
   document.getElementById("sumGCoin").textContent = fmt(res.gCoinRemaining);
   const gStatus = document.getElementById("sumGCoinStatus");
   if (res.gCoinDiff < 0) {
-    gStatus.textContent = `Need ${fmt(Math.abs(res.gCoinDiff))} more`;
+    gStatus.textContent = `Need ${fmt(Math.abs(res.gCoinDiff))} more${res.remFreeGCoin > 0 ? ` • +${fmt(res.remFreeGCoin)} on To Do` : ""}`;
     gStatus.className = "stat-sub text-err";
   } else {
     gStatus.textContent = `${fmt(res.availableGCoin)} in − ${fmt(res.totalGCoinSpent)} out`;
     gStatus.className = "stat-sub text-ok";
+  }
+
+  /* --- token deadlines & To Do potential --- */
+  const tokenExpiryEl = document.getElementById("origTokenExpiryNote");
+  if (tokenExpiryEl) {
+    const origTokens = Number(state.orig.ownedTokens) || 0;
+    const tokenMsLeft = new Date(ORIG_TOKEN_EXPIRY).getTime() - Date.now();
+    const showTokenNote = origTokens >= 200 && tokenMsLeft > 0;
+    tokenExpiryEl.classList.toggle("hidden", !showTokenNote);
+    if (showTokenNote) {
+      tokenExpiryEl.innerHTML = `<strong>${fmt(origTokens)} Original IVE tokens expire December 21 at 8:00 AM Philippine Time.</strong> Rei costs 2,000 &mdash; disassemble Gaeul for +500 to reach 2,013. Or spend them on the Renegade Emote Set (750) plus a 500 item. These tokens do not carry into THE SQUAD.`;
+    }
+  }
+
+  const todoPotentialEl = document.getElementById("todoPotentialNote");
+  if (todoPotentialEl) {
+    const showTodoNote = res.remFreeTickets > 0 || res.remFreeBp > 0 || res.remFreeGCoin > 0;
+    todoPotentialEl.classList.toggle("hidden", !showTodoNote);
+    if (showTodoNote) {
+      const ticketWord = res.remFreeTickets === 1 ? "ticket" : "tickets";
+      const bpPotential = state.currentBp + res.remFreeBp;
+      const gcoinPotential = Math.max(0, res.availableGCoin - res.passGCoin) + res.remFreeGCoin;
+      todoPotentialEl.innerHTML = `<strong>Still on To Do &mdash; not counted in the projection:</strong> +${fmt(res.remFreeTickets)} ${ticketWord} &bull; +${fmt(res.remFreeBp)} BP &bull; +${fmt(res.remFreeGCoin)} G-Coin. Claiming them raises your pool to <strong>${fmt(bpPotential)} BP</strong> and <strong>${fmt(gcoinPotential)} G-Coin</strong>. Claim them, or switch them to <strong>Plan</strong> when you want the projection to include them.`;
+    }
   }
 
   /* --- progress ring & rail --- */
@@ -1279,7 +1310,7 @@ function updateAll(markDirty = true) {
 
   /* --- mini stats & sidebar wallet --- */
   document.getElementById("miniStats").textContent =
-    `${isOrig ? "Original IVE" : "THE SQUAD"}: ${res.totalPulls} / 85 pulls • ${fmt(res.totalTokensAfterTrade)} tokens • ${fmt(res.gCoinRemaining)} G-Coin`;
+    `${isOrig ? "Original IVE" : "THE SQUAD"}: ${res.totalPulls} / 85 pulls • ${fmt(b.ownedTokens)} \u2192 ${fmt(res.totalTokensAfterTrade)} tokens • ${fmt(res.gCoinRemaining)} G-Coin`;
   const sideBp = document.getElementById("sideBp");
   const sideGcoin = document.getElementById("sideGcoin");
   const sidePulls = document.getElementById("sidePulls");
@@ -1359,6 +1390,8 @@ const DEADLINES = {
   orig: "2026-12-16T08:00:00+08:00",
   squad: "2027-01-06T08:00:00+08:00"
 };
+
+const ORIG_TOKEN_EXPIRY = "2026-12-21T08:00:00+08:00";
 
 function updateHeroCountdown() {
   const el = document.getElementById("heroCountdown");

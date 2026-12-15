@@ -1073,6 +1073,11 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
+#origTokenExpiryNote,
+#todoPotentialNote {
+  margin-top: 12px;
+}
+
 .stat-sub {
   margin-top: 3px;
   overflow: hidden;

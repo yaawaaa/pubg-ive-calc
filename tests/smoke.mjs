@@ -139,8 +139,9 @@ try {
   await openTab("overview");
   assert.equal(await page.locator("[data-tab='plan']").count(), 0);
   assert.equal(await page.locator("#staticPlanGrid .advisor-box").count(), 2);
-  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /625 G-Coin needed/);
-  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Best Move Right Now/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Original IVE complete/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent(), /3,000/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Best Move Before December 21/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
