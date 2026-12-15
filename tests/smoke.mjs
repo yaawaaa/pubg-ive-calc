@@ -141,7 +141,14 @@ try {
   assert.equal(await page.locator("#staticPlanGrid .advisor-box").count(), 2);
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Original IVE complete/);
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Rei crafted for 2,000/);
-  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent(), /3,000/);
+  const stage2Ledger = await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent();
+  assert.match(stage2Ledger, /3,000/);
+  assert.match(stage2Ledger, /4,385 guaranteed G-Coin/);
+  assert.doesNotMatch(stage2Ledger, /4,785/, "Starlight Lucky G-Coin Boxes must not be counted as guaranteed income");
+  const stage2Move = await page.locator("#staticPlanGrid .advisor-move").nth(1).textContent();
+  assert.match(stage2Move, /2,040 shortfall/);
+  assert.match(stage2Move, /Lucky G-Coin Boxes/);
+  assert.match(stage2Move, /\+1,600 G-Coin/);
   assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
@@ -153,7 +160,9 @@ try {
   assert.equal(await page.evaluate(() => getTaskStatus("one_vault")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("egg_2")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("star_1")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("star_2")), "plan");
   assert.equal(await page.evaluate(() => getTaskStatus("star_4")), "plan");
+  assert.equal(await page.evaluate(() => getTaskStatus("star_6")), "todo");
   assert.equal(await page.evaluate(() => getTaskStatus("one_born")), "todo");
   assert.equal(await page.evaluate(() => getTaskStatus("one_heat")), "todo");
   await page.locator("#todo_chk_0 [data-val='done']").click();
@@ -191,8 +200,22 @@ try {
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Main limited-time G-Coin/);
   assert.match(await page.locator("#gcoinExpiryPlan").textContent(), /Extra limited-time batch/);
 
-  // Starlight Trainee tracker range slider, stepper +, Point Shop (/03), and numeric input all stay in sync and update projections.
+  // Starlight cumulative Debut table matches the official rewards (random Lucky G-Coin Boxes are not shown as fixed G-Coin).
   await openTab("events");
+  assert.equal(await page.locator("#starlightGrid .todo-row").count(), 6);
+  assert.equal(await page.locator("#starlightGrid .todo-title").nth(0).textContent(), "Starlight Debut 1 (5,000 Practice)");
+  assert.equal(await page.locator("#todo_star_1 .todo-reward").textContent(), "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)");
+  assert.equal(await page.locator("#todo_star_2 .todo-reward").textContent(), "Crystalline – M249 skin");
+  assert.equal(await page.locator("#todo_star_3 .todo-reward").textContent(), "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)");
+  assert.equal(await page.locator("#todo_star_4 .todo-reward").textContent(), "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)");
+  assert.equal(await page.locator("#todo_star_5 .todo-reward").textContent(), "LAND LOOT SURVIVE vest");
+  assert.equal(await page.locator("#todo_star_6 .todo-reward").textContent(), "500 G-Coin (7-day)");
+  assert.equal(await page.locator("#todo_star_6 .todo-tier-badge").textContent(), "Out of reach (30,000 Practice)");
+  const starGridText = await page.locator("#starlightGrid").textContent();
+  assert.doesNotMatch(starGridText, /\+100\+|\+300\+|66%|22%|11%/);
+  assert.equal(await page.locator("#lblStarlight").textContent(), "Lucky boxes not counted");
+
+  // Starlight Trainee tracker range slider, stepper +, Point Shop (/03), and numeric input all stay in sync and update projections.
   await page.locator("#starlightTrackerDetails summary").click();
   await page.locator("#rng_starlightPractice").fill("5000");
   await page.locator("#rng_starlightPractice").dispatchEvent("input");
@@ -207,18 +230,34 @@ try {
   await page.locator("[data-inc='starlightSpecialCrates']").click();
   assert.equal(await page.locator("#num_starlightSpecialCrates").inputValue(), "1");
   assert.match(await page.locator("#lblStarlightSummary").textContent(), /Debuts/);
-  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Debut 1/);
-  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /Point Shop \(\/03\)/);
-  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /250 planned/);
+  const starStatusText = await page.locator("#starlightTrackerStatus").textContent();
+  assert.match(starStatusText, /Debut 1 \(5,000 Practice\): Lucky G-Coin Box \(100–10,000 G-Coin, 7-day\)/);
+  assert.match(starStatusText, /Debut 2 \(10,000 Practice\): Crystalline – M249 skin/);
+  assert.match(starStatusText, /Debut 4 \(20,000 Practice\): Lucky G-Coin Box \(300–10,000 G-Coin, 7-day\)/);
+  assert.match(starStatusText, /Debut 5 \(25,000 Practice\): LAND LOOT SURVIVE vest/);
+  assert.match(starStatusText, /Debut 6 \(30,000 Practice\): 500 G-Coin \(7-day\)/);
+  assert.match(starStatusText, /not counted in guaranteed G-Coin totals/);
+  assert.match(starStatusText, /Point Shop \(\/03\)/);
+  assert.match(starStatusText, /250 planned/);
 
-  // Starlight G-Coin toggles count cleanly into mid-December and late-December G-Coin windows without double-counting.
+  // Starlight rows are checklist milestones only: Lucky G-Coin Boxes never change guaranteed G-Coin totals.
   await page.locator("#todo_star_1 [data-val='todo']").click();
+  await page.locator("#todo_star_3 [data-val='todo']").click();
+  await page.locator("#todo_star_4 [data-val='todo']").click();
+  const remWithStarTodo = await page.evaluate(() => calculateBanner("squad").remFreeGCoin);
   await openTab("overview");
-  assert.match(await page.locator("#gcoinWindowNote").textContent(), /2,300 mid-December/);
+  const gcoinNoteWithStarTodo = await page.locator("#gcoinWindowNote").textContent();
+  assert.match(gcoinNoteWithStarTodo, /2,300 mid-December/);
   await openTab("events");
   await page.locator("#todo_star_1 [data-val='plan']").click();
+  await page.locator("#todo_star_3 [data-val='plan']").click();
+  await page.locator("#todo_star_4 [data-val='plan']").click();
+  assert.equal(await page.evaluate(() => calculateBanner("squad").remFreeGCoin), remWithStarTodo);
+  await page.locator("#todo_star_1 [data-val='done']").click();
+  assert.equal(await page.evaluate(() => calculateBanner("squad").remFreeGCoin), remWithStarTodo);
   await openTab("overview");
-  assert.match(await page.locator("#gcoinWindowNote").textContent(), /2,400 mid-December/);
+  assert.equal(await page.locator("#gcoinWindowNote").textContent(), gcoinNoteWithStarTodo);
+  assert.doesNotMatch(gcoinNoteWithStarTodo, /2,400 mid-December/);
 
   // Token pools stay separate: Original IVE reserves 2,000 for Rei, THE SQUAD reserves 750 for the emote.
   await switchBanner("orig");
