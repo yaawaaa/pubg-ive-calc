@@ -89,7 +89,7 @@ const STARLIGHT_DEBUTS = [
   { debut: 3, req: 15000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 4, req: 20000, reward: "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 5, req: 25000, reward: "LAND LOOT SURVIVE vest", sub: "Cumulative Debut reward • outfit" },
-  { debut: 6, req: 30000, reward: "500 G-Coin (7-day)", sub: "Cumulative Debut reward • fixed 7-day G-Coin (needs 30,000 Practice, out of reach before January 5)", tier: "optional", tierNote: "Out of reach (30,000 Practice)" }
+  { debut: 6, req: 30000, reward: "500 G-Coin (7-day)", sub: "Cumulative Debut reward • fixed 7-day G-Coin (needs 30,000 Practice; event max is 33,000 from December 3)", tier: "optional", tierNote: "Needs 30,000 Practice" }
 ];
 
 const TODO_FREE = {
@@ -1103,7 +1103,7 @@ function updateAll(markDirty = true) {
     }).join("");
     const shortToDebut6 = Math.max(0, 30000 - stStats.projectedTotal);
     const debut6Note = shortToDebut6 > 0
-      ? `Debut 6's fixed 500 G-Coin (7-day) needs ${fmt(shortToDebut6)} more Practice before January 5, so it is out of reach and not counted.`
+      ? `Debut 6's fixed 500 G-Coin (7-day) needs 30,000 Practice; your projection is ${fmt(shortToDebut6)} short before January 5, so it is not counted.`
       : `Debut 6's fixed 500 G-Coin (7-day) is projected to be reached, but it is not auto-counted — add it as extra G-Coin once claimed.`;
     const pointSurplusText = stStats.pointSurplus >= 0
       ? `<strong class="text-ok">+${fmt(stStats.pointSurplus)} Points left</strong> (enough for ${Math.floor(stStats.pointSurplus / 50)} Special Crates at 50 Points each)`
@@ -1210,7 +1210,7 @@ function updateAll(markDirty = true) {
       ${compNoteHtml}
       <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight's Debut 1 Lucky G-Coin Box (random 100–10,000 G-Coin, 7-day) is not counted.</div>
       <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
-      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income,</strong> so they are excluded from the pools above. Debut 6's 500 G-Coin (7-day) needs 30,000 Practice and is out of reach before January 5.</div>
+      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income,</strong> so they are excluded from the pools above. Debut 6's 500 G-Coin (7-day) needs 30,000 Practice; with the remaining daily cycles before January 5 (10:00 AM), it is not counted.</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>

@@ -148,6 +148,8 @@ try {
   const stage2Move = await page.locator("#staticPlanGrid .advisor-move").nth(1).textContent();
   assert.match(stage2Move, /2,040 shortfall/);
   assert.match(stage2Move, /Lucky G-Coin Boxes/);
+  assert.match(stage2Move, /December 3 to January 5/);
+  assert.match(stage2Move, /ceiling is 26,000/);
   assert.match(stage2Move, /\+1,600 G-Coin/);
   assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
@@ -210,7 +212,7 @@ try {
   assert.equal(await page.locator("#todo_star_4 .todo-reward").textContent(), "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)");
   assert.equal(await page.locator("#todo_star_5 .todo-reward").textContent(), "LAND LOOT SURVIVE vest");
   assert.equal(await page.locator("#todo_star_6 .todo-reward").textContent(), "500 G-Coin (7-day)");
-  assert.equal(await page.locator("#todo_star_6 .todo-tier-badge").textContent(), "Out of reach (30,000 Practice)");
+  assert.equal(await page.locator("#todo_star_6 .todo-tier-badge").textContent(), "Needs 30,000 Practice");
   const starGridText = await page.locator("#starlightGrid").textContent();
   assert.doesNotMatch(starGridText, /\+100\+|\+300\+|66%|22%|11%/);
   assert.equal(await page.locator("#lblStarlight").textContent(), "Lucky boxes not counted");
