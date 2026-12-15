@@ -224,16 +224,18 @@ try {
   await openTab("stats");
   await page.locator("#num_ownedTokens").fill("1513");
   await page.locator("#num_ownedTokens").dispatchEvent("input");
-  await openTab("overview");
   assert.equal(await page.locator("#tradeKeepBtn").textContent(), "Keep 2,000 for Rei");
   await page.locator("#tradeKeepBtn").click();
+  await openTab("overview");
   assert.equal(await page.locator("#sumPulls").textContent(), "0");
   assert.equal(await page.locator("#sumTokens").textContent(), "1,513");
   const origTokenNote = await page.locator("#origTokenExpiryNote").textContent();
   assert.match(origTokenNote, /only buy Original IVE items/);
   assert.doesNotMatch(origTokenNote, /Renegade/, "Original IVE tokens must never point at THE SQUAD emote");
   await switchBanner("squad");
+  await openTab("stats");
   assert.equal(await page.locator("#tradeKeepBtn").textContent(), "Save 750 for emote");
+  await openTab("overview");
   assert.doesNotMatch(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Renegade Emote Set \(750\) plus/);
 
   // Clean reset at end + responsive overflow check across 320px..1280px (including expanded Starlight Point Shop steppers).
