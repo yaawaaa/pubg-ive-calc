@@ -149,7 +149,8 @@ try {
   assert.match(stage2Move, /2,040 shortfall/);
   assert.match(stage2Move, /Lucky G-Coin Boxes/);
   assert.match(stage2Move, /December 3 to January 5/);
-  assert.match(stage2Move, /ceiling is 26,000/);
+  assert.match(stage2Move, /6,000 Practice now/);
+  assert.match(stage2Move, /ceiling is 27,000/);
   assert.match(stage2Move, /\+1,600 G-Coin/);
   assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
