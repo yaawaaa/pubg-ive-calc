@@ -40,7 +40,7 @@ function makeBannerDefaults(drawMode = "max") {
 const GLOBAL_SLIDER_KEYS = new Set([
   "currentBp", "currentGCoin", "limitedGCoin",
   "goldenEggBalance", "goldenEggChests", "goldenEggPolymers", "novIveUniqueItems",
-  "starlightPractice", "starlightBanked", "starlightPoints", "starlightSpecialCrates", "starlightStatBoosts"
+  "starlightPractice", "starlightBanked", "starlightLuckyGCoin", "starlightPoints", "starlightSpecialCrates", "starlightStatBoosts"
 ]);
 
 const DEFAULT_STATE = {
@@ -62,6 +62,7 @@ const DEFAULT_STATE = {
   goldenEggSets: [false, false, false, false],
   starlightPractice: 0,
   starlightBanked: 0,
+  starlightLuckyGCoin: 200,
   starlightIncludeToday: true,
   starlightDailyTier: 1000,
   starlightPoints: 0,
@@ -72,6 +73,7 @@ const DEFAULT_STATE = {
   novIveUniqueItems: 0,
   passPgc: "none",
   passFestive: "none",
+  starterPack: "none",
   doneTasks: {},
   doneTimeline: {}
 };
@@ -461,7 +463,8 @@ function buildControls() {
     starBox.innerHTML = "";
     [
       { key: "starlightPractice", label: "Invested Practice so far", min: 0, max: 30000, step: 100, editable: true, hint: "(5,000 per Debut)" },
-      { key: "starlightBanked", label: "Unspent Practice in bank", min: 0, max: 5000, step: 100, editable: true }
+      { key: "starlightBanked", label: "Unspent Practice in bank", min: 0, max: 5000, step: 100, editable: true },
+      { key: "starlightLuckyGCoin", label: "Starlight Lucky box G-Coin counted", min: 0, max: 1000, step: 50, editable: true, hint: "(random 7-day; plan assumes 2 × 100 — not guaranteed)" }
     ].forEach((cfg) => starBox.appendChild(makeSliderRow(cfg)));
   }
 
@@ -690,6 +693,7 @@ function calculateBanner(bannerKey) {
   const novCompPlanned = state.novIveCargoComp === "plan";
   const pgcPlanned = state.passPgc === "plan";
   const festPlanned = state.passFestive === "plan";
+  const starterPlanned = state.starterPack === "plan";
   const compTickets = isSquad && novCompPlanned ? 10 : 0;
   const compReward1GCoin = novCompPlanned ? 1000 : 0;
   const compReward2GCoin = Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
@@ -697,6 +701,8 @@ function calculateBanner(bannerKey) {
 
   const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0);
   const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0);
+  const starterBp = starterPlanned ? 10000 : 0;
+  const starterGCoin = starterPlanned ? 500 : 0;
 
   const preDec16CheckinBp = (isPlanTask("chk_0") ? 2500 : 0) + (isPlanTask("chk_1") ? 2500 : 0);
   const preDec16SupplyBp = (isPlanTask("sup_0") ? 23000 : 0) + (isPlanTask("sup_1") ? 23000 : 0);
@@ -708,7 +714,7 @@ function calculateBanner(bannerKey) {
   const remainingBpCap = Math.max(0, 50 - b.bpBought);
   let totalBp = 0, bpTickets = 0;
   if (isSquad) {
-    totalBp = Math.max(0, state.currentBp + supplyBp + checkinBp + demoBp + vaultBpDone + eggBp + passBp + customBp - origBpReserved);
+    totalBp = Math.max(0, state.currentBp + supplyBp + checkinBp + demoBp + vaultBpDone + eggBp + passBp + starterBp + customBp - origBpReserved);
     bpTickets = Math.min(remainingBpCap, Math.floor(totalBp / 10000));
   } else {
     totalBp = state.currentBp + preDec16SupplyBp + preDec16CheckinBp + demoBp + vaultBpDone + preDec16EggBp + (pgcPlanned ? 78500 : 0) + customBp;
@@ -725,9 +731,10 @@ function calculateBanner(bannerKey) {
   const limitedGCoinUsable = limitedStats.usableTotal;
   const limitedBucket = limitedStats.overallBucket;
   const starlightStats = computeStarlightStats(eventDay);
+  const starlightLuckyGCoin = Math.max(0, Number(state.starlightLuckyGCoin) || 0);
   const preDec16Pool = state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compReward1GCoin + (pgcPlanned ? 400 : 0);
   const rawAvailableGCoin = isSquad
-    ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + customGCoin)
+    ? (state.currentGCoin + limitedGCoinUsable + eggMidGCoin + addDropsGCoin + compGCoin + lateDecGCoin + passGCoin + starterGCoin + starlightLuckyGCoin + customGCoin)
     : (preDec16Pool + customGCoin);
   const availableGCoin = Math.max(0, rawAvailableGCoin - origGCoinReserved);
 
@@ -831,7 +838,7 @@ function calculateBanner(bannerKey) {
     totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
     eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compReward1GCoin, compReward2GCoin, compGCoin, limitedBucket, limitedGCoinUsable, limitedStats, limitedBatchDetails: limitedStats.batches, starlightStats,
     activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
-    renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, customBp, customGCoin,
+    renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, starterBp, starterGCoin, starlightLuckyGCoin, customBp, customGCoin,
     remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
     rawAvailableGCoin, preDec16Pool, origGCoinReserved, origBpReserved, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
     eventTickets, stepTickets, directGCoinTickets, customTickets,
@@ -880,8 +887,10 @@ function computeGCoinOverlapSummary(res) {
 
   const comp2Bonus = isOrigBanner ? 0 : res.compReward2GCoin;
   const festiveG = !isOrigBanner && state.passFestive === "plan" ? 500 : 0;
+  const starterG = !isOrigBanner && state.starterPack === "plan" ? 500 : 0;
+  const starlightG = !isOrigBanner ? res.starlightLuckyGCoin : 0;
   const midPoolTotal = res.eggWeek1GCoin + res.addDropsGCoin + res.eggWeek2GCoin + res.compReward1GCoin + midLimited;
-  const latePeakPool = res.lateDecGCoin + comp2Bonus + eggWeek2Rollover + comp1Rollover + pgcRollover + permRollover + festiveG + lateLimitedRollover + extraGNow;
+  const latePeakPool = res.lateDecGCoin + comp2Bonus + eggWeek2Rollover + comp1Rollover + pgcRollover + permRollover + festiveG + starterG + starlightG + lateLimitedRollover + extraGNow;
 
   const lateSources = [];
   if (comp1Rollover > 0) lateSources.push(`November Reward 1 Bonus G-Coin (${fmt(comp1Rollover)} G-Coin)`);
@@ -894,6 +903,8 @@ function computeGCoinOverlapSummary(res) {
   if (permRollover > 0) lateSources.push(`Permanent G-Coin (${fmt(permRollover)} G-Coin)`);
   if (lateLimitedRollover > 0) lateSources.push(`Late-December Limited-time G-Coin (${fmt(lateLimitedRollover)} G-Coin)`);
   if (pgcRollover + festiveG > 0) lateSources.push(`Event Passes (${fmt(pgcRollover + festiveG)} G-Coin)`);
+  if (starterG > 0) lateSources.push(`Starter Pack (${fmt(starterG)} G-Coin)`);
+  if (starlightG > 0) lateSources.push(`Starlight Lucky boxes (${fmt(starlightG)} G-Coin counted, not guaranteed)`);
   if (extraGNow > 0) lateSources.push(`Custom or extra G-Coin (${fmt(extraGNow)} G-Coin)`);
 
   return { midPoolTotal, origReserved: isOrigBanner ? 0 : res.origGCoinReserved, latePeakPool, lateSources, stage2Need: 1875 };
@@ -956,7 +967,7 @@ function updateAll(markDirty = true) {
     currentBp: " BP", currentGCoin: " G-Coin", limitedGCoin: " G-Coin",
     customGCoinDraws: " pulls",
     goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
-    starlightPractice: " Practice", starlightBanked: " Practice",
+    starlightPractice: " Practice", starlightBanked: " Practice", starlightLuckyGCoin: " G-Coin",
     starlightPoints: " Points", starlightSpecialCrates: " crates", starlightStatBoosts: " boosts",
     novIveUniqueItems: " items"
   };
@@ -1029,7 +1040,7 @@ function updateAll(markDirty = true) {
   document.querySelectorAll(".gmode-btn").forEach((btn) => {
     btn.className = btn.dataset.gmode === b.gcoinDrawMode ? "gmode-btn is-active" : "gmode-btn";
   });
-  ["passPgc", "passFestive", "novIveCargoComp"].forEach((k) => {
+  ["passPgc", "passFestive", "starterPack", "novIveCargoComp"].forEach((k) => {
     const st = state[k];
     document.querySelectorAll(`[data-opt="${k}"]`).forEach((btn) => {
       const val = btn.dataset.val;
@@ -1086,7 +1097,9 @@ function updateAll(markDirty = true) {
   document.getElementById("lblRenegade").textContent = `+${res.renegadeTickets} tickets`;
   document.getElementById("lblCheckins").textContent = `+${res.checkinTickets} tickets • +${fmt(res.checkinBp)} BP`;
   document.getElementById("lblSupply").textContent = `+${fmt(res.supplyBp)} BP`;
-  document.getElementById("lblStarlight").textContent = "Lucky boxes not counted";
+  document.getElementById("lblStarlight").textContent = res.starlightLuckyGCoin > 0
+    ? `${fmt(res.starlightLuckyGCoin)} counted (not guaranteed)`
+    : "Lucky boxes not counted";
   const stStats = res.starlightStats;
   const starSumEl = document.getElementById("lblStarlightSummary");
   if (starSumEl && stStats) {
@@ -1111,7 +1124,7 @@ function updateAll(markDirty = true) {
     starBoxEl.innerHTML = `
       <div><strong>Projected Practice by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedTotal)}</span> (${fmt(stStats.startTotal)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPace)}/day) &rarr; <strong class="${stStats.debutsProjected >= 4 ? "text-ok" : "text-warn"}">${stStats.debutsProjected} / 6 Debuts</strong></div>
       ${debutRows}
-      <div><strong>Lucky G-Coin Boxes are not guaranteed income:</strong> Debuts 1, 3, and 4 give random 7-day G-Coin boxes (100–10,000 or 300–10,000 G-Coin), so their value is not counted in guaranteed G-Coin totals. ${debut6Note}</div>
+      <div><strong>Lucky G-Coin Boxes are random 7-day rewards, not guaranteed income:</strong> ${res.starlightLuckyGCoin > 0 ? `counted in your plan: ${fmt(res.starlightLuckyGCoin)} G-Coin (adjustable above; plan assumes 2 × 100 from Debuts 1 and 3).` : "none are counted in your plan."} Debut 4's box (300–10,000) is not auto-added. ${debut6Note}</div>
       <div><strong>Point Shop (/03) by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedPoints)} Points</span> (${fmt(stStats.pointsOwned)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPointsPace)}/day) &minus; <span class="mono">${fmt(stStats.plannedPointsCost)}</span> planned = ${pointSurplusText}</div>
     `;
   }
@@ -1154,7 +1167,7 @@ function updateAll(markDirty = true) {
       <div><strong>Remaining BP needed for 85 pulls:</strong> <span class="mono">${fmt(res.bpGapFor85)} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + b.bpBought}</span> of 50 Store BP tickets).</div>
       ${isOrig ? `<div><strong>Original IVE:</strong> Adjust <strong>Planned Original IVE BP Tickets</strong> in My Inventory if buying Store BP tickets before December 16.</div>` : `<div><strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Free events." : (isDone("one_vault") ? "Marked done (already in inventory)." : `Open Free events and set it to Plan to drop the gap to ${fmt(afterVault)} BP.`)}</div>`}
       <div><strong>Daily Casual Mode (1-man squad vs bots):</strong> play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
-      ${isOrig ? "" : `<div><strong>Optional passes:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin) and Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin).</div>`}
+      ${isOrig ? "" : `<div><strong>Optional passes &amp; packs:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin), Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin), and Starter Pack (+10,000 BP + 500 G-Coin).</div>`}
       ${todoNoteHtml}
     `;
   }
@@ -1165,7 +1178,7 @@ function updateAll(markDirty = true) {
       `Pre-December 16 pool: <span class="mono">${fmt(res.rawAvailableGCoin)}</span> − <span class="mono">${fmt(res.totalGCoinSpent)}</span> planned for Original IVE = <span class="mono">${fmt(res.gCoinRemaining)}</span> left for THE SQUAD.`;
   } else {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}${res.remFreeGCoin > 0 ? ` • <span class="mono">+${fmt(res.remFreeGCoin)}</span> still on To Do` : ""}. Starlight Lucky G-Coin Boxes are random and not counted.`;
+      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.passGCoin + res.starterGCoin > 0 ? ` • <span class="mono">${fmt(res.passGCoin + res.starterGCoin)}</span> paid packs/pass` : ""}${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}${res.remFreeGCoin > 0 ? ` • <span class="mono">+${fmt(res.remFreeGCoin)}</span> still on To Do` : ""}. ${res.starlightLuckyGCoin > 0 ? `Starlight Lucky boxes counted: <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin (random 7-day, not guaranteed).` : "Starlight Lucky G-Coin Boxes are random and not counted."}`;
   }
 
   const { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need } = computeGCoinOverlapSummary(res);
@@ -1208,9 +1221,9 @@ function updateAll(markDirty = true) {
     : `
       ${limitedWarningHtml}
       ${compNoteHtml}
-      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight's Debut 1 Lucky G-Coin Box (random 100–10,000 G-Coin, 7-day) is not counted.</div>
-      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
-      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income,</strong> so they are excluded from the pools above. Debut 6's 500 G-Coin (7-day) needs 30,000 Practice; with the remaining daily cycles before January 5 (10:00 AM), it is not counted.</div>
+      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight Lucky boxes are handled separately below.</div>
+      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass + Starter Pack for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
+      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income.</strong> ${res.starlightLuckyGCoin > 0 ? `Your plan counts <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin from them (2 × 100 assumed; adjustable in the Starlight tracker).` : "None are currently counted."} Debut 4's 300 G-Coin minimum box and Debut 6's 500 G-Coin (30,000 Practice, out of reach from 6,000 now) are not counted.</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
@@ -1301,7 +1314,7 @@ function updateAll(markDirty = true) {
     if (showTodoNote) {
       const ticketWord = res.remFreeTickets === 1 ? "ticket" : "tickets";
       const bpPotential = state.currentBp + res.remFreeBp;
-      const gcoinPotential = Math.max(0, res.availableGCoin - res.passGCoin) + res.remFreeGCoin;
+      const gcoinPotential = Math.max(0, res.availableGCoin - res.passGCoin - res.starterGCoin - res.starlightLuckyGCoin) + res.remFreeGCoin;
       todoPotentialEl.innerHTML = `<strong>Still on To Do &mdash; not counted in the projection:</strong> +${fmt(res.remFreeTickets)} ${ticketWord} &bull; +${fmt(res.remFreeBp)} BP &bull; +${fmt(res.remFreeGCoin)} G-Coin. Claiming them raises your pool to <strong>${fmt(bpPotential)} BP</strong> and <strong>${fmt(gcoinPotential)} G-Coin</strong>. Claim them, or switch them to <strong>Plan</strong> when you want the projection to include them.`;
     }
   }
@@ -1758,6 +1771,7 @@ function buildProgressSummary() {
     "[PASSES & NOVEMBER IVE REWARDS (Shared)]",
     `- Event Pass: PGC 2026 ($3.99, +78,500 BP & +400 G-Coin): ${formatOptLabel(state.passPgc)}`,
     `- Survivor Pass: Festive Fiasco ($4.99, +44,000 BP & +500 G-Coin): ${formatOptLabel(state.passFestive)}`,
+    `- Starter Pack (₱127, +10,000 BP & +500 G-Coin): ${formatOptLabel(state.starterPack)}`,
     `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 Bonus G-Coin, Dec 9): ${formatOptLabel(state.novIveCargoComp)}`,
     `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (+${fmt(state.novIveUniqueItems * 1000)} Bonus G-Coin starting Dec 22)`,
     "",
@@ -1777,7 +1791,7 @@ function buildProgressSummary() {
     `- Invested=${fmt(state.starlightPractice)}, Unspent Bank=${fmt(state.starlightBanked)}, Daily Pace=+${fmt(state.starlightDailyTier)}/day, Include Today=${state.starlightIncludeToday ? "Yes" : "No"}`,
     `- Projected Practice by Jan 5: ${fmt(stStats.projectedTotal)} (${stStats.debutsProjected}/6 Debuts; Pre-Dec 16=${fmt(stStats.preDec16Total)})`,
     `- Cumulative Debut Rewards: ${STARLIGHT_DEBUTS.map((d) => `${d.debut} Debut${d.debut === 1 ? "" : "s"} (${fmt(d.req)} Practice) = ${d.reward}`).join(" | ")}`,
-    `- G-Coin counted from Starlight: 0 (Lucky G-Coin Boxes are random 7-day rewards and excluded; Debut 6's 500 G-Coin needs 30,000 Practice)`,
+    `- G-Coin counted from Starlight: ${fmt(rSquad.starlightLuckyGCoin)} (Lucky G-Coin Boxes are random 7-day rewards and not guaranteed; plan assumes 2 × 100 if set to 200; Debut 6's 500 G-Coin needs 30,000 Practice and is not counted)`,
     `- Point Shop (/03): Points=${fmt(state.starlightPoints)} (+${fmt(stStats.dailyPointsPace)}/day) | Projected=${fmt(stStats.projectedPoints)} vs Planned Cost=${fmt(stStats.plannedPointsCost)} (Crates=${state.starlightSpecialCrates}, StatBoosts=${state.starlightStatBoosts}, Items=${checkedShopItems.length ? checkedShopItems.join(", ") : "None"}, Net=${stStats.pointSurplus >= 0 ? "+" : ""}${fmt(stStats.pointSurplus)})`
   ].join("\n");
 }
@@ -1876,6 +1890,7 @@ function normalizeState(parsed) {
       : [],
     starlightPractice: Math.max(0, Math.floor(Number(p.starlightPractice) || 0)),
     starlightBanked: Math.max(0, Math.floor(Number(p.starlightBanked) || 0)),
+    starlightLuckyGCoin: Math.max(0, Math.floor(Number(p.starlightLuckyGCoin ?? DEFAULT_STATE.starlightLuckyGCoin) || 0)),
     starlightIncludeToday: p.starlightIncludeToday !== undefined ? !!p.starlightIncludeToday : true,
     starlightDailyTier: Number(p.starlightDailyTier) || 1000,
     starlightPoints: Math.max(0, Math.floor(Number(p.starlightPoints) || 0)),
@@ -1886,6 +1901,7 @@ function normalizeState(parsed) {
     squad: normalizeBannerState(squadSrc, "max"),
     passPgc: normOptMode(p.passPgc),
     passFestive: normOptMode(p.passFestive),
+    starterPack: normOptMode(p.starterPack),
     novIveCargoComp: normOptMode(p.novIveCargoComp),
     goldenEggSets: Array.isArray(p.goldenEggSets) ? p.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],
     goldenEggSkipDays: p.goldenEggSkipDays && typeof p.goldenEggSkipDays === "object" ? p.goldenEggSkipDays : {},
