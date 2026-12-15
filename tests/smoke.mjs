@@ -140,8 +140,9 @@ try {
   assert.equal(await page.locator("[data-tab='plan']").count(), 0);
   assert.equal(await page.locator("#staticPlanGrid .advisor-box").count(), 2);
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Original IVE complete/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Rei crafted for 2,000/);
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent(), /3,000/);
-  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Best Move Before December 21/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
 
@@ -232,6 +233,13 @@ try {
   const origTokenNote = await page.locator("#origTokenExpiryNote").textContent();
   assert.match(origTokenNote, /only buy Original IVE items/);
   assert.doesNotMatch(origTokenNote, /Renegade/, "Original IVE tokens must never point at THE SQUAD emote");
+  await openTab("stats");
+  await page.locator("#num_ownedTokens").fill("13");
+  await page.locator("#num_ownedTokens").dispatchEvent("input");
+  await openTab("overview");
+  assert.equal(await page.locator("#sumTokens").textContent(), "13");
+  assert.match(await page.locator("#origTokenExpiryNote").textContent(), /below the 200-token ticket trade/);
+  assert.match(await page.locator("#sumTokenGoal").textContent(), /Too few tokens to use/);
   await switchBanner("squad");
   await openTab("stats");
   assert.equal(await page.locator("#tradeKeepBtn").textContent(), "Save 750 for emote");

@@ -1236,7 +1236,7 @@ function updateAll(markDirty = true) {
     } else if (res.totalTokensAfterTrade >= 200) {
       tokGoal.textContent = `Trade eligible (+${Math.floor(res.totalTokensAfterTrade / 200)})`; tokGoal.className = "stat-sub text-prim";
     } else {
-      tokGoal.textContent = `${Math.max(0, 200 - res.totalTokensAfterTrade)} to token trade`; tokGoal.className = "stat-sub";
+      tokGoal.textContent = "Too few tokens to use"; tokGoal.className = "stat-sub";
     }
   } else {
     if (res.totalTokensAfterTrade >= 2000) {
@@ -1266,27 +1266,27 @@ function updateAll(markDirty = true) {
   if (tokenExpiryEl) {
     const origTokens = Number(state.orig.ownedTokens) || 0;
     const tokenMsLeft = new Date(ORIG_TOKEN_EXPIRY).getTime() - Date.now();
-    const showTokenNote = origTokens >= 200 && tokenMsLeft > 0;
+    const showTokenNote = origTokens > 0 && tokenMsLeft > 0;
     tokenExpiryEl.classList.toggle("hidden", !showTokenNote);
     if (showTokenNote) {
       const withGaeul = origTokens + 500;
-      let reiLine;
+      let body;
       if (origTokens >= 2000) {
-        reiLine = "Rei costs 2,000 and is already covered.";
+        body = "Rei costs 2,000 and is already covered.";
+      } else if (origTokens >= 1500) {
+        body = `Rei costs 2,000 &mdash; disassemble Gaeul (+500) to reach ${fmt(withGaeul)}. Without disassembling, an IVE Gear or Weapon Set (1,000) plus an emote (500) uses 1,500.`;
       } else if (withGaeul >= 2000) {
-        reiLine = `Rei costs 2,000 &mdash; disassemble Gaeul (+500) to reach ${fmt(withGaeul)}.`;
-      } else {
-        reiLine = `Rei costs 2,000 &mdash; even with Gaeul's +500 you would have ${fmt(withGaeul)}.`;
-      }
-      let altLine = "";
-      if (origTokens >= 1500) {
-        altLine = " Without disassembling, an IVE Gear or Weapon Set (1,000) plus an emote (500) uses 1,500.";
+        body = `Rei costs 2,000 &mdash; disassemble Gaeul (+500) to reach ${fmt(withGaeul)}.`;
       } else if (origTokens >= 1000) {
-        altLine = " An IVE Gear or Weapon Set (1,000) is within reach.";
+        body = "An IVE Gear or Weapon Set (1,000) is within reach.";
       } else if (origTokens >= 500) {
-        altLine = " A 500-token emote is within reach.";
+        body = "A 500-token emote is within reach.";
+      } else if (origTokens >= 200) {
+        body = "That is below the smallest craft (a 500-token emote); only the 200-token ticket trade is available.";
+      } else {
+        body = "That is below the 200-token ticket trade and the smallest craft (a 500-token emote), so they cannot buy anything.";
       }
-      tokenExpiryEl.innerHTML = `<strong>${fmt(origTokens)} Original IVE tokens expire December 21 at 8:00 AM Philippine Time.</strong> ${reiLine}${altLine} These tokens only buy Original IVE items and do not carry into THE SQUAD.`;
+      tokenExpiryEl.innerHTML = `<strong>${fmt(origTokens)} Original IVE ${origTokens === 1 ? "token expires" : "tokens expire"} December 21 at 8:00 AM Philippine Time.</strong> ${body} These tokens only buy Original IVE items and do not carry into THE SQUAD.`;
     }
   }
 
