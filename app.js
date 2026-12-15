@@ -778,7 +778,7 @@ function calculateBanner(bannerKey) {
     let simTokens = b.ownedTokens + stepTokens + (uncountedDraws * 15);
     let simTrades = 0;
 
-    const reserve = b.tradeMode === "keep750" ? 750 : 0;
+    const reserve = b.tradeMode === "keep750" ? (bannerKey === "orig" ? 2000 : 750) : 0;
     if (b.tradeMode !== "none") {
       while (simTokens - reserve >= 200) {
         const canTrade = Math.floor((simTokens - reserve) / 200);
@@ -1044,6 +1044,8 @@ function updateAll(markDirty = true) {
   document.getElementById("inpExtraBp").value = b.extraBp;
   document.getElementById("inpExtraGCoin").value = b.extraGCoin;
 
+  const keepTradeBtn = document.getElementById("tradeKeepBtn");
+  if (keepTradeBtn) keepTradeBtn.textContent = isOrig ? "Keep 2,000 for Rei" : "Save 750 for emote";
   document.querySelectorAll(".trade-btn").forEach((btn) => {
     btn.className = btn.dataset.trade === b.tradeMode ? "trade-btn is-active" : "trade-btn";
   });
@@ -1224,9 +1226,13 @@ function updateAll(markDirty = true) {
   const tokGoal = document.getElementById("sumTokenGoal");
   if (isOrig) {
     if (res.totalTokensAfterTrade >= 2000) {
-      tokGoal.textContent = "Member Set ready"; tokGoal.className = "stat-sub text-ok";
+      tokGoal.textContent = "Rei ready (2,000)"; tokGoal.className = "stat-sub text-ok";
+    } else if (res.totalTokensAfterTrade + 500 >= 2000) {
+      tokGoal.textContent = "Rei ready with Gaeul (+500)"; tokGoal.className = "stat-sub text-ok";
+    } else if (res.totalTokensAfterTrade >= 1000) {
+      tokGoal.textContent = "1,000 IVE set ready"; tokGoal.className = "stat-sub text-prim";
     } else if (res.totalTokensAfterTrade >= 500) {
-      tokGoal.textContent = "500+ tokens ready"; tokGoal.className = "stat-sub text-ok";
+      tokGoal.textContent = "500 emote ready"; tokGoal.className = "stat-sub text-prim";
     } else if (res.totalTokensAfterTrade >= 200) {
       tokGoal.textContent = `Trade eligible (+${Math.floor(res.totalTokensAfterTrade / 200)})`; tokGoal.className = "stat-sub text-prim";
     } else {
@@ -1263,7 +1269,24 @@ function updateAll(markDirty = true) {
     const showTokenNote = origTokens >= 200 && tokenMsLeft > 0;
     tokenExpiryEl.classList.toggle("hidden", !showTokenNote);
     if (showTokenNote) {
-      tokenExpiryEl.innerHTML = `<strong>${fmt(origTokens)} Original IVE tokens expire December 21 at 8:00 AM Philippine Time.</strong> Rei costs 2,000 &mdash; disassemble Gaeul for +500 to reach 2,013. Or spend them on the Renegade Emote Set (750) plus a 500 item. These tokens do not carry into THE SQUAD.`;
+      const withGaeul = origTokens + 500;
+      let reiLine;
+      if (origTokens >= 2000) {
+        reiLine = "Rei costs 2,000 and is already covered.";
+      } else if (withGaeul >= 2000) {
+        reiLine = `Rei costs 2,000 &mdash; disassemble Gaeul (+500) to reach ${fmt(withGaeul)}.`;
+      } else {
+        reiLine = `Rei costs 2,000 &mdash; even with Gaeul's +500 you would have ${fmt(withGaeul)}.`;
+      }
+      let altLine = "";
+      if (origTokens >= 1500) {
+        altLine = " Without disassembling, an IVE Gear or Weapon Set (1,000) plus an emote (500) uses 1,500.";
+      } else if (origTokens >= 1000) {
+        altLine = " An IVE Gear or Weapon Set (1,000) is within reach.";
+      } else if (origTokens >= 500) {
+        altLine = " A 500-token emote is within reach.";
+      }
+      tokenExpiryEl.innerHTML = `<strong>${fmt(origTokens)} Original IVE tokens expire December 21 at 8:00 AM Philippine Time.</strong> ${reiLine}${altLine} These tokens only buy Original IVE items and do not carry into THE SQUAD.`;
     }
   }
 
@@ -1611,9 +1634,9 @@ function formatDrawMode(b, res) {
   return `Use maximum (+${res.directGCoinTickets} single draws at 250 G-Coin each)`;
 }
 
-function formatTradeMode(mode) {
+function formatTradeMode(mode, isOrig) {
   if (mode === "none") return "Keep tokens";
-  if (mode === "keep750") return "Save 750 for emote";
+  if (mode === "keep750") return isOrig ? "Keep 2,000 for Rei" : "Save 750 for emote";
   return "Trade all (200 tokens per ticket)";
 }
 
@@ -1660,7 +1683,7 @@ function formatBannerReport(title, bannerState, res) {
     `- Step-Up Packs: ${stepsText} (${fmt(res.stepCost)} G-Coin cost, +${res.stepTickets} tickets)`,
     `- Single Draws: ${formatDrawMode(bannerState, res)}`,
     `- Pull Breakdown: Inventory+Opened=${bannerState.invTickets + bannerState.openedPulls}, BP=+${res.bpTickets}, Events=+${res.eventTickets}, StepUps=+${res.stepTickets}, G-CoinDraws=+${res.directGCoinTickets}, Milestones(15/55)=+${res.milestoneBonus}, TokenTrades=+${res.tokenTrades}, Custom=+${res.customTickets}`,
-    `- Tokens Left: ${fmt(res.totalTokensAfterTrade)} tokens (Trade mode: ${formatTradeMode(bannerState.tradeMode)})`,
+    `- Tokens Left: ${fmt(res.totalTokensAfterTrade)} tokens (Trade mode: ${formatTradeMode(bannerState.tradeMode, isOrigBanner)})`,
     `- G-Coin: ${gcoinLine}`,
     `- BP Gap for 85: ${formatBpGapLine(bannerState, res, isOrigBanner)}`,
     `- Custom Adjustments: ${formatCustomAdjustments(bannerState)}`

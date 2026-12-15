@@ -1,9 +1,9 @@
-const CACHE_NAME = "pubg-ive-calc-v54";
+const CACHE_NAME = "pubg-ive-calc-v55";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=54",
-  "./app.js?v=54",
+  "./styles.css?v=55",
+  "./app.js?v=55",
   "./news.json",
   "./news-summary.json",
   "./manifest.webmanifest?v=18",
