@@ -73,6 +73,7 @@ const DEFAULT_STATE = {
   novIveUniqueItems: 0,
   passPgc: "none",
   passFestive: "none",
+  passFestivePremium: "none",
   starterPack: "none",
   doneTasks: {},
   doneTimeline: {}
@@ -693,14 +694,15 @@ function calculateBanner(bannerKey) {
   const novCompPlanned = state.novIveCargoComp === "plan";
   const pgcPlanned = state.passPgc === "plan";
   const festPlanned = state.passFestive === "plan";
+  const festPremiumPlanned = state.passFestivePremium === "plan";
   const starterPlanned = state.starterPack === "plan";
   const compTickets = isSquad && novCompPlanned ? 10 : 0;
   const compReward1GCoin = novCompPlanned ? 1000 : 0;
   const compReward2GCoin = Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
   const compGCoin = compReward1GCoin + (isSquad ? compReward2GCoin : 0);
 
-  const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0);
-  const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0);
+  const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0) + (festPremiumPlanned ? 37000 : 0);
+  const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0) + (festPremiumPlanned ? 400 : 0);
   const starterBp = starterPlanned ? 10000 : 0;
   const starterGCoin = starterPlanned ? 500 : 0;
 
@@ -886,7 +888,9 @@ function computeGCoinOverlapSummary(res) {
   const permRollover = takeStep2(permAfterOrig);
 
   const comp2Bonus = isOrigBanner ? 0 : res.compReward2GCoin;
-  const festiveG = !isOrigBanner && state.passFestive === "plan" ? 500 : 0;
+  const festiveG = !isOrigBanner
+    ? (state.passFestive === "plan" ? 500 : 0) + (state.passFestivePremium === "plan" ? 400 : 0)
+    : 0;
   const starterG = !isOrigBanner && state.starterPack === "plan" ? 500 : 0;
   const starlightG = !isOrigBanner ? res.starlightLuckyGCoin : 0;
   const midPoolTotal = res.eggWeek1GCoin + res.addDropsGCoin + res.eggWeek2GCoin + res.compReward1GCoin + midLimited;
@@ -1040,7 +1044,7 @@ function updateAll(markDirty = true) {
   document.querySelectorAll(".gmode-btn").forEach((btn) => {
     btn.className = btn.dataset.gmode === b.gcoinDrawMode ? "gmode-btn is-active" : "gmode-btn";
   });
-  ["passPgc", "passFestive", "starterPack", "novIveCargoComp"].forEach((k) => {
+  ["passPgc", "passFestive", "passFestivePremium", "starterPack", "novIveCargoComp"].forEach((k) => {
     const st = state[k];
     document.querySelectorAll(`[data-opt="${k}"]`).forEach((btn) => {
       const val = btn.dataset.val;
@@ -1124,7 +1128,7 @@ function updateAll(markDirty = true) {
     starBoxEl.innerHTML = `
       <div><strong>Projected Practice by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedTotal)}</span> (${fmt(stStats.startTotal)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPace)}/day) &rarr; <strong class="${stStats.debutsProjected >= 4 ? "text-ok" : "text-warn"}">${stStats.debutsProjected} / 6 Debuts</strong></div>
       ${debutRows}
-      <div><strong>Lucky G-Coin Boxes are random 7-day rewards, not guaranteed income:</strong> ${res.starlightLuckyGCoin > 0 ? `counted in your plan: ${fmt(res.starlightLuckyGCoin)} G-Coin (adjustable above; plan assumes 2 × 100 from Debuts 1 and 3).` : "none are counted in your plan."} Debut 4's box (300–10,000) is not auto-added. ${debut6Note}</div>
+      <div><strong>Lucky G-Coin Boxes are random 7-day rewards, not guaranteed income:</strong> ${res.starlightLuckyGCoin > 0 ? `counted in your plan: ${fmt(res.starlightLuckyGCoin)} G-Coin (adjustable above; plan assumes 2 × 100 from Debuts 1 and 3).` : "none are counted in your plan."} Debut 4's box (300–10,000) is not auto-added; its 300 minimum is only an uncounted buffer. ${debut6Note}</div>
       <div><strong>Point Shop (/03) by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedPoints)} Points</span> (${fmt(stStats.pointsOwned)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPointsPace)}/day) &minus; <span class="mono">${fmt(stStats.plannedPointsCost)}</span> planned = ${pointSurplusText}</div>
     `;
   }
@@ -1771,6 +1775,7 @@ function buildProgressSummary() {
     "[PASSES & NOVEMBER IVE REWARDS (Shared)]",
     `- Event Pass: PGC 2026 ($3.99, +78,500 BP & +400 G-Coin): ${formatOptLabel(state.passPgc)}`,
     `- Survivor Pass: Festive Fiasco ($4.99, +44,000 BP & +500 G-Coin): ${formatOptLabel(state.passFestive)}`,
+    `- Festive Fiasco premium track (free 100 G-Coin / 7,000 BP already in wallet; +37,000 BP & +400 G-Coin): ${formatOptLabel(state.passFestivePremium)}`,
     `- Starter Pack (₱127, +10,000 BP & +500 G-Coin): ${formatOptLabel(state.starterPack)}`,
     `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 Bonus G-Coin, Dec 9): ${formatOptLabel(state.novIveCargoComp)}`,
     `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (+${fmt(state.novIveUniqueItems * 1000)} Bonus G-Coin starting Dec 22)`,
@@ -1901,6 +1906,7 @@ function normalizeState(parsed) {
     squad: normalizeBannerState(squadSrc, "max"),
     passPgc: normOptMode(p.passPgc),
     passFestive: normOptMode(p.passFestive),
+    passFestivePremium: normOptMode(p.passFestivePremium),
     starterPack: normOptMode(p.starterPack),
     novIveCargoComp: normOptMode(p.novIveCargoComp),
     goldenEggSets: Array.isArray(p.goldenEggSets) ? p.goldenEggSets : [...DEFAULT_STATE.goldenEggSets],

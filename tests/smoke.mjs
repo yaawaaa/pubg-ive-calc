@@ -142,22 +142,29 @@ try {
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Original IVE complete/);
   assert.match(await page.locator("#staticPlanGrid .advisor-ledger").first().textContent(), /Rei crafted for 2,000/);
   const stage2Ledger = await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent();
+  assert.match(stage2Ledger, /185 \(G-Coin in your wallet/);
   assert.match(stage2Ledger, /3,000/);
   assert.match(stage2Ledger, /5,885 planned G-Coin/);
-  assert.match(stage2Ledger, /Survivor Pass: Festive Fiasco/);
   assert.match(stage2Ledger, /Starter Pack/);
   assert.match(stage2Ledger, /2 × 100 assumed/);
   assert.match(stage2Ledger, /Weekend Heatwave/);
+  assert.match(stage2Ledger, /Festive Fiasco premium track/);
+  assert.match(stage2Ledger, /6,425/);
+  assert.match(stage2Ledger, /add 540/);
   assert.doesNotMatch(stage2Ledger, /4,385 guaranteed/, "Plan card must use the new 5,885 tally");
   const stage2Move = await page.locator("#staticPlanGrid .advisor-move").nth(1).textContent();
-  assert.match(stage2Move, /540 more than the full 5,885 tally/);
-  assert.match(stage2Move, /1,040 more than the 5,385 guaranteed-only pool/);
-  assert.match(stage2Move, /26 Store BP tickets/);
-  assert.match(stage2Move, /Lucky boxes/);
-  assert.match(stage2Move, /December 3 to January 5/);
-  assert.match(stage2Move, /6,000 Practice now/);
-  assert.match(stage2Move, /ceiling is 27,000/);
-  assert.match(stage2Move, /Debut 5 at 25,000 is reachable/);
+  assert.match(stage2Move, /Keep Steps 2–4 planned/);
+  assert.match(stage2Move, /540 more than the 5,885 tally/);
+  assert.match(stage2Move, /gap is 740/);
+  assert.match(stage2Move, /1,040/);
+  assert.match(stage2Move, /8 Store BP tickets/);
+  assert.match(stage2Move, /194,576/);
+  assert.match(stage2Move, /274,576/);
+  assert.match(stage2Move, /1,483/);
+  assert.match(stage2Move, /24,000/);
+  assert.match(stage2Move, /Debut 5 at 25,000 is 1,000 short/);
+  assert.match(stage2Move, /Debut 4's 300–10,000 box/);
+  assert.match(stage2Move, /not reachable from the daily pace alone/);
   assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
@@ -279,63 +286,75 @@ try {
   assert.equal(await page.locator("#gcoinWindowNote").textContent(), gcoinNoteWithStarTodo);
   assert.doesNotMatch(gcoinNoteWithStarTodo, /2,400 mid-December/);
 
-  // Paid route: Festive Fiasco Pass + Starter Pack + counted Starlight boxes + skipped Weapon Vault = 5,885 G-Coin / 260,168 BP.
+  // Paid route (Dec 19 snapshot): Festive free track Done + premium Plan + Starter Pack + Steps 2–4 + counted Starlight boxes + skipped Weapon Vault = 5,885 G-Coin / 274,576 BP, 540 short of Steps 2–4.
   page.once("dialog", (d) => d.accept());
   await page.locator("#btnReset").click();
   await openTab("stats");
-  await page.locator("#num_currentBp").fill("117168");
+  await page.locator("#num_currentBp").fill("143576");
   await page.locator("#num_currentBp").dispatchEvent("input");
-  await page.locator("#num_currentGCoin").fill("85");
+  await page.locator("#num_currentGCoin").fill("185");
   await page.locator("#num_currentGCoin").dispatchEvent("input");
+  await page.locator("#num_invTickets").fill("24");
+  await page.locator("#num_invTickets").dispatchEvent("input");
+  await page.locator("#num_ownedTokens").fill("16");
+  await page.locator("#num_ownedTokens").dispatchEvent("input");
   await page.locator("[data-opt='novIveCargoComp'][data-val='done']").click();
   await page.locator("#rng_novIveUniqueItems").fill("3");
   await page.locator("#rng_novIveUniqueItems").dispatchEvent("input");
-  await page.locator("[data-opt='passFestive'][data-val='plan']").click();
+  await page.locator("[data-opt='passFestive'][data-val='done']").click();
+  assert.equal(await page.evaluate(() => calculateBanner("squad").passGCoin), 0, "Done Festive pass must not add G-Coin again");
+  assert.equal(await page.evaluate(() => calculateBanner("squad").passBp), 0, "Done Festive pass must not add BP again");
+  await page.locator("[data-opt='passFestivePremium'][data-val='plan']").click();
   await page.locator("[data-opt='starterPack'][data-val='plan']").click();
-  await page.locator("[data-step='step2'][data-val='plan']").click();
-  await page.locator("[data-step='step3'][data-val='plan']").click();
+  for (const step of ["step2", "step3", "step4"]) {
+    await page.locator(`[data-step='${step}'][data-val='plan']`).click();
+  }
   await openTab("events");
-  for (const id of ["egg_2", "egg_3", "one_heat", "one_xmas", "sup_2", "sup_3", "sup_4", "chk_2", "chk_3", "one_demo"]) {
+  for (const id of ["egg_2", "egg_3", "ren_2", "one_heat", "one_xmas", "sup_2", "sup_3", "sup_4", "chk_2", "chk_3"]) {
     await page.locator(`#todo_${id} [data-val='plan']`).click();
   }
   assert.equal(await page.evaluate(() => getTaskStatus("one_vault")), "todo");
+  // Keep tokens and save G-Coin: isolate the BP-only pull ledger.
   await openTab("stats");
-  await page.locator("[data-gmode='custom']").click();
-  await page.locator("#num_customGCoinDraws").fill("5");
-  await page.locator("#num_customGCoinDraws").dispatchEvent("input");
+  await page.locator("[data-gmode='none']").click();
+  await page.locator("[data-trade='none']").click();
   const paidRoute = await page.evaluate(() => {
     const r = calculateBanner("squad");
     return {
       availableGCoin: r.availableGCoin, totalBp: r.totalBp, bpTickets: r.bpTickets,
       stepCost: r.stepCost, totalGCoinSpent: r.totalGCoinSpent, gCoinRemaining: r.gCoinRemaining,
       passGCoin: r.passGCoin, starterGCoin: r.starterGCoin, starlightLuckyGCoin: r.starlightLuckyGCoin,
-      starterBp: r.starterBp, passBp: r.passBp
+      starterBp: r.starterBp, passBp: r.passBp, totalPulls: r.totalPulls, totalTokensAfterTrade: r.totalTokensAfterTrade
     };
   });
-  assert.equal(paidRoute.availableGCoin, 5885, "Plan + Pass + Starter + Heatwave + 2x100 Starlight must equal 5,885");
-  assert.equal(paidRoute.totalBp, 260168, "BP with Pass + Starter and skipped Weapon Vault must equal 260,168");
-  assert.equal(paidRoute.bpTickets, 26);
-  assert.equal(paidRoute.passGCoin, 500);
+  assert.equal(paidRoute.availableGCoin, 5885, "Premium + Starter + Heatwave + 2x100 Starlight + free events + wallet must equal 5,885");
+  assert.equal(paidRoute.totalBp, 274576, "BP with free events, premium track, and Starter Pack (Weapon Vault skipped) must equal 274,576");
+  assert.equal(paidRoute.bpTickets, 27);
+  assert.equal(paidRoute.passGCoin, 400, "Done free track adds 0; premium track adds 400 G-Coin");
+  assert.equal(paidRoute.passBp, 37000, "Done free track adds 0; premium track adds 37,000 BP");
   assert.equal(paidRoute.starterGCoin, 500);
-  assert.equal(paidRoute.starlightLuckyGCoin, 200);
   assert.equal(paidRoute.starterBp, 10000);
-  assert.equal(paidRoute.passBp, 44000);
-  assert.equal(paidRoute.stepCost, 2675);
-  assert.equal(paidRoute.totalGCoinSpent, 3925);
-  assert.equal(paidRoute.gCoinRemaining, 1960);
+  assert.equal(paidRoute.starlightLuckyGCoin, 200);
+  assert.equal(paidRoute.stepCost, 6425);
+  assert.equal(paidRoute.totalGCoinSpent, 6425);
+  assert.equal(paidRoute.gCoinRemaining, -540);
+  assert.equal(paidRoute.totalPulls, 104, "24 inventory + 2 RENEGADE + 48 steps + 27 BP tickets + 3 milestones = 104 pulls");
+  assert.equal(paidRoute.totalTokensAfterTrade, 1768);
   await openTab("overview");
   const paidGNote = await page.locator("#gcoinWindowNote").textContent();
-  assert.match(paidGNote, /1,000 paid packs\/pass/);
+  assert.match(paidGNote, /900 paid packs\/pass/);
   assert.match(paidGNote, /Starlight Lucky boxes counted: 200 G-Coin/);
   const paidSummary = await page.evaluate(() => buildProgressSummary());
   assert.match(paidSummary, /- Starter Pack \(₱127, \+10,000 BP & \+500 G-Coin\): Plan/);
+  assert.match(paidSummary, /- Survivor Pass: Festive Fiasco .*: Done/);
+  assert.match(paidSummary, /- Festive Fiasco premium track .*: Plan/);
   assert.match(paidSummary, /- G-Coin counted from Starlight: 200/);
   await openTab("events");
   await page.locator("#todo_one_vault [data-val='plan']").click();
-  assert.equal(await page.evaluate(() => calculateBanner("squad").totalBp), 290168);
-  assert.equal(await page.evaluate(() => calculateBanner("squad").bpTickets), 29);
+  assert.equal(await page.evaluate(() => calculateBanner("squad").totalBp), 304576);
+  assert.equal(await page.evaluate(() => calculateBanner("squad").bpTickets), 30);
   await page.locator("#todo_one_vault [data-val='todo']").click();
-  assert.equal(await page.evaluate(() => calculateBanner("squad").totalBp), 260168);
+  assert.equal(await page.evaluate(() => calculateBanner("squad").totalBp), 274576);
   await openTab("overview");
 
   // Token pools stay separate: Original IVE reserves 2,000 for Rei, THE SQUAD reserves 750 for the emote.
