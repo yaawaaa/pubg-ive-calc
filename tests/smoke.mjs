@@ -11,7 +11,7 @@ new Script(appJs, { filename: "app.js" });
 new Script(workerJs, { filename: "sw.js" });
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ serviceWorkers: "block" });
+const context = await browser.newContext({ serviceWorkers: "block", timezoneId: "UTC" });
 await context.addInitScript(() => {
   if (!sessionStorage.getItem("__smoke_initialized")) {
     localStorage.clear();
@@ -312,6 +312,7 @@ try {
   await page.locator("#lbAmount").fill("300");
   await page.locator("#lbExpiry").fill("2027-01-04");
   await page.locator("#limitedBatchForm button[type='submit']").click();
+  assert.equal(await page.evaluate(() => formatFullDate("2027-01-04")), "January 4, 2027", "Game expiry dates must format in Philippine Time even on a UTC browser");
   await page.locator("[data-opt='novIveCargoComp'][data-val='done']").click();
   await page.locator("#rng_novIveUniqueItems").fill("3");
   await page.locator("#rng_novIveUniqueItems").dispatchEvent("input");
@@ -327,6 +328,7 @@ try {
   await page.locator("[data-step='step3'][data-val='bought']").click();
   await page.locator("[data-step='step4'][data-val='plan']").click();
   await openTab("events");
+  assert.equal(await page.locator("#eggday_2026-12-03 strong").textContent(), "3", "Golden Egg calendar day numbers must not shift in UTC");
   await page.locator("#todo_chk_3 [data-val='plan']").click();
   await page.locator("#todo_sup_4 [data-val='plan']").click();
   await page.locator("#todo_one_xmas [data-val='done']").click();

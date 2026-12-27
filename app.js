@@ -268,7 +268,7 @@ function formatFullDate(iso) {
   if (!iso) return "not set";
   const d = new Date(`${iso}T00:00:00+08:00`);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });
 }
 
 function actionIcon(kind) {
@@ -498,7 +498,7 @@ function buildControls() {
   const eggCal = document.getElementById("eggCalendarGrid");
   eggCal.innerHTML = "";
   GOLDEN_EGG_CALENDAR.forEach((d) => {
-    const dayNum = new Date(`${d.date}T00:00:00+08:00`).getDate();
+    const dayNum = Number(d.date.slice(8, 10));
     const btn = document.createElement("button");
     btn.type = "button";
     btn.id = `eggday_${d.date}`;
@@ -628,7 +628,7 @@ function computeStarlightStats(eventDay) {
       if (iso <= "2026-12-15") preDec16Total = running;
       thresholds.forEach((t) => {
         if (!milestoneDates[t.debut] && running >= t.req) {
-          milestoneDates[t.debut] = new Date(`${iso}T00:00:00+08:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+          milestoneDates[t.debut] = new Date(`${iso}T00:00:00+08:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "Asia/Manila" });
         }
       });
     }
