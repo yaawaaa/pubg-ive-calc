@@ -196,7 +196,7 @@ const TIMELINE_EVENTS = [
   { id: "tl_add_drops", start: "2026-12-09T10:00:00+08:00", end: "2026-12-16T10:00:00+08:00", date: "December 9 (10:00 AM) to December 16 (10:00 AM)", title: "Additional Drops: Enter the Lobby", tag: "+500 G-Coin (7-Day Expiry)", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Open to all players: simply enter the in-game lobby once during this window to earn 500 G-Coin (7-day expiry). Use it for Step-Up Pack Step 2 so Golden Egg Week 2 can roll forward to Step 3." },
   { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
   { id: "tl_heat", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM to 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 minutes in this 6-hour PC window (+100 Contraband Coupons)." },
-  { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +44,000 BP (plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
+  { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +44,000 BP (14,000 Free + 30,000 Premium, plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
   { id: "tl_squad_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "January 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets, trade tokens for Cargo Tickets, and open Supply Bay." },
   { id: "tl_craft_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "January 11, 2027 (8:00 AM)", title: "Special Crafting Closes", tag: "Token Expiry", detail: "750 = Renegade Emote Set, 500 = ACE32/Helmet/Backpack, 2,000 = Member Set." }
 ];
@@ -702,8 +702,8 @@ function calculateBanner(bannerKey) {
   const compReward2GCoin = state.novReward2Claimed ? 0 : Math.max(0, Number(state.novIveUniqueItems) || 0) * 1000;
   const compGCoin = compReward1GCoin + (isSquad ? compReward2GCoin : 0);
 
-  const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 44000 : 0) + (festPremiumPlanned ? 37000 : 0);
-  const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 500 : 0) + (festPremiumPlanned ? 400 : 0);
+  const passBp = (pgcPlanned ? 78500 : 0) + (festPlanned ? 14000 : 0) + (festPremiumPlanned ? 30000 : 0);
+  const passGCoin = (pgcPlanned ? 400 : 0) + (festPlanned ? 100 : 0) + (festPremiumPlanned ? 400 : 0);
   const starterBp = starterPlanned ? 10000 : 0;
   const starterGCoin = starterPlanned ? 500 : 0;
 
@@ -890,7 +890,7 @@ function computeGCoinOverlapSummary(res) {
 
   const comp2Bonus = isOrigBanner ? 0 : res.compReward2GCoin;
   const festiveG = !isOrigBanner
-    ? (state.passFestive === "plan" ? 500 : 0) + (state.passFestivePremium === "plan" ? 400 : 0)
+    ? (state.passFestive === "plan" ? 100 : 0) + (state.passFestivePremium === "plan" ? 400 : 0)
     : 0;
   const starterG = !isOrigBanner && state.starterPack === "plan" ? 500 : 0;
   const starlightG = !isOrigBanner ? res.starlightLuckyGCoin : 0;
@@ -1174,7 +1174,7 @@ function updateAll(markDirty = true) {
       <div><strong>Remaining BP needed for 85 pulls:</strong> <span class="mono">${fmt(res.bpGapFor85)} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + b.bpBought}</span> of 50 Store BP tickets).</div>
       ${isOrig ? `<div><strong>Original IVE:</strong> Adjust <strong>Planned Original IVE BP Tickets</strong> in My Inventory if buying Store BP tickets before December 16.</div>` : `<div><strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Free events." : (isDone("one_vault") ? "Marked done (already in inventory)." : `Open Free events and set it to Plan to drop the gap to ${fmt(afterVault)} BP.`)}</div>`}
       <div><strong>Daily Casual Mode (1-man squad vs bots):</strong> play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
-      ${isOrig ? "" : `<div><strong>Optional passes &amp; packs:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin), Survivor Pass Festive Fiasco (+44,000 BP + 500 G-Coin), and Starter Pack (+10,000 BP + 500 G-Coin).</div>`}
+      ${isOrig ? "" : `<div><strong>Optional passes &amp; packs:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin), Survivor Pass Festive Fiasco free track (+14,000 BP + 100 G-Coin) plus premium track (+30,000 BP + 400 G-Coin), and Starter Pack (+10,000 BP + 500 G-Coin).</div>`}
       ${todoNoteHtml}
     `;
   }
@@ -1777,8 +1777,8 @@ function buildProgressSummary() {
     "",
     "[PASSES & NOVEMBER IVE REWARDS (Shared)]",
     `- Event Pass: PGC 2026 ($3.99, +78,500 BP & +400 G-Coin): ${formatOptLabel(state.passPgc)}`,
-    `- Survivor Pass: Festive Fiasco ($4.99, +44,000 BP & +500 G-Coin): ${formatOptLabel(state.passFestive)}`,
-    `- Festive Fiasco premium track (free 100 G-Coin / 7,000 BP already in wallet; +37,000 BP & +400 G-Coin): ${formatOptLabel(state.passFestivePremium)}`,
+    `- Survivor Pass: Festive Fiasco free track (100 G-Coin + 14,000 BP total): ${formatOptLabel(state.passFestive)}`,
+    `- Festive Fiasco premium track (400 G-Coin + 30,000 BP total): ${formatOptLabel(state.passFestivePremium)}`,
     `- Starter Pack (₱127, +10,000 BP & +500 G-Coin): ${formatOptLabel(state.starterPack)}`,
     `- November IVE Pull Reward (+10 THE SQUAD tickets + 1,000 Bonus G-Coin, Dec 9): ${formatOptLabel(state.novIveCargoComp)}`,
     `- November IVE Unique Member Items Owned: ${state.novIveUniqueItems} (Reward 2 = ${fmt(state.novIveUniqueItems * 1000)} Bonus G-Coin ${state.novReward2Claimed ? "already claimed in wallet — not added again" : "counted as future income, starting Dec 22"})`,

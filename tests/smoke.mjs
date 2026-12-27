@@ -319,9 +319,26 @@ try {
   assert.equal(await page.evaluate(() => calculateBanner("squad").compReward2GCoin), 3000, "Reward 2 adds 3,000 until marked already claimed");
   await page.locator("#chkNovReward2Claimed").check();
   assert.equal(await page.evaluate(() => calculateBanner("squad").compReward2GCoin), 0, "Already-claimed Reward 2 must add 0 G-Coin");
+
+  // Festive Fiasco split: free track = 100 G-Coin + 14,000 BP total; premium track = 400 G-Coin + 30,000 BP total.
+  assert.match(await page.locator("#bonusPassFestive").textContent(), /Survivor Pass: Festive Fiasco — free track/);
+  assert.match(await page.locator("#bonusPassFestive").textContent(), /100 G-Coin \+ 14,000 BP total/);
+  assert.match(await page.locator("#bonusPassFestive .bonus-value").textContent(), /\+14,000 BP.*\+ 100 G-Coin/);
+  assert.match(await page.locator("#bonusPassFestivePremium").textContent(), /Festive Fiasco premium track/);
+  assert.match(await page.locator("#bonusPassFestivePremium").textContent(), /400 G-Coin \+ 30,000 BP total/);
+  assert.match(await page.locator("#bonusPassFestivePremium .bonus-value").textContent(), /\+30,000 BP.*\+ 400 G-Coin/);
+  await page.locator("[data-opt='passFestive'][data-val='plan']").click();
+  let passRes = await page.evaluate(() => { const r = calculateBanner("squad"); return { g: r.passGCoin, bp: r.passBp }; });
+  assert.deepEqual(passRes, { g: 100, bp: 14000 }, "Free track Plan must add 100 G-Coin and 14,000 BP");
+  await page.locator("[data-opt='passFestivePremium'][data-val='plan']").click();
+  passRes = await page.evaluate(() => { const r = calculateBanner("squad"); return { g: r.passGCoin, bp: r.passBp }; });
+  assert.deepEqual(passRes, { g: 500, bp: 44000 }, "Both tracks Plan must add 500 G-Coin and 44,000 BP once, not double-count");
   await page.locator("[data-opt='passFestive'][data-val='done']").click();
-  assert.equal(await page.evaluate(() => calculateBanner("squad").passGCoin), 0, "Done Festive pass must not add G-Coin again");
-  assert.equal(await page.evaluate(() => calculateBanner("squad").passBp), 0, "Done Festive pass must not add BP again");
+  passRes = await page.evaluate(() => { const r = calculateBanner("squad"); return { g: r.passGCoin, bp: r.passBp }; });
+  assert.deepEqual(passRes, { g: 400, bp: 30000 }, "Free track Done + premium Plan must add only the premium 400 G-Coin and 30,000 BP");
+  await page.locator("[data-opt='passFestivePremium'][data-val='none']").click();
+  passRes = await page.evaluate(() => { const r = calculateBanner("squad"); return { g: r.passGCoin, bp: r.passBp }; });
+  assert.deepEqual(passRes, { g: 0, bp: 0 }, "Free track Done + premium Skip must add nothing: free rewards are already in the wallet");
   await page.locator("[data-opt='starterPack'][data-val='plan']").click();
   await page.locator("[data-step='step1'][data-val='bought']").click();
   await page.locator("[data-step='step2'][data-val='bought']").click();
@@ -384,12 +401,12 @@ try {
   assert.match(dec28GNote, /Starlight Lucky boxes counted: 400 G-Coin/);
   const dec28Summary = await page.evaluate(() => buildProgressSummary());
   assert.match(dec28Summary, /- Starter Pack \(₱127, \+10,000 BP & \+500 G-Coin\): Plan/);
-  assert.match(dec28Summary, /- Survivor Pass: Festive Fiasco .*: Done/);
-  assert.match(dec28Summary, /- Festive Fiasco premium track .*: Skip/);
+  assert.match(dec28Summary, /- Survivor Pass: Festive Fiasco free track \(100 G-Coin \+ 14,000 BP total\): Done/);
+  assert.match(dec28Summary, /- Festive Fiasco premium track \(400 G-Coin \+ 30,000 BP total\): Skip/);
   assert.match(dec28Summary, /- November IVE Unique Member Items Owned: 3 \(Reward 2 = 3,000 Bonus G-Coin already claimed in wallet — not added again\)/);
   assert.match(dec28Summary, /- G-Coin counted from Starlight: 400/);
 
-  // Optional Festive premium track before Dec 30: +400 G-Coin and +37,000 BP cuts the Step 4 gap to 1,240 and raises BP to 26 tickets.
+  // Optional Festive premium track before Dec 30: +400 G-Coin and +30,000 BP cuts the Step 4 gap to 1,240 and raises BP to 26 tickets.
   await openTab("stats");
   await page.locator("[data-opt='passFestivePremium'][data-val='plan']").click();
   const withPremium = await page.evaluate(() => {
@@ -399,8 +416,8 @@ try {
   assert.equal(withPremium.availableGCoin, 2510);
   assert.equal(withPremium.remaining, -1240);
   assert.equal(withPremium.passGCoin, 400);
-  assert.equal(withPremium.passBp, 37000);
-  assert.equal(withPremium.totalBp, 267899);
+  assert.equal(withPremium.passBp, 30000);
+  assert.equal(withPremium.totalBp, 260899);
   assert.equal(withPremium.bpTickets, 26);
   await page.locator("[data-opt='passFestivePremium'][data-val='none']").click();
   assert.equal(await page.evaluate(() => calculateBanner("squad").availableGCoin), 2110);
