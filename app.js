@@ -40,7 +40,8 @@ function makeBannerDefaults(drawMode = "max") {
 const GLOBAL_SLIDER_KEYS = new Set([
   "currentBp", "currentGCoin", "limitedGCoin",
   "goldenEggBalance", "goldenEggChests", "goldenEggPolymers", "novIveUniqueItems",
-  "starlightPractice", "starlightBanked", "starlightLuckyGCoin", "starlightPoints", "starlightSpecialCrates", "starlightStatBoosts"
+  "starlightPractice", "starlightBanked", "starlightLuckyGCoin", "starlightPoints", "starlightSpecialCrates", "starlightStatBoosts",
+  "xmasSpinsUsed", "xmasTicketsOnHand"
 ]);
 
 const DEFAULT_STATE = {
@@ -69,6 +70,8 @@ const DEFAULT_STATE = {
   starlightSpecialCrates: 0,
   starlightStatBoosts: 0,
   starlightShopItems: [false, false, false],
+  xmasSpinsUsed: 7,
+  xmasTicketsOnHand: 6,
   novIveCargoComp: "none",
   novIveUniqueItems: 0,
   novReward2Claimed: false,
@@ -126,7 +129,8 @@ const TODO_FREE = {
     { id: "one_demo", title: "Demolition Veteran", sub: "December 2 to December 30 (10:00 AM)", bp: 5000, reward: "+5,000 BP" },
     { id: "one_drops", title: "Additional Drops (Enter Lobby)", sub: "December 9 to December 16 (10:00 AM)", gcoin: 500, bucket: "mid", reward: "+500 G-Coin (7-day)" },
     { id: "one_heat", title: "Weekend Heatwave", sub: "December 25 (7:00 PM to 1:00 AM)", gcoin: 300, bucket: "late", tier: "optional", tierNote: "Optional (Dec 25, 7 PM–1 AM)", reward: "+300 G-Coin (7-day)" },
-    { id: "one_xmas", title: "Christmas Dinner! (20 Spins)", sub: "December 24 to December 31 (10:00 AM)", gcoin: 500, bucket: "late", reward: "+500 G-Coin (7-day)" },
+    { id: "one_xmas_10", title: "Christmas Dinner! (10 Spins)", sub: "December 24 to December 31 (10:00 AM) • cumulative spin reward", gcoin: 200, bucket: "late", reward: "+200 G-Coin (7-day)" },
+    { id: "one_xmas_20", title: "Christmas Dinner! (20 Spins)", sub: "December 24 to December 31 (10:00 AM) • cumulative spin reward", gcoin: 300, bucket: "late", tier: "optional", tierNote: "Conditional (check spin tracker)", reward: "+300 G-Coin (7-day)" },
     { id: "one_vault", title: "Weapon Vault (10 Rookie Skins)", sub: "Event Center > Weapon Vault", bp: 30000, reward: "+30,000 BP" }
   ],
   starlight: STARLIGHT_DEBUTS.map((d) => ({
@@ -191,10 +195,10 @@ const TIMELINE_EVENTS = [
   { id: "tl_fantasy", start: "2026-12-02T08:00:00+08:00", end: "2026-12-21T08:00:00+08:00", date: "Finals December 11 to 13 • Claim December 14 to 21", title: "PUBG Fantasy: PGC 2026", tag: "100 to 300+ G-Coin", detail: "Lock 4-team rosters before 6:59 PM Philippine Time (4:59 PM on December 13). Manually click Claim Rewards between December 14 and December 21." },
   { id: "tl_mobile", start: "2026-12-07T00:00:00+08:00", end: "2026-12-10T00:00:00+08:00", date: "December 7, 2026", title: "PUBG Mobile IVE Launch", tag: "Mobile Check", detail: "Only spend if An Yujin is in a ~600 UC Prize Path; skip heavy UC Lucky Spins." },
   { id: "tl_born", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 to December 24 (10:00 AM)", title: "Born to SurvIVE", tag: "1 Ticket + Camo Chic", detail: "Form a team with 2 or more friends and send 7 Duo or Squad compliments (daily reset at 10:00 AM Philippine Time)." },
-  { id: "tl_orig", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 16 (8:00 AM)", title: "Original IVE Cutoff & PGC Pass Ends", tag: "Hard Cutoff", detail: "Open all remaining Original IVE tickets before 8:00 AM Philippine Time. PGC Event Pass ends." },
+  { id: "tl_orig", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 16 (8:00 AM)", title: "Original IVE Cutoff & PGC Pass Ends", tag: "Ended • Retired", detail: "Original IVE ended December 16, 2026 at 8:00 AM Philippine Time and is kept as read-only history. Its leftover tokens expired December 21 at 8:00 AM. PGC Event Pass also ended." },
   { id: "tl_nov_comp", start: "2026-12-09T08:00:00+08:00", end: "2026-12-22T23:59:59+08:00", date: "December 9 (Reward 1) & December 22 (Reward 2) • Snapshot Dec 21", title: "November IVE Collaboration Rewards (Dec 5 Update)", tag: "+10 Tickets & 5-Year Bonus G-Coin", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Updated Dec 5: Reward 1 & 2 now grant 5-year Bonus G-Coin (no 7-day expiry). Reward 1 (+10 THE SQUAD Tickets + 1,000 Bonus G-Coin) starts rolling out December 9. Reward 2 (+1,000 Bonus G-Coin per unique IVE Character Appearance or Member Set Imprint, up to 12 items) snapshots December 21 at 8:00 AM Philippine Time (spend Selection Tickets before Dec 16 & IVE Tokens before Dec 21) and distributes starting December 22." },
   { id: "tl_add_drops", start: "2026-12-09T10:00:00+08:00", end: "2026-12-16T10:00:00+08:00", date: "December 9 (10:00 AM) to December 16 (10:00 AM)", title: "Additional Drops: Enter the Lobby", tag: "+500 G-Coin (7-Day Expiry)", url: "https://pubg.com/en/news/11481", urlLabel: "Open official notice ↗", detail: "Open to all players: simply enter the in-game lobby once during this window to earn 500 G-Coin (7-day expiry). Use it for Step-Up Pack Step 2 so Golden Egg Week 2 can roll forward to Step 3." },
-  { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "500 Guaranteed G-Coin", detail: "10 spins = 200 G-Coin, 20 spins = 300 G-Coin (7-day expiry), 30 spins = Autumn Camo Coat." },
+  { id: "tl_xmas", start: "2026-12-24T10:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "December 24 to December 31 (10:00 AM)", title: "Christmas Dinner! (Year-End Roulette)", tag: "10 & 20 Spin Milestones (+200 / +300 G-Coin)", detail: "One spin ticket per spin. Cumulative spin milestones: 10 total spins = 200 G-Coin and 20 total spins = 300 more G-Coin (7-day expiry each); 30 total spins = Autumn Camo Coat. These milestones are separate from random wheel G-Coin drops — the 300 random-drop G-Coin in the wallet does not replace the 20-spin reward." },
   { id: "tl_heat", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM to 1:00 AM)", title: "Weekend Heatwave", tag: "300 Guaranteed G-Coin", detail: "Survive 60 minutes in this 6-hour PC window (+100 Contraband Coupons)." },
   { id: "tl_festive", start: "2026-12-02T08:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 30 (8:00 AM)", title: "Survivor Pass: Festive Fiasco Ends", tag: "Pass Cutoff", detail: "Track 1–3 + Bonus Track verified in-game: +44,000 BP (14,000 Free + 30,000 Premium, plus 1,500 BP repeats) and +500 G-Coin (100 Free + 400 Premium on Track 3). Wrapping up 2026 (December 30 to January 6) gives crates/coupons only." },
   { id: "tl_squad_end", start: "2026-12-02T08:00:00+08:00", end: "2027-01-06T08:00:00+08:00", date: "January 6, 2027 (8:00 AM)", title: "THE SQUAD Sales & Supply Bay Close", tag: "Final Ticket Cutoff", detail: "Last day to buy 10,000 BP tickets, trade tokens for Cargo Tickets, and open Supply Bay." },
@@ -203,14 +207,14 @@ const TIMELINE_EVENTS = [
 
 const ACTION_PLAN_STEPS = [
   { id: "plan_1", start: "2026-12-02T08:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "Now to December 13 (Lock Before Daily Cutoffs)", title: "1. Lock PUBG Fantasy & Level Both Passes", tag: "PGC Fantasy-Only Missions", detail: "Lock PUBG Fantasy rosters every Game Day (December 2 to 6 and Grand Finals December 11 to 13) to level Event Pass: PGC 2026 ($3.99 USD, +78,500 BP & +400 G-Coin). Level Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin) toward Track 3 Level 30 before deciding to buy." },
-  { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 2–4 G-Coin!", detail: "Do daily Golden Egg Check-in + Erangel matches (+400 check-in on December 25, 26, and 27), Weekly Supply (+23,000 BP each), December Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), Demolition Veteran (+5,000 BP), and Weapon Vault (+30,000 BP). Keep Golden Egg Week 2 until December 15–16 (unless needed early for Original IVE Step 4), and save Week 3 and Week 4 for Late December." },
+  { id: "plan_2", start: "2026-12-03T15:00:00+08:00", end: "2026-12-31T10:00:00+08:00", date: "Daily 10:00 AM Reset & Weekly Thursdays", title: "2. Ongoing Daily & Weekly Routine", tag: "Save Week 2–4 G-Coin!", detail: "Do daily Golden Egg Check-in + Erangel matches (+400 check-in on December 25, 26, and 27), Weekly Supply (+23,000 BP each), December Check-ins 1–4, RENEGADE (ends December 23 at 10:00 AM), Demolition Veteran (+5,000 BP), and Weapon Vault (+30,000 BP). Keep Golden Egg Week 2 for December 15–16 so it rolls into late December, and save Week 3 and Week 4 for Late December." },
   { id: "plan_3", start: "2026-12-09T10:00:00+08:00", end: "2026-12-10T09:59:00+08:00", date: "December 9 (After 10:00 AM Philippine Time)", title: "3. Claim Additional Drops, Golden Egg Week 1 & November Reward 1", tag: "5-Yr Bonus + 7-Day G-Coin", detail: "Enter the lobby for Additional Drops (+500 G-Coin, 7-day expiry), claim Golden Egg Week 1 (+400 G-Coin, 15-day) before December 10 at 9:59 AM, and receive November Reward 1 (+10 THE SQUAD tickets + 1,000 5-year Bonus G-Coin; Reward 2 pays separately starting December 22)." },
   { id: "plan_4", start: "2026-12-10T10:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 10 (10:00 AM) to December 15 (Before December 16 at 8:00 AM!)", title: "4. Stage 1 — Original IVE Cutoff & Selection Ticket Deadline", tag: "Snapshot Before Dec 16 / Dec 21", detail: "Because November Reward 2 now pays starting December 22, only wallet G-Coin + Reward 1 (1,000) + Additional Drops (500) + Golden Egg Weeks 1–2 (800) + PGC Pass (400) are available before December 16. Open all Original IVE Cargo Tickets and Member Set Selection Tickets before December 16 at 8:00 AM, and craft remaining Original IVE Tokens before December 21 at 8:00 AM so every new unique item counts toward +1,000 Bonus G-Coin on December 22." },
   { id: "plan_5", start: "2026-12-12T10:00:00+08:00", end: "2026-12-24T10:00:00+08:00", date: "December 12 (10:00 AM) to December 24 (10:00 AM)", title: "5. Complete Born to SurvIVE", tag: "+1 THE SQUAD Ticket", detail: "Queue with 2 or more friends and send 7 Duo or Squad compliments before December 24 at 10:00 AM." },
   { id: "plan_6", start: "2026-12-14T00:00:00+08:00", end: "2026-12-16T08:00:00+08:00", date: "December 14 to December 15 (Strictly Before December 16 at 8:00 AM!)", title: "6. Claim Fantasy Rewards & Decide on PGC 2026 Pass", tag: "+78,500 BP & +400 G-Coin", detail: "Claim PUBG Fantasy rewards starting December 14 (10:00 AM Philippine Time), and if buying Event Pass: PGC 2026 ($3.99 USD), buy it strictly before December 16 at 8:00 AM (31+ day G-Coin validity)." },
   { id: "plan_7", start: "2026-12-22T00:00:00+08:00", end: "2026-12-24T09:59:00+08:00", date: "December 22 or December 23 (Before December 24 at 9:59 AM)", title: "7. Claim Golden Egg Week 3 & Receive November Reward 2", tag: "+400 G-Coin + 1,000/Item Bonus", detail: "Receive November Reward 2 (+1,000 5-year Bonus G-Coin per unique Member Appearance or Imprint owned at December 21 8:00 AM) starting December 22, and wait until December 22 or 23 to claim Golden Egg Week 3 (+400 G-Coin, 15-day) so it stays active through January 6–7, 2027." },
   { id: "plan_8", start: "2026-12-25T19:00:00+08:00", end: "2026-12-26T01:00:00+08:00", date: "December 25 (7:00 PM) to December 26 (1:00 AM Philippine Time)", title: "8. Play Weekend Heatwave (6-Hour Window!)", tag: "+300 G-Coin (7-Day Expiry)", detail: "Be in-game during this exact 6-hour PC window and survive 60 minutes total (spectating teammates counts) for +300 G-Coin and 100 Contraband Coupons." },
-  { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Stage 2 — Late December Overlap & THE SQUAD Step-Up Packs", tag: "2,675 G-Coin Overlap (Step 2 + Step 3)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin, 15-day) and finish 20 Christmas Dinner! spins (+500 guaranteed G-Coin, 7-day). Before December 30 at 8:00 AM: if buying Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin), buy it now and combine your rolled-over G-Coin to purchase THE SQUAD Step 1, Step 2 (800), and Step 3 (1,875) before 7-day timers expire." },
+  { id: "plan_9", start: "2026-12-25T10:00:00+08:00", end: "2026-12-30T08:00:00+08:00", date: "December 25 to December 29 (Before December 30 at 8:00 AM)", title: "9. Stage 2 — Late December Overlap & THE SQUAD Step-Up Packs", tag: "2,675 G-Coin Overlap (Step 2 + Step 3)", detail: "On December 25 to 26: claim Golden Egg Week 4 (+400 G-Coin, 15-day) and claim any Christmas Dinner! spin milestones you reach (10 total spins = 200 G-Coin, 20 total spins = 300 more, each 7-day — separate from random wheel drops; check the spin tracker in Free events). Before December 30 at 8:00 AM: if buying Survivor Pass: Festive Fiasco ($4.99 USD, +44,000 BP & +500 G-Coin), buy it now and combine your rolled-over G-Coin to purchase THE SQUAD Step 1, Step 2 (800), and Step 3 (1,875) before 7-day timers expire." },
   { id: "plan_10", start: "2026-12-30T08:00:00+08:00", end: "2027-01-11T08:00:00+08:00", date: "Before January 6, 2027 (8:00 AM) / Special Crafting January 11", title: "10. Buy Store BP Tickets & Claim An Yujin at 85 Pulls", tag: "Final Cutoff!", detail: "Convert remaining BP into 10,000 BP Cargo Tickets (50 Store limit), trade tokens (200 = 1 ticket, or save 750 Emote / 500 Gear / 2,000 Member Set), open Supply Bay before January 6 at 8:00 AM, and spend leftover Special Crafting tokens before January 11 at 8:00 AM." }
 ];
 
@@ -221,7 +225,27 @@ const ACTION_PLAN_STEPS = [
 let state = loadState();
 
 function active() {
-  return state.activeBanner === "orig" ? state.orig : state.squad;
+  // Original IVE is retired to read-only history, so THE SQUAD is the only active banner.
+  return state.squad;
+}
+
+function computeXmasStats() {
+  const used = Math.max(0, Math.floor(Number(state.xmasSpinsUsed) || 0));
+  const tickets = Math.max(0, Math.floor(Number(state.xmasTicketsOnHand) || 0));
+  const reachableNow = used + tickets;
+  const to10 = Math.max(0, 10 - used);
+  const to20 = Math.max(0, 20 - used);
+  return {
+    used,
+    tickets,
+    reachableNow,
+    to10,
+    to20,
+    ticketsNeededFor10: Math.max(0, to10 - tickets),
+    ticketsNeededFor20: Math.max(0, to20 - tickets),
+    reach10Now: used >= 10 || tickets >= to10,
+    reach20Now: used >= 20 || tickets >= to20
+  };
 }
 
 function getSliderTarget(key) {
@@ -423,11 +447,10 @@ function buildControls() {
   const prog = document.getElementById("progressControls");
   prog.innerHTML = "";
   [
-    { key: "invTickets", label: "THE SQUAD Tickets in Inventory", min: 0, max: 60, editable: true },
-    { key: "openedPulls", label: "THE SQUAD Pulls Already Opened", min: 0, max: 120, editable: true },
-    { key: "ownedTokens", label: "THE SQUAD Tokens Owned", min: 0, max: 2000, editable: true },
-    { key: "bpBought", label: "THE SQUAD Store BP Bought", min: 0, max: 50, editable: true, hardMax: true, hint: "(50 maximum)" },
-    { key: "bpToPlan", label: "Planned Original IVE BP Tickets", min: 0, max: 50, editable: true, hardMax: true, hint: "(10,000 BP each)" }
+    { key: "invTickets", label: "THE SQUAD tickets in inventory", min: 0, max: 60, editable: true },
+    { key: "openedPulls", label: "THE SQUAD pulls already opened", min: 0, max: 120, editable: true },
+    { key: "ownedTokens", label: "THE SQUAD tokens owned", min: 0, max: 2000, editable: true },
+    { key: "bpBought", label: "THE SQUAD Store BP bought", min: 0, max: 50, editable: true, hardMax: true, hint: "(50 maximum)" }
   ].forEach((cfg) => prog.appendChild(makeSliderRow(cfg)));
 
   /* --- shared wallet --- */
@@ -468,6 +491,15 @@ function buildControls() {
       { key: "starlightBanked", label: "Unspent Practice in bank", min: 0, max: 5000, step: 100, editable: true },
       { key: "starlightLuckyGCoin", label: "Starlight Lucky box G-Coin counted", min: 0, max: 1000, step: 50, editable: true, hint: "(random 7-day; December 28 plan assumes Debut 3’s 100 + Debut 4’s 300 minimums — not guaranteed)" }
     ].forEach((cfg) => starBox.appendChild(makeSliderRow(cfg)));
+  }
+
+  const xmasBox = document.getElementById("xmasTrackerControls");
+  if (xmasBox) {
+    xmasBox.innerHTML = "";
+    [
+      { key: "xmasSpinsUsed", label: "Christmas Dinner! spins used", min: 0, max: 40, step: 1, editable: true, hint: "(one spin ticket per spin)" },
+      { key: "xmasTicketsOnHand", label: "Christmas Dinner! spin tickets on hand", min: 0, max: 40, step: 1, editable: true }
+    ].forEach((cfg) => xmasBox.appendChild(makeSliderRow(cfg)));
   }
 
   const starPointBox = document.getElementById("starlightPointControls");
@@ -653,6 +685,29 @@ function computeStarlightStats(eventDay) {
 function calculateBanner(bannerKey) {
   const b = bannerKey === "orig" ? state.orig : state.squad;
   const isSquad = bannerKey === "squad";
+
+  if (!isSquad) {
+    // Original IVE is retired to read-only history: report the recorded final
+    // record only. It never plans, reserves BP/G-Coin, or counts shared events.
+    const opened = Math.max(0, Math.floor(Number(b.openedPulls) || 0));
+    const tokensLeft = Math.max(0, Math.floor(Number(b.ownedTokens) || 0));
+    const guaranteeSecured = opened >= 85;
+    return {
+      bannerKey, retired: true, openedPulls: opened, guaranteeSecured,
+      totalBp: 0, bpTickets: 0, totalBpUsedCap: 0, remainingBpCap: 0, bpToNextTicket: 0, neededBpTicketsFor85: null, bpGapFor85: null,
+      eggCount: 0, eggBp: 0, eggGCoin: 0, eggWeek1GCoin: 0, eggWeek2GCoin: 0, eggMidGCoin: 0, lateDecGCoin: 0, addDropsGCoin: 0, compTickets: 0, compReward1GCoin: 0, compReward2GCoin: 0, compGCoin: 0,
+      customGCoin: 0,
+      limitedBucket: "none", limitedGCoinUsable: 0, limitedStats: { earlyTotal: 0, midTotal: 0, lateTotal: 0, usableTotal: 0, overallBucket: "none", batches: [] }, limitedBatchDetails: [], starlightStats: null,
+      activeMissionDate: "", activeEggDaysCount: 0, remainingCheckinEggs: 0, remainingPlayEggs: 0, projectedGoldenEggs: 0, plannedGoldenEggCost: 0, goldenEggSurplus: 0,
+      renegadeTickets: 0, checkinTickets: 0, checkinBp: 0, supplyBp: 0, bornTickets: 0, demoBp: 0, vaultBpDone: 0, heatwaveGCoin: 0, xmasTenGCoin: 0, xmasTwentyGCoin: 0, xmasGCoinDone: 0,
+      passBp: 0, passGCoin: 0, starterBp: 0, starterGCoin: 0, starlightLuckyGCoin: 0, customBp: 0, customGCoin: 0,
+      remFreeTickets: 0, remFreeBp: 0, remFreeGCoin: 0, remEggCount: 0,
+      rawAvailableGCoin: 0, preDec16Pool: 0, origGCoinReserved: 0, origBpReserved: 0, availableGCoin: 0, stepCost: 0, afterStepGCoin: 0, maxSingleDraws: 0, singleDrawCost: 0, totalGCoinSpent: 0, gCoinDiff: 0, gCoinRemaining: 0, planAffordable: true, gCoinShortfall: 0, gCoinToNextDraw: 0,
+      eventTickets: 0, stepTickets: 0, directGCoinTickets: 0, customTickets: 0,
+      milestoneBonus: 0, tokenTrades: 0, totalPulls: opened, ticketsToOpen: 0, totalTokensAfterTrade: tokensLeft
+    };
+  }
+
   const customTickets = b.customEvents.reduce((s, e) => s + e.tickets, 0) + b.extraTickets;
   const customBp = b.customEvents.reduce((s, e) => s + e.bp, 0) + b.extraBp;
   const customGCoin = b.customEvents.reduce((s, e) => s + e.gcoin, 0) + b.extraGCoin;
@@ -686,11 +741,18 @@ function calculateBanner(bannerKey) {
   const vaultBpDone = isPlanTask("one_vault") ? 30000 : 0;
   const addDropsGCoin = isPlanTask("one_drops") ? 500 : 0;
   const heatwaveGCoin = isPlanTask("one_heat") ? 300 : 0;
-  const xmasGCoinDone = isPlanTask("one_xmas") ? 500 : 0;
+  const xmasTenGCoin = isPlanTask("one_xmas_10") ? 200 : 0;
+  const xmasTwentyGCoin = isPlanTask("one_xmas_20") ? 300 : 0;
+  const xmasGCoinDone = xmasTenGCoin + xmasTwentyGCoin;
 
+  const xmasStats = computeXmasStats();
   const remFreeTickets = isSquad ? (TODO_FREE.renegade.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.tickets : 0), 0) + (getTaskStatus("one_born") === "todo" ? 1 : 0)) : 0;
   const remFreeBp = isSquad ? (remEggBp + TODO_FREE.checkin.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + TODO_FREE.supply.reduce((s, x) => s + (getTaskStatus(x.id) === "todo" ? x.bp : 0), 0) + (getTaskStatus("one_demo") === "todo" ? 5000 : 0) + (getTaskStatus("one_vault") === "todo" ? 30000 : 0)) : 0;
-  const remFreeGCoin = isSquad ? (remEggGCoin + (getTaskStatus("one_drops") === "todo" ? 500 : 0) + (getTaskStatus("one_heat") === "todo" ? 300 : 0) + (getTaskStatus("one_xmas") === "todo" ? 500 : 0)) : 0;
+  // Christmas Dinner! milestones only count as unclaimed To Do potential when
+  // the spin tickets on hand can actually carry the tracker to that milestone.
+  const xmasTodoGCoin = (getTaskStatus("one_xmas_10") === "todo" && xmasStats.reach10Now ? 200 : 0)
+    + (getTaskStatus("one_xmas_20") === "todo" && xmasStats.reach20Now ? 300 : 0);
+  const remFreeGCoin = remEggGCoin + (getTaskStatus("one_drops") === "todo" ? 500 : 0) + (getTaskStatus("one_heat") === "todo" ? 300 : 0) + xmasTodoGCoin;
 
   const novCompPlanned = state.novIveCargoComp === "plan";
   const pgcPlanned = state.passPgc === "plan";
@@ -710,9 +772,9 @@ function calculateBanner(bannerKey) {
   const preDec16CheckinBp = (isPlanTask("chk_0") ? 2500 : 0) + (isPlanTask("chk_1") ? 2500 : 0);
   const preDec16SupplyBp = (isPlanTask("sup_0") ? 23000 : 0) + (isPlanTask("sup_1") ? 23000 : 0);
   const preDec16EggBp = (isPlanTask("egg_0") ? 5000 : 0) + (isPlanTask("egg_1") ? 5000 : 0);
-  const origInfo = isSquad ? calculateBanner("orig") : null;
-  const origGCoinReserved = origInfo ? origInfo.totalGCoinSpent : 0;
-  const origBpReserved = origInfo ? (origInfo.bpTickets * 10000) : 0;
+  // Original IVE is retired to read-only history: it never reserves G-Coin or BP anymore.
+  const origGCoinReserved = 0;
+  const origBpReserved = 0;
 
   const remainingBpCap = Math.max(0, 50 - b.bpBought);
   let totalBp = 0, bpTickets = 0;
@@ -762,6 +824,8 @@ function calculateBanner(bannerKey) {
   const totalGCoinSpent = stepCost + singleDrawCost;
   const gCoinDiff = availableGCoin - totalGCoinSpent;
   const gCoinRemaining = gCoinDiff;
+  const planAffordable = gCoinRemaining >= 0;
+  const gCoinShortfall = Math.max(0, -gCoinRemaining);
   const gCoinToNextDraw = gCoinRemaining <= 0
     ? (250 - Math.min(0, gCoinRemaining))
     : (250 - (gCoinRemaining % 250));
@@ -809,6 +873,9 @@ function calculateBanner(bannerKey) {
   const tokenTrades = simMain.tokenTrades;
   const tokenPool = simMain.tokenPool;
   const ticketsToOpen = totalPulls - b.openedPulls;
+  // Projected pulls only secure the 85-draw guarantee when the planned G-Coin
+  // spending (Step-Up packs / custom singles) is actually funded.
+  const guaranteeSecured = totalPulls >= 85 && planAffordable;
 
   let neededBpTicketsFor85 = null;
   for (let testBp = bpTickets; testBp <= remainingBpCap; testBp++) {
@@ -841,9 +908,9 @@ function calculateBanner(bannerKey) {
     totalBp, bpTickets, totalBpUsedCap, remainingBpCap, bpToNextTicket, neededBpTicketsFor85, bpGapFor85,
     eggCount, eggBp, eggGCoin, eggWeek1GCoin, eggWeek2GCoin, eggMidGCoin, lateDecGCoin, addDropsGCoin, compTickets, compReward1GCoin, compReward2GCoin, compGCoin, limitedBucket, limitedGCoinUsable, limitedStats, limitedBatchDetails: limitedStats.batches, starlightStats,
     activeMissionDate, activeEggDaysCount: activeEggDaysList.length, remainingCheckinEggs, remainingPlayEggs, projectedGoldenEggs, plannedGoldenEggCost, goldenEggSurplus,
-    renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasGCoinDone, passBp, passGCoin, starterBp, starterGCoin, starlightLuckyGCoin, customBp, customGCoin,
-    remFreeTickets, remFreeBp, remFreeGCoin, remEggCount,
-    rawAvailableGCoin, preDec16Pool, origGCoinReserved, origBpReserved, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, gCoinToNextDraw,
+    renegadeTickets, checkinTickets, checkinBp, supplyBp, bornTickets, demoBp, vaultBpDone, heatwaveGCoin, xmasTenGCoin, xmasTwentyGCoin, xmasGCoinDone, passBp, passGCoin, starterBp, starterGCoin, starlightLuckyGCoin, customBp, customGCoin,
+    remFreeTickets, remFreeBp, remFreeGCoin, remEggCount, xmasStats,
+    rawAvailableGCoin, preDec16Pool, origGCoinReserved, origBpReserved, availableGCoin, stepCost, afterStepGCoin, maxSingleDraws, singleDrawCost, totalGCoinSpent, gCoinDiff, gCoinRemaining, planAffordable, gCoinShortfall, guaranteeSecured, gCoinToNextDraw,
     eventTickets, stepTickets, directGCoinTickets, customTickets,
     milestoneBonus, tokenTrades, totalPulls, ticketsToOpen, totalTokensAfterTrade: tokenPool
   };
@@ -861,19 +928,13 @@ function computeGCoinOverlapSummary(res) {
   const midLimited = res.limitedStats ? res.limitedStats.midTotal : 0;
   const lateLimited = res.limitedStats ? res.limitedStats.lateTotal : 0;
 
-  let remOrig = isOrigBanner ? 0 : res.origGCoinReserved;
-  const takeOrig = (avail) => {
-    const used = Math.min(avail, remOrig);
-    remOrig -= used;
-    return avail - used;
-  };
-  takeOrig(earlyLimited);
-  const midExpiringLeft = takeOrig(res.eggWeek1GCoin + res.addDropsGCoin + midLimited);
-  const eggWeek2AfterOrig = takeOrig(res.eggWeek2GCoin);
-  const pgcAfterOrig = takeOrig(state.passPgc === "plan" ? 400 : 0);
-  const comp1AfterOrig = takeOrig(res.compReward1GCoin);
-  const lateLimitedAfterOrig = takeOrig(lateLimited);
-  const permAfterOrig = takeOrig(state.currentGCoin);
+  // Original IVE is retired and no longer reserves any G-Coin from THE SQUAD.
+  const midExpiringLeft = res.eggWeek1GCoin + res.addDropsGCoin + midLimited;
+  const eggWeek2AfterOrig = res.eggWeek2GCoin;
+  const pgcAfterOrig = state.passPgc === "plan" ? 400 : 0;
+  const comp1AfterOrig = res.compReward1GCoin;
+  const lateLimitedAfterOrig = lateLimited;
+  const permAfterOrig = state.currentGCoin;
 
   let remStep2 = isOrigBanner ? 0 : (b.step2 === "plan" ? 800 : 0);
   const takeStep2 = (avail) => {
@@ -903,7 +964,8 @@ function computeGCoinOverlapSummary(res) {
   if (eggWeek2Rollover > 0) lateSources.push(`Golden Egg Week 2 rolled forward (${fmt(eggWeek2Rollover)} G-Coin)`);
   if (!isOrigBanner && isPlanTask("egg_2")) lateSources.push("Golden Egg Week 3 (400 G-Coin)");
   if (!isOrigBanner && isPlanTask("egg_3")) lateSources.push("Golden Egg Week 4 (400 G-Coin)");
-  if (res.xmasGCoinDone > 0) lateSources.push(`Christmas Dinner! (${res.xmasGCoinDone} G-Coin)`);
+  if (res.xmasTenGCoin > 0) lateSources.push(`Christmas Dinner! 10-spin reward (${res.xmasTenGCoin} G-Coin)`);
+  if (res.xmasTwentyGCoin > 0) lateSources.push(`Christmas Dinner! 20-spin reward (${res.xmasTwentyGCoin} G-Coin)`);
   if (res.heatwaveGCoin > 0) lateSources.push("Weekend Heatwave (300 G-Coin)");
   if (permRollover > 0) lateSources.push(`Permanent G-Coin (${fmt(permRollover)} G-Coin)`);
   if (lateLimitedRollover > 0) lateSources.push(`Late-December Limited-time G-Coin (${fmt(lateLimitedRollover)} G-Coin)`);
@@ -912,7 +974,7 @@ function computeGCoinOverlapSummary(res) {
   if (starlightG > 0) lateSources.push(`Starlight Lucky boxes (${fmt(starlightG)} G-Coin counted, not guaranteed)`);
   if (extraGNow > 0) lateSources.push(`Custom or extra G-Coin (${fmt(extraGNow)} G-Coin)`);
 
-  return { midPoolTotal, origReserved: isOrigBanner ? 0 : res.origGCoinReserved, latePeakPool, lateSources, stage2Need: 1875 };
+  return { midPoolTotal, origReserved: 0, latePeakPool, lateSources, stage2Need: 1875 };
 }
 
 function updateAll(markDirty = true) {
@@ -922,8 +984,8 @@ function updateAll(markDirty = true) {
   }
   saveState();
 
-  const b = active();
   const isOrig = state.activeBanner === "orig";
+  const b = isOrig ? state.orig : state.squad;
 
   /* --- banner switch & page copy --- */
   document.querySelectorAll(".banner-btn").forEach((btn) => {
@@ -933,37 +995,54 @@ function updateAll(markDirty = true) {
   });
 
   document.getElementById("heroTitle").textContent = isOrig
-    ? "Original IVE Pull Calculator"
+    ? "Original IVE — Retired"
     : "THE SQUAD (IVE) Pull Calculator";
   document.getElementById("heroSub").textContent = isOrig
-    ? "PUBG PC • Returning IVE skins • Ends December 16, 2026 (8:00 AM Philippine Time)"
+    ? "PUBG PC • Returning IVE skins • Ended December 16, 2026 (8:00 AM Philippine Time) • Kept as read-only history"
     : "PUBG PC • New IVE skins • Ends January 6, 2027 (8:00 AM Philippine Time)";
   document.getElementById("milestoneBarTitle").textContent = isOrig
-    ? "Original IVE milestones"
+    ? "Original IVE — final record"
     : "THE SQUAD milestones";
   const m85Small = document.querySelector("#m85 small");
   if (m85Small) m85Small.textContent = isOrig ? "Guarantee" : "An Yujin";
   updateHeroCountdown();
 
   document.getElementById("statsSectionTitle").textContent = isOrig
-    ? "Original IVE inventory"
+    ? "Original IVE — read-only history"
     : "THE SQUAD inventory";
   document.getElementById("statsSectionHint").textContent = isOrig
-    ? "Original IVE items, plus the shared account wallet."
+    ? "Retired banner. Its record is view-only; all planning now counts toward THE SQUAD."
     : "THE SQUAD items, plus the shared account wallet.";
 
   const rowBpPlan = document.getElementById("row_bpToPlan");
-  if (rowBpPlan) rowBpPlan.classList.toggle("hidden", !isOrig);
+  if (rowBpPlan) rowBpPlan.classList.add("hidden");
 
-  document.getElementById("lbl_invTickets").textContent = isOrig ? "Original IVE tickets in inventory" : "THE SQUAD tickets in inventory";
+  document.getElementById("lbl_invTickets").textContent = isOrig ? "Original IVE tickets in inventory (ended)" : "THE SQUAD tickets in inventory";
   document.getElementById("lbl_openedPulls").textContent = isOrig ? "Original IVE pulls already opened" : "THE SQUAD pulls already opened";
-  document.getElementById("lbl_ownedTokens").textContent = isOrig ? "Original IVE tokens owned" : "THE SQUAD tokens owned";
+  document.getElementById("lbl_ownedTokens").textContent = isOrig ? "Original IVE tokens owned at end" : "THE SQUAD tokens owned";
   document.getElementById("lbl_bpBought").textContent = isOrig ? "Original IVE Store BP bought" : "THE SQUAD Store BP bought";
 
   document.getElementById("squadOnlyStatsWrap").classList.toggle("hidden", isOrig);
   document.getElementById("origSharedHint").classList.toggle("hidden", !isOrig);
   document.getElementById("origEventsNotice").classList.toggle("hidden", !isOrig);
   document.getElementById("squadEventsWrap").classList.toggle("hidden", isOrig);
+  // Retired Original IVE history is read-only: hide every planning control and
+  // show only its final record. Shared wallet stays editable (it is THE SQUAD's wallet now).
+  document.getElementById("progressControls").classList.toggle("hidden", isOrig);
+  const origRecordEl = document.getElementById("origRecordBox");
+  if (origRecordEl) {
+    origRecordEl.classList.toggle("hidden", !isOrig);
+    if (isOrig) {
+      const o = state.orig;
+      origRecordEl.innerHTML = `<strong>Original IVE final record (read-only)</strong>
+        <p>Ended December 16, 2026 at 8:00 AM Philippine Time. ${fmt(o.openedPulls)} pulls opened${o.openedPulls >= 85 ? " (85-draw guarantee reached)" : ""} &bull; ${fmt(o.invTickets)} tickets left in inventory &bull; ${fmt(o.ownedTokens)} tokens left (expired December 21, 2026 at 8:00 AM Philippine Time) &bull; ${fmt(o.bpBought)} Store BP tickets bought.</p>
+        <p>This banner is retired and cannot be planned. Nothing here reserves G-Coin or BP, and free December events count only toward THE SQUAD. Switch to THE SQUAD to edit inventory.</p>`;
+    }
+  }
+  ["stepUpCard", "passesCard", "tokenTradeCard", "customCard"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", isOrig);
+  });
 
   /* --- numeric readouts --- */
   const units = {
@@ -974,7 +1053,8 @@ function updateAll(markDirty = true) {
     goldenEggBalance: " Golden Eggs", goldenEggChests: " chests", goldenEggPolymers: " sets",
     starlightPractice: " Practice", starlightBanked: " Practice", starlightLuckyGCoin: " G-Coin",
     starlightPoints: " Points", starlightSpecialCrates: " crates", starlightStatBoosts: " boosts",
-    novIveUniqueItems: " items"
+    novIveUniqueItems: " items",
+    xmasSpinsUsed: " spins", xmasTicketsOnHand: " tickets"
   };
   Object.entries(units).forEach(([k, u]) => {
     const src = getSliderTarget(k);
@@ -1073,12 +1153,7 @@ function updateAll(markDirty = true) {
   const resSquad = calculateBanner("squad");
 
   const origPoolEl = document.getElementById("origPoolBannerNote");
-  if (origPoolEl) {
-    origPoolEl.classList.toggle("hidden", !isOrig);
-    if (isOrig) {
-      origPoolEl.innerHTML = `<strong>Pre-December 16 G-Coin pool</strong><p>Account wallet plus planned events and passes: <strong class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</strong>. Step 4 costs 3,750 G-Coin.</p>`;
-    }
-  }
+  if (origPoolEl) origPoolEl.classList.add("hidden");
 
   document.getElementById("lblGoldenEgg").textContent = `+${fmt(res.eggGCoin)} G-Coin • +${fmt(res.eggBp)} BP`;
   document.getElementById("lblEggBalanceSummary").textContent = `${fmt(res.projectedGoldenEggs)} projected Golden Eggs`;
@@ -1142,6 +1217,43 @@ function updateAll(markDirty = true) {
       ? `After Step-Up packs: ${fmt(res.afterStepGCoin)} G-Coin left, enough for up to ${res.maxSingleDraws} single draws at 250 G-Coin each.`
       : `Short by ${fmt(Math.abs(res.afterStepGCoin))} G-Coin for the selected Step-Up packs.`;
 
+  const xmasBoxEl = document.getElementById("xmasTrackerStatus");
+  if (xmasBoxEl) {
+    const xs = computeXmasStats();
+    const xmasStatusLabel = (taskId) => {
+      const st = getTaskStatus(taskId);
+      if (st === "plan") return "Planned — counted as future income";
+      if (st === "done") return "Done — already in wallet (not added again)";
+      return "To Do — not counted yet";
+    };
+    const xmasMilestoneLine = (spins, gcoin, taskId) => {
+      const st = getTaskStatus(taskId);
+      const status = xmasStatusLabel(taskId);
+      if (xs.used >= spins) {
+        return `<div><strong>${spins}-spin milestone (+${fmt(gcoin)} G-Coin, 7-day):</strong> Reached with ${xs.used} total spins. Claim it in-game if not yet claimed. ${status}.</div>`;
+      }
+      const need = spins - xs.used;
+      const spinWord = need === 1 ? "spin" : "spins";
+      if (need <= xs.tickets) {
+        const left = xs.tickets - need;
+        const leftText = left === 0 ? "no tickets would remain" : `${left} ticket${left === 1 ? "" : "s"} would remain`;
+        const warn = st === "done" ? " — warning: the tracker shows fewer spins used than this milestone needs, so remove it from Done or update spins used." : "";
+        return `<div><strong>${spins}-spin milestone (+${fmt(gcoin)} G-Coin, 7-day):</strong> ${need} more ${spinWord} needed — reachable with tickets on hand (${leftText}). ${status}.${warn}</div>`;
+      }
+      const extra = need - xs.tickets;
+      const warnPlan = st === "plan"
+        ? ` <span class="text-err">Warning: tickets on hand do not reach this milestone yet — get ${extra} more spin ticket${extra === 1 ? "" : "s"} or this planned income may not be claimable.</span>`
+        : (st === "done" ? " <span class=\"text-err\">Warning: the tracker shows fewer spins used than this milestone needs — update spins used or remove it from Done.</span>" : "");
+      return `<div><strong>${spins}-spin milestone (+${fmt(gcoin)} G-Coin, 7-day):</strong> ${need} more ${spinWord} needed — ${xs.tickets} ticket${xs.tickets === 1 ? "" : "s"} on hand covers ${xs.tickets}, so ${extra} more spin ticket${extra === 1 ? "" : "s"} needed. ${status}.${warnPlan}</div>`;
+    };
+    xmasBoxEl.innerHTML = `
+      <div><strong>Progress:</strong> <span class="mono">${xs.used}</span> spin${xs.used === 1 ? "" : "s"} used + <span class="mono">${xs.tickets}</span> ticket${xs.tickets === 1 ? "" : "s"} on hand = <span class="mono">${xs.reachableNow}</span> total spin${xs.reachableNow === 1 ? "" : "s"} reachable now.</div>
+      ${xmasMilestoneLine(10, 200, "one_xmas_10")}
+      ${xmasMilestoneLine(20, 300, "one_xmas_20")}
+      <div><strong>Random wheel G-Coin drops are separate from these cumulative spin milestones.</strong> A random 300 G-Coin win does not fulfil the 20-spin milestone (and a milestone claim is not a random drop). Enter random wheel G-Coin you already hold as expiring G-Coin in Shared wallet; claim the 10-spin and 20-spin rewards in-game, then mark them Done.</div>
+    `;
+  }
+
   const expInp = document.getElementById("inpLimitedExpiry");
   if (expInp) expInp.value = state.limitedGCoinExpiry || "2026-12-18";
 
@@ -1151,30 +1263,35 @@ function updateAll(markDirty = true) {
     : "";
   const bpGapBadge = document.getElementById("lblBpGapSummary");
   const bpGuideEl = document.getElementById("bpGrindGuide");
-  if (res.totalPulls >= 85) {
+  if (isOrig) {
+    bpGapBadge.textContent = "Ended";
+    bpGapBadge.className = "";
+    const origRecord = res.guaranteeSecured
+      ? `The 85-draw guarantee was reached with ${res.totalPulls} pulls opened.`
+      : `${res.totalPulls} pulls were opened before the banner ended — the 85-draw guarantee was not reached.`;
+    bpGuideEl.innerHTML = `<div><strong>Original IVE ended December 16, 2026 (8:00 AM Philippine Time) and is retired to read-only history.</strong> ${origRecord} It no longer reserves G-Coin or BP, and free December events apply only to THE SQUAD.</div>`;
+  } else if (res.guaranteeSecured) {
     bpGapBadge.textContent = "Target met";
     bpGapBadge.className = "text-ok";
-    bpGuideEl.innerHTML = `<div class="text-ok"><strong>You already have enough BP and pulls (${res.totalPulls} / 85).</strong></div>${todoNoteHtml}`;
+    bpGuideEl.innerHTML = `<div class="text-ok"><strong>You have enough funded BP and pulls (${res.totalPulls} / 85).</strong></div>${todoNoteHtml}`;
+  } else if (res.totalPulls >= 85) {
+    bpGapBadge.textContent = "G-Coin short";
+    bpGapBadge.className = "text-err";
+    bpGuideEl.innerHTML = `<div class="text-err"><strong>${res.totalPulls} / 85 pulls projected, but the plan is ${fmt(res.gCoinShortfall)} G-Coin short.</strong> The 85-draw guarantee is not counted until the planned Step-Up packs and G-Coin draws are funded — lower the direct draws, switch a Step-Up pack to Skip, or plan another G-Coin source.</div>${todoNoteHtml}`;
   } else if (res.bpGapFor85 === null) {
     bpGapBadge.textContent = "50 BP cap not enough";
     bpGapBadge.className = "text-warn";
-    bpGuideEl.innerHTML = `<div class="text-warn">Even with all 50 Store BP tickets, you need more pulls from G-Coin, Step-Up Packs, Passes, or extra tickets.</div>${todoNoteHtml}`;
-  } else if (isOrig && res.bpGapFor85 === 0 && res.neededBpTicketsFor85 > res.bpTickets) {
-    bpGapBadge.textContent = `Plan ${res.neededBpTicketsFor85} Store BP tickets`;
-    bpGapBadge.className = "text-prim";
-    bpGuideEl.innerHTML = `
-      <div><strong>You already have enough pre-December 16 BP.</strong> Raise <strong>Planned Original IVE BP Tickets</strong> in My Inventory to <span class="mono">${res.neededBpTicketsFor85}</span> (out of the 50 limit) to reach 85 pulls.</div>
-      ${todoNoteHtml}
-    `;
+    bpGuideEl.innerHTML = `<div class="text-warn">Even with all 50 Store BP tickets, you need more pulls from G-Coin, Step-Up Packs, Passes, or extra tickets.</div>${res.planAffordable ? "" : `<div class="text-err"><strong>Also ${fmt(res.gCoinShortfall)} G-Coin short:</strong> the planned packs or draws are not funded yet.</div>`}${todoNoteHtml}`;
   } else {
     bpGapBadge.textContent = `${fmt(res.bpGapFor85)} more BP needed${res.remFreeBp > 0 ? " (before To Do)" : ""}`;
     bpGapBadge.className = "text-warn";
     const afterVault = Math.max(0, res.bpGapFor85 - (getTaskStatus("one_vault") === "todo" ? 30000 : 0));
     bpGuideEl.innerHTML = `
+      ${res.planAffordable ? "" : `<div class="text-err"><strong>Also ${fmt(res.gCoinShortfall)} G-Coin short:</strong> the planned packs or draws are not funded yet, so this BP gap assumes that plan is paid for.</div>`}
       <div><strong>Remaining BP needed for 85 pulls:</strong> <span class="mono">${fmt(res.bpGapFor85)} BP</span> more (reach <span class="mono">${res.neededBpTicketsFor85 + b.bpBought}</span> of 50 Store BP tickets).</div>
-      ${isOrig ? `<div><strong>Original IVE:</strong> Adjust <strong>Planned Original IVE BP Tickets</strong> in My Inventory if buying Store BP tickets before December 16.</div>` : `<div><strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Free events." : (isDone("one_vault") ? "Marked done (already in inventory)." : `Open Free events and set it to Plan to drop the gap to ${fmt(afterVault)} BP.`)}</div>`}
+      <div><strong>Weapon Vault (+30,000 BP):</strong> ${isPlanTask("one_vault") ? "Planned in Free events." : (isDone("one_vault") ? "Marked done (already in inventory)." : `Open Free events and set it to Plan to drop the gap to ${fmt(afterVault)} BP.`)}</div>
       <div><strong>Daily Casual Mode (1-man squad vs bots):</strong> play all 3 daily Casual matches on Erangel for placement and bot kills (~2,500 to 3,500+ BP per day).</div>
-      ${isOrig ? "" : `<div><strong>Optional passes &amp; packs:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin), Survivor Pass Festive Fiasco free track (+14,000 BP + 100 G-Coin) plus premium track (+30,000 BP + 400 G-Coin), and Starter Pack (+10,000 BP + 500 G-Coin).</div>`}
+      <div><strong>Optional passes &amp; packs:</strong> Event Pass PGC 2026 (+78,500 BP + 400 G-Coin), Survivor Pass Festive Fiasco free track (+14,000 BP + 100 G-Coin) plus premium track (+30,000 BP + 400 G-Coin), and Starter Pack (+10,000 BP + 500 G-Coin).</div>
       ${todoNoteHtml}
     `;
   }
@@ -1182,10 +1299,10 @@ function updateAll(markDirty = true) {
   /* --- G-Coin narrative --- */
   if (isOrig) {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Pre-December 16 pool: <span class="mono">${fmt(res.rawAvailableGCoin)}</span> − <span class="mono">${fmt(res.totalGCoinSpent)}</span> planned for Original IVE = <span class="mono">${fmt(res.gCoinRemaining)}</span> left for THE SQUAD.`;
+      "Original IVE is retired — no G-Coin is reserved for it. The shared wallet and every planned source below count toward THE SQUAD only.";
   } else {
     document.getElementById("gcoinWindowNote").innerHTML =
-      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.passGCoin + res.starterGCoin > 0 ? ` • <span class="mono">${fmt(res.passGCoin + res.starterGCoin)}</span> paid packs/pass` : ""}${res.origGCoinReserved > 0 ? ` • <span class="mono">−${fmt(res.origGCoinReserved)}</span> reserved for Original IVE` : ""}${res.remFreeGCoin > 0 ? ` • <span class="mono">+${fmt(res.remFreeGCoin)}</span> still on To Do` : ""}. ${res.starlightLuckyGCoin > 0 ? `Starlight Lucky boxes counted: <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin (random 7-day, not guaranteed).` : "Starlight Lucky G-Coin Boxes are random and not counted."}`;
+      `Planned G-Coin: <span class="mono">${fmt(res.eggMidGCoin + res.addDropsGCoin + res.compReward1GCoin)}</span> mid-December • <span class="mono">${fmt(res.lateDecGCoin + res.compReward2GCoin)}</span> Dec 22 / late December${res.passGCoin + res.starterGCoin > 0 ? ` • <span class="mono">${fmt(res.passGCoin + res.starterGCoin)}</span> paid packs/pass` : ""}${res.remFreeGCoin > 0 ? ` • <span class="mono">+${fmt(res.remFreeGCoin)}</span> still on To Do` : ""}. ${res.starlightLuckyGCoin > 0 ? `Starlight Lucky boxes counted: <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin (random 7-day, not guaranteed).` : "Starlight Lucky G-Coin Boxes are random and not counted."}`;
   }
 
   const { midPoolTotal, origReserved, latePeakPool, lateSources, stage2Need } = computeGCoinOverlapSummary(res);
@@ -1204,7 +1321,7 @@ function updateAll(markDirty = true) {
       return `<div class="plan-note"><strong class="text-err">${label} warning:</strong> your ${fmt(batch.amount)} G-Coin expires on <strong>${expDateLabel}</strong> (before December 10). Spend it before expiry.</div>`;
     }
     if (batch.bucket === "mid") {
-      return `<div class="plan-note"><strong class="text-warn">${label} note:</strong> your ${fmt(batch.amount)} G-Coin expires on <strong>${expDateLabel}</strong>. It funds Original IVE Step 4 or THE SQUAD Step 2 (consumed before permanent G-Coin).</div>`;
+      return `<div class="plan-note"><strong class="text-warn">${label} note:</strong> your ${fmt(batch.amount)} G-Coin expires on <strong>${expDateLabel}</strong>. It is consumed before permanent G-Coin for THE SQUAD Step-Up packs.</div>`;
     }
     return `<div class="plan-note"><strong class="text-ok">${label} note:</strong> your ${fmt(batch.amount)} G-Coin expires on <strong>${expDateLabel}</strong>, so any remainder carries into late December and counts toward Step 3.</div>`;
   });
@@ -1214,54 +1331,42 @@ function updateAll(markDirty = true) {
     ? `<div><strong class="text-ok">November collaboration compensation (${fmt(res.compGCoin)} 5-year Bonus G-Coin):</strong> Reward 1 (${fmt(res.compReward1GCoin)} Bonus G-Coin) rolls out starting <strong>December 9</strong>; Reward 2 (${fmt(res.compReward2GCoin)} Bonus G-Coin, snapshot December 21 at 8:00 AM) rolls out starting <strong>December 22</strong> — none of it expires in 7 days, so it carries cleanly into THE SQUAD Step 2 and Step 3.</div>`
     : "";
 
-  const origStage1Note = b.step4 === "bought"
-    ? `Step 4 marked <strong>Bought</strong> (0 extra G-Coin needed)${res.totalGCoinSpent > 0 ? ` — currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on other Original IVE plans` : ""}, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
-    : (res.totalGCoinSpent > 0
-      ? `Currently spending <span class="mono">${fmt(res.totalGCoinSpent)} G-Coin</span> on planned Original IVE packs or draws, leaving <span class="mono">${fmt(res.gCoinRemaining)} G-Coin</span> to carry forward to THE SQUAD.`
-      : `If you plan <strong>Original IVE Step 4 (3,750 G-Coin)</strong>, <span class="mono">${fmt(Math.max(0, res.rawAvailableGCoin - 3750))} G-Coin</span> will carry forward to THE SQUAD (Reward 2 pays starting December 22, so it only funds THE SQUAD).`);
-
   document.getElementById("gcoinExpiryPlan").innerHTML = isOrig
     ? `
-      ${limitedWarningHtml}
-      <div class="plan-note"><strong>Stage 1 — Original IVE Step 4 plan (December 9 to 15, cutoff December 16 at 8:00 AM):</strong> you have <span class="mono">${fmt(res.rawAvailableGCoin)} G-Coin</span> in the pre-December 16 pool (account wallet + Golden Egg Weeks 1–2 + Additional Drops + November Reward 1 + PGC Pass; Reward 2 arrives December 22). Starlight Lucky G-Coin Boxes are random and not counted. ${origStage1Note}</div>
+      <div class="plan-note"><strong>Original IVE is retired (ended December 16, 2026 at 8:00 AM Philippine Time).</strong> Its record is kept as read-only history: ${res.totalPulls} pulls opened, ${fmt(state.orig.ownedTokens)} tokens left (expired December 21, 2026 at 8:00 AM Philippine Time). It no longer reserves G-Coin or BP, and free December events apply only to THE SQUAD.</div>
     `
     : `
       ${limitedWarningHtml}
       ${compNoteHtml}
-      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window${origReserved > 0 ? ` (<span class="mono">−${fmt(origReserved)}</span> reserved for the Original IVE plan)` : ""}. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight Lucky boxes are handled separately below.</div>
-      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! + Weekend Heatwave + Festive Fiasco Pass + Starter Pack for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
+      <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight Lucky boxes are handled separately below.</div>
+      <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! milestones (+200 at 10 total spins, +300 more at 20 total spins) + Weekend Heatwave + Festive Fiasco Pass + Starter Pack for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
       <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income.</strong> ${res.starlightLuckyGCoin > 0 ? `Your plan counts <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin from them (adjustable in the Starlight tracker; the December 28 plan uses Debut 3’s 100 minimum + Debut 4’s 300 minimum).` : "None are currently counted."} Enter the actual rolls when claimed. Debut 6’s 500 G-Coin needs 30,000 Practice and is not counted.</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
-      <div>• <strong>Golden Egg Week 4, Christmas Dinner! and Weekend Heatwave:</strong> claim and earn these on <strong>December 25 or 26</strong> so every 7-day and 15-day timer overlaps through January 1, 2027.</div>
+      <div>• <strong>Golden Egg Week 4, Christmas Dinner! milestones and Weekend Heatwave:</strong> claim and earn these on <strong>December 25 or 26</strong> so every 7-day and 15-day timer overlaps through January 1, 2027.</div>
       ${todoNoteHtml}
     `;
 
   /* --- headline metrics --- */
   document.getElementById("sumPulls").textContent = res.totalPulls;
-  document.getElementById("sumMilestones").textContent = `${b.openedPulls} opened • +${res.ticketsToOpen} planned`;
+  document.getElementById("sumMilestones").textContent = isOrig
+    ? `${res.totalPulls} opened • final record`
+    : `${b.openedPulls} opened • +${res.ticketsToOpen} planned`;
   document.getElementById("sumTickets").textContent = res.ticketsToOpen;
-  document.getElementById("sumBpTickets").textContent = `${res.totalBpUsedCap}/50 Store BP • +${res.bpTickets} new`;
+  document.getElementById("sumBpTickets").textContent = isOrig
+    ? "Banner ended • 0/50 Store BP"
+    : `${res.totalBpUsedCap}/50 Store BP • +${res.bpTickets} new`;
   document.getElementById("sumTokens").textContent = fmt(res.totalTokensAfterTrade);
   document.getElementById("sumOpened").textContent = b.openedPulls;
-  document.getElementById("sumOpenedSub").textContent = `+${res.milestoneBonus} milestone • ${res.tokenTrades} trades`;
+  document.getElementById("sumOpenedSub").textContent = isOrig
+    ? "Final record"
+    : `+${res.milestoneBonus} milestone • ${res.tokenTrades} trades`;
 
   const tokGoal = document.getElementById("sumTokenGoal");
   if (isOrig) {
-    if (res.totalTokensAfterTrade >= 2000) {
-      tokGoal.textContent = "Rei ready (2,000)"; tokGoal.className = "stat-sub text-ok";
-    } else if (res.totalTokensAfterTrade + 500 >= 2000) {
-      tokGoal.textContent = "Rei ready with Gaeul (+500)"; tokGoal.className = "stat-sub text-ok";
-    } else if (res.totalTokensAfterTrade >= 1000) {
-      tokGoal.textContent = "1,000 IVE set ready"; tokGoal.className = "stat-sub text-prim";
-    } else if (res.totalTokensAfterTrade >= 500) {
-      tokGoal.textContent = "500 emote ready"; tokGoal.className = "stat-sub text-prim";
-    } else if (res.totalTokensAfterTrade >= 200) {
-      tokGoal.textContent = `Trade eligible (+${Math.floor(res.totalTokensAfterTrade / 200)})`; tokGoal.className = "stat-sub text-prim";
-    } else {
-      tokGoal.textContent = "Too few tokens to use"; tokGoal.className = "stat-sub";
-    }
+    tokGoal.textContent = `${fmt(b.ownedTokens)} owned at end • expired December 21, 2026`;
+    tokGoal.className = "stat-sub";
   } else {
     if (res.totalTokensAfterTrade >= 2000) {
       tokGoal.textContent = "Member Set ready"; tokGoal.className = "stat-sub text-ok";
@@ -1272,17 +1377,23 @@ function updateAll(markDirty = true) {
     } else {
       tokGoal.textContent = `${Math.max(0, 750 - res.totalTokensAfterTrade)} to Emote`; tokGoal.className = "stat-sub";
     }
+    tokGoal.textContent = `${fmt(b.ownedTokens)} owned now • ${tokGoal.textContent}`;
   }
-  tokGoal.textContent = `${fmt(b.ownedTokens)} owned now • ${tokGoal.textContent}`;
 
-  document.getElementById("sumGCoin").textContent = fmt(res.gCoinRemaining);
   const gStatus = document.getElementById("sumGCoinStatus");
-  if (res.gCoinDiff < 0) {
-    gStatus.textContent = `Need ${fmt(Math.abs(res.gCoinDiff))} more${res.remFreeGCoin > 0 ? ` • +${fmt(res.remFreeGCoin)} on To Do` : ""}`;
-    gStatus.className = "stat-sub text-err";
+  if (isOrig) {
+    document.getElementById("sumGCoin").textContent = "0";
+    gStatus.textContent = "Retired — reserves no G-Coin";
+    gStatus.className = "stat-sub";
   } else {
-    gStatus.textContent = `${fmt(res.availableGCoin)} in − ${fmt(res.totalGCoinSpent)} out`;
-    gStatus.className = "stat-sub text-ok";
+    document.getElementById("sumGCoin").textContent = fmt(res.gCoinRemaining);
+    if (res.gCoinDiff < 0) {
+      gStatus.textContent = `Need ${fmt(Math.abs(res.gCoinDiff))} more${res.totalPulls >= 85 ? " — guarantee not secured" : ""}${res.remFreeGCoin > 0 ? ` • +${fmt(res.remFreeGCoin)} on To Do` : ""}`;
+      gStatus.className = "stat-sub text-err";
+    } else {
+      gStatus.textContent = `${fmt(res.availableGCoin)} in − ${fmt(res.totalGCoinSpent)} out`;
+      gStatus.className = "stat-sub text-ok";
+    }
   }
 
   /* --- token deadlines & To Do potential --- */
@@ -1316,7 +1427,7 @@ function updateAll(markDirty = true) {
 
   const todoPotentialEl = document.getElementById("todoPotentialNote");
   if (todoPotentialEl) {
-    const showTodoNote = res.remFreeTickets > 0 || res.remFreeBp > 0 || res.remFreeGCoin > 0;
+    const showTodoNote = !isOrig && (res.remFreeTickets > 0 || res.remFreeBp > 0 || res.remFreeGCoin > 0);
     todoPotentialEl.classList.toggle("hidden", !showTodoNote);
     if (showTodoNote) {
       const ticketWord = res.remFreeTickets === 1 ? "ticket" : "tickets";
@@ -1333,49 +1444,67 @@ function updateAll(markDirty = true) {
     ringFill.style.strokeDashoffset = String(100 - pct);
     ringFill.style.opacity = pct > 0 ? "1" : "0";
   }
-  document.querySelector(".hero")?.classList.toggle("is-complete", res.totalPulls >= 85);
+  // Projected pulls only complete the hero/guarantee state when the planned
+  // G-Coin spending is actually funded (guaranteeSecured), not merely >= 85.
+  document.querySelector(".hero")?.classList.toggle("is-complete", res.guaranteeSecured);
   const mFill = document.getElementById("milestoneFill");
   mFill.style.width = `${pct}%`;
   if (mFill.parentElement) mFill.parentElement.setAttribute("aria-valuenow", String(Math.min(85, res.totalPulls)));
   document.getElementById("milestonePct").textContent = `${res.totalPulls} / 85`;
-  [15, 30, 55, 85].forEach((m) => {
+  [15, 30, 55].forEach((m) => {
     document.getElementById(`m${m}`).classList.toggle("is-hit", res.totalPulls >= m);
   });
+  document.getElementById("m85").classList.toggle("is-hit", res.guaranteeSecured);
 
   const gapEl = document.getElementById("gap85Text");
   const targetName = isOrig ? "Original IVE guarantee" : "An Yujin guarantee";
-  if (res.totalPulls >= 85) {
+  if (isOrig) {
+    gapEl.textContent = `Original IVE ended — ${res.totalPulls} pulls opened${res.guaranteeSecured ? " • 85-draw guarantee reached" : ""}`;
+    gapEl.className = res.guaranteeSecured ? "text-ok" : "";
+  } else if (res.guaranteeSecured) {
     gapEl.textContent = `85-draw ${targetName} reached`;
     gapEl.className = "text-ok";
+  } else if (res.totalPulls >= 85) {
+    gapEl.textContent = `${res.totalPulls} projected — ${fmt(res.gCoinShortfall)} G-Coin short for the ${targetName}`;
+    gapEl.className = "text-err";
   } else {
     gapEl.textContent = `Need ${85 - res.totalPulls} more projected pulls for the ${targetName}`;
     gapEl.className = "";
   }
   const bpHint = res.bpTickets >= res.remainingBpCap ? "50 of 50 BP Store limit reached" : `${fmt(res.bpToNextTicket)} BP to next ticket`;
   const gHint = `${fmt(res.gCoinToNextDraw)} G-Coin to a 250 G-Coin draw`;
-  document.getElementById("nextBpText").textContent = `${bpHint} • ${gHint}`;
+  document.getElementById("nextBpText").textContent = isOrig ? "Original IVE ended December 16, 2026 • read-only history" : `${bpHint} • ${gHint}`;
 
   /* --- mini stats & sidebar wallet --- */
-  document.getElementById("miniStats").textContent =
-    `${isOrig ? "Original IVE" : "THE SQUAD"}: ${res.totalPulls} / 85 pulls • ${fmt(b.ownedTokens)} \u2192 ${fmt(res.totalTokensAfterTrade)} tokens • ${fmt(res.gCoinRemaining)} G-Coin`;
+  document.getElementById("miniStats").textContent = isOrig
+    ? `Original IVE (ended): ${res.totalPulls} / 85 pulls • ${fmt(b.ownedTokens)} tokens left • read-only history`
+    : `THE SQUAD: ${res.totalPulls} / 85 pulls • ${fmt(b.ownedTokens)} \u2192 ${fmt(res.totalTokensAfterTrade)} tokens • ${fmt(res.gCoinRemaining)} G-Coin`;
   const sideBp = document.getElementById("sideBp");
   const sideGcoin = document.getElementById("sideGcoin");
   const sidePulls = document.getElementById("sidePulls");
   if (sideBp) sideBp.textContent = fmt(state.currentBp);
-  if (sideGcoin) sideGcoin.textContent = fmt(state.currentGCoin + res.limitedGCoinUsable);
+  if (sideGcoin) sideGcoin.textContent = fmt(state.currentGCoin + resSquad.limitedGCoinUsable);
   if (sidePulls) sidePulls.innerHTML = `${res.totalPulls}<span class="muted"> / 85</span>`;
 
   /* --- pull source breakdown --- */
   const bk = document.getElementById("breakdownGrid");
-  bk.innerHTML = [
-    ["Inventory + opened already", "Tickets owned plus draws already used", `${b.invTickets + b.openedPulls}`],
-    ["BP Store (planned / eligible)", `${fmt(res.totalBp)} BP projected`, `+${res.bpTickets}`],
-    [isOrig ? "Free event tickets (THE SQUAD only)" : "Events (RENEGADE / check-in / Born / rewards)", "Planned free rewards", `+${res.eventTickets}`],
-    ["Step-Up packs + direct G-Coin", "Packs planned plus single draws", `+${res.stepTickets + res.directGCoinTickets}`],
-    ["Supply Bay milestones (15 / 55)", "Automatic bonus tickets", `+${res.milestoneBonus}`],
-    ["Token trades (200 tokens per ticket)", `${res.tokenTrades} trades simulated`, `+${res.tokenTrades}`],
-    ["Custom / extra tickets", "Manual adjustments", `+${res.customTickets}`]
-  ].map(([l, s, v]) => `<div class="break-row"><div class="break-label">${l}<small>${s}</small></div><div class="break-value">${v}</div></div>`).join("");
+  const breakdownRows = isOrig
+    ? [
+        ["Pulls opened (final record)", "Original IVE ended December 16, 2026", `${b.openedPulls}`],
+        ["Tickets left in inventory", "Banner ended — leftover tickets expired", `${b.invTickets}`],
+        ["Tokens left", "Expired December 21, 2026 at 8:00 AM Philippine Time", `${fmt(b.ownedTokens)}`],
+        ["Store BP tickets bought", "Historical record only", `${b.bpBought}`]
+      ]
+    : [
+        ["Inventory + opened already", "Tickets owned plus draws already used", `${b.invTickets + b.openedPulls}`],
+        ["BP Store (planned / eligible)", `${fmt(res.totalBp)} BP projected`, `+${res.bpTickets}`],
+        ["Events (RENEGADE / check-in / Born / rewards)", "Planned free rewards", `+${res.eventTickets}`],
+        ["Step-Up packs + direct G-Coin", "Packs planned plus single draws", `+${res.stepTickets + res.directGCoinTickets}`],
+        ["Supply Bay milestones (15 / 55)", "Automatic bonus tickets", `+${res.milestoneBonus}`],
+        ["Token trades (200 tokens per ticket)", `${res.tokenTrades} trades simulated`, `+${res.tokenTrades}`],
+        ["Custom / extra tickets", "Manual adjustments", `+${res.customTickets}`]
+      ];
+  bk.innerHTML = breakdownRows.map(([l, s, v]) => `<div class="break-row"><div class="break-label">${l}<small>${s}</small></div><div class="break-value">${v}</div></div>`).join("");
 
   /* --- banner comparison --- */
   const doneCount = ALL_FREE_TODOS.filter((x) => isDone(x.id)).length;
@@ -1386,22 +1515,25 @@ function updateAll(markDirty = true) {
   if (dualBox) {
     const origPct = Math.min(100, Math.round((resOrig.totalPulls / 85) * 100));
     const squadPct = Math.min(100, Math.round((resSquad.totalPulls / 85) * 100));
+    const squadGcoinMeta = resSquad.gCoinRemaining < 0
+      ? `<span class="text-err">${fmt(Math.abs(resSquad.gCoinRemaining))} G-Coin short</span> &mdash; guarantee not secured`
+      : `${fmt(resSquad.gCoinRemaining)} G-Coin left`;
     dualBox.innerHTML = `
       <div class="compare-item">
         <div class="compare-top">
-          <span class="compare-name"><span class="banner-dot dot-orig"></span>Original IVE</span>
-          <span class="compare-score ${resOrig.totalPulls >= 85 ? "text-ok" : ""}">${resOrig.totalPulls} / 85</span>
+          <span class="compare-name"><span class="banner-dot dot-orig"></span>Original IVE <span class="muted">(retired)</span></span>
+          <span class="compare-score ${resOrig.guaranteeSecured ? "text-ok" : ""}">${resOrig.totalPulls} / 85</span>
         </div>
         <div class="compare-bar"><div class="compare-fill is-alt" style="width:${origPct}%"></div></div>
-        <div class="compare-meta">${state.orig.openedPulls} opened + ${resOrig.ticketsToOpen} projected &bull; ${resOrig.totalBpUsedCap}/50 Store BP &bull; ${fmt(resOrig.gCoinRemaining)} G-Coin left</div>
+        <div class="compare-meta">Ended December 16 &bull; read-only history &bull; ${state.orig.openedPulls} pulls opened &bull; ${fmt(state.orig.ownedTokens)} tokens left (expired Dec 21)</div>
       </div>
       <div class="compare-item">
         <div class="compare-top">
           <span class="compare-name"><span class="banner-dot dot-squad"></span>THE SQUAD (IVE)</span>
-          <span class="compare-score ${resSquad.totalPulls >= 85 ? "text-ok" : "text-prim"}">${resSquad.totalPulls} / 85</span>
+          <span class="compare-score ${resSquad.guaranteeSecured ? "text-ok" : "text-prim"}">${resSquad.totalPulls} / 85</span>
         </div>
         <div class="compare-bar"><div class="compare-fill" style="width:${squadPct}%"></div></div>
-        <div class="compare-meta">${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} projected &bull; ${resSquad.totalBpUsedCap}/50 Store BP &bull; ${fmt(resSquad.gCoinRemaining)} G-Coin left</div>
+        <div class="compare-meta">${state.squad.openedPulls} opened + ${resSquad.ticketsToOpen} projected &bull; ${resSquad.totalBpUsedCap}/50 Store BP &bull; ${squadGcoinMeta}</div>
       </div>
       <div class="compare-foot"><strong>Events left to do (${todoCount}):</strong> <span class="mono">+${resSquad.remFreeTickets}</span> tickets &bull; <span class="mono">+${fmt(resSquad.remFreeBp)}</span> BP &bull; <span class="mono">+${fmt(resSquad.remFreeGCoin)}</span> G-Coin</div>
     `;
@@ -1445,7 +1577,7 @@ function updateHeroCountdown() {
   if (!el) return;
   const diff = new Date(DEADLINES[state.activeBanner] || DEADLINES.squad).getTime() - Date.now();
   if (diff <= 0) {
-    el.textContent = "Closed";
+    el.textContent = state.activeBanner === "orig" ? "Ended" : "Closed";
     return;
   }
   const d = Math.floor(diff / 86400000);
@@ -1468,18 +1600,41 @@ function renderNextActions(res) {
   const isOrig = state.activeBanner === "orig";
   const items = [];
 
-  if (res.totalPulls >= 85) {
+  if (isOrig) {
     items.push({
       kind: "check",
-      title: `${isOrig ? "Original IVE" : "An Yujin"} guarantee secured`,
-      sub: `You are projecting ${res.totalPulls} pulls. Keep the leftovers for tokens, crafting, or the next banner.`
+      title: "Original IVE is retired — read-only history",
+      sub: `Final record: ${res.totalPulls} pulls opened${res.guaranteeSecured ? ", 85-draw guarantee reached" : ""}, ${fmt(state.orig.ownedTokens)} tokens left (expired December 21). All planning now counts toward THE SQUAD.`
     });
+  } else if (res.guaranteeSecured) {
+    items.push({
+      kind: "check",
+      title: "An Yujin guarantee secured",
+      sub: `You are projecting ${res.totalPulls} funded pulls. Keep any leftovers for tokens, crafting, or the next banner.`
+    });
+  } else if (res.totalPulls >= 85) {
+    items.push({
+      kind: "coin",
+      title: `${res.totalPulls} projected — ${fmt(res.gCoinShortfall)} G-Coin short of the guarantee`,
+      sub: "The 85-draw An Yujin guarantee is not secured until the planned packs and draws are funded. Lower direct draws, skip a pack step, or add G-Coin.",
+      go: "stats",
+      cta: "Adjust"
+    });
+    if (res.remFreeGCoin > 0) {
+      items.push({
+        kind: "coin",
+        title: `+${fmt(res.remFreeGCoin)} G-Coin still on To Do`,
+        sub: "Claim reachable free G-Coin, or switch it to Plan to count it toward the shortfall.",
+        go: "events",
+        cta: "Events"
+      });
+    }
   } else {
     const gap = 85 - res.totalPulls;
     items.push({
       kind: "ticket",
       title: `${gap} more pull${gap === 1 ? "" : "s"} to reach the guarantee`,
-      sub: `You are projecting ${res.totalPulls} of 85. Add tickets, G-Coin draws, or pack steps below.`
+      sub: `You are projecting ${res.totalPulls} of 85. Add tickets, G-Coin draws, or pack steps below.${res.planAffordable ? "" : ` The current plan is also ${fmt(res.gCoinShortfall)} G-Coin short.`}`
     });
 
     if (res.remFreeTickets > 0) {
@@ -1665,11 +1820,12 @@ function formatTradeMode(mode, isOrig) {
 }
 
 function formatBpGapLine(bannerState, res, isOrigBanner) {
-  if (res.totalPulls >= 85) return `Target met (${res.totalPulls} / 85 pulls)`;
-  if (res.bpGapFor85 === null) return "50 Store BP cap not enough on its own (need more G-Coin, passes, or extra tickets)";
-  if (isOrigBanner && res.bpGapFor85 === 0 && res.neededBpTicketsFor85 > res.bpTickets) {
-    return `Enough Pre-December 16 BP already; raise Planned Original IVE BP Tickets to ${res.neededBpTicketsFor85} (out of 50 limit)`;
+  if (res.retired) {
+    return `Banner ended — read-only history (${res.totalPulls} pulls opened, ${res.guaranteeSecured ? "85-draw guarantee reached" : "85-draw guarantee not reached"})`;
   }
+  if (res.guaranteeSecured) return `Target met (${res.totalPulls} / 85 pulls, fully funded)`;
+  if (res.totalPulls >= 85) return `${res.totalPulls} / 85 pulls projected, but ${fmt(res.gCoinShortfall)} G-Coin short of the plan — guarantee not secured yet`;
+  if (res.bpGapFor85 === null) return "50 Store BP cap not enough on its own (need more G-Coin, passes, or extra tickets)";
   return `Need ${fmt(res.bpGapFor85)} more BP (reach ${res.neededBpTicketsFor85 + bannerState.bpBought}/50 Store BP tickets)`;
 }
 
@@ -1690,18 +1846,28 @@ function formatCustomAdjustments(bannerState) {
 
 function formatBannerReport(title, bannerState, res) {
   const isOrigBanner = res.bannerKey === "orig";
+  if (res.retired) {
+    return [
+      `[${title}]`,
+      `- Status: Ended December 16, 2026 (8:00 AM Philippine Time) — retired to read-only history; reserves no G-Coin or BP`,
+      `- Pull Record: ${res.totalPulls} pulls opened (${res.guaranteeSecured ? "85-draw guarantee reached" : "85-draw guarantee not reached"})`,
+      `- Final Inventory: ${bannerState.invTickets} tickets left in inventory | ${fmt(bannerState.ownedTokens)} tokens left (expired December 21, 2026 at 8:00 AM Philippine Time) | ${bannerState.bpBought} Store BP tickets bought`,
+      `- Planning Status: Does not count toward or reserve THE SQUAD's BP, G-Coin, tokens, or free-event rewards`
+    ];
+  }
   const pullsGap = Math.max(0, 85 - res.totalPulls);
+  const pullStatus = res.guaranteeSecured
+    ? "85-draw guarantee reached and fully funded"
+    : (res.totalPulls >= 85
+      ? `${res.totalPulls} pulls projected, but ${fmt(res.gCoinShortfall)} G-Coin short of the plan — guarantee not secured yet`
+      : `${pullsGap} more pulls needed`);
   const stepsText = STEP_PACKS.map((p) => `${p.label}: ${formatStepLabel(bannerState[p.id])}`).join(" | ");
-  const storeBpText = isOrigBanner
-    ? `${bannerState.bpBought} bought + ${bannerState.bpToPlan} planned (${res.bpTickets} affordable planned, ${res.totalBpUsedCap}/50 limit)`
-    : `${bannerState.bpBought} bought + ${res.bpTickets} planned (${res.totalBpUsedCap}/50 limit)`;
-  const gcoinLine = isOrigBanner
-    ? `${fmt(res.rawAvailableGCoin)} Pre-December 16 pool - ${fmt(res.totalGCoinSpent)} planned = ${fmt(res.gCoinRemaining)} carrying forward to THE SQUAD`
-    : `${fmt(res.rawAvailableGCoin)} gross - ${fmt(res.origGCoinReserved)} reserved for Original IVE = ${fmt(res.availableGCoin)} available | -${fmt(res.totalGCoinSpent)} planned = ${fmt(res.gCoinRemaining)} remaining`;
+  const storeBpText = `${bannerState.bpBought} bought + ${res.bpTickets} planned (${res.totalBpUsedCap}/50 limit)`;
+  const gcoinLine = `${fmt(res.rawAvailableGCoin)} available | -${fmt(res.totalGCoinSpent)} planned = ${fmt(res.gCoinRemaining)} remaining${res.gCoinRemaining < 0 ? ` (short by ${fmt(res.gCoinShortfall)})` : ""}`;
 
   const lines = [
     `[${title}]`,
-    `- Pull Progress: ${res.totalPulls} / 85 (${pullsGap === 0 ? "85 Guarantee Reached" : `${pullsGap} more pulls needed`})`,
+    `- Pull Progress: ${res.totalPulls} / 85 (${pullStatus})`,
     `- Current Inventory: ${bannerState.openedPulls} pulls opened already | ${bannerState.invTickets} tickets in inventory | ${fmt(bannerState.ownedTokens)} tokens owned`,
     `- Store BP (10,000 BP each): ${storeBpText} | BP Pool: ${fmt(res.totalBp)} BP (${fmt(res.bpToNextTicket)} BP to next ticket)`,
     `- Step-Up Packs: ${stepsText} (${fmt(res.stepCost)} G-Coin cost, +${res.stepTickets} tickets)`,
@@ -1760,10 +1926,27 @@ function buildProgressSummary() {
     : [];
   const checkedShopItems = STARLIGHT_SHOP_ITEMS.filter((_, i) => state.starlightShopItems?.[i]).map((x) => x.title);
   const stStats = rSquad.starlightStats;
+  const xs = computeXmasStats();
+  const xmasReportLine = (spins, gcoin, taskId) => {
+    const st = getTaskStatus(taskId);
+    const statusLabel = st === "plan" ? "Plan (counted as future income)" : st === "done" ? "Done (already in wallet — not added again)" : "To Do (not counted)";
+    if (xs.used >= spins) {
+      return `${spins}-Spin Milestone (+${fmt(gcoin)} G-Coin, 7-day): Reached (${xs.used} spins used) — ${statusLabel}`;
+    }
+    const need = spins - xs.used;
+    const reachable = need <= xs.tickets;
+    const reach = reachable
+      ? `reachable with ${xs.tickets} ticket${xs.tickets === 1 ? "" : "s"} on hand (${xs.tickets - need} would remain)`
+      : `${xs.tickets} ticket${xs.tickets === 1 ? "" : "s"} on hand covers ${xs.tickets} spin${xs.tickets === 1 ? "" : "s"}; ${need - xs.tickets} more spin ticket${need - xs.tickets === 1 ? "" : "s"} still needed`;
+    const warn = st === "plan" && !reachable
+      ? ` — WARNING: tickets on hand do not reach this milestone yet (${need - xs.tickets} more spin ticket${need - xs.tickets === 1 ? "" : "s"} needed)`
+      : (st === "done" ? " — WARNING: tracker shows fewer spins used than this milestone needs" : "");
+    return `${spins}-Spin Milestone (+${fmt(gcoin)} G-Coin, 7-day): ${need} more spin${need === 1 ? "" : "s"} needed — ${reach} — ${statusLabel}${warn}`;
+  };
 
   return [
     "=== PUBG PC x IVE SUPPLY BAY — PROGRESS SNAPSHOT ===",
-    `Captured: ${capturedAt} (Philippine Time) | Viewing Tab: ${state.activeBanner === "orig" ? "Original IVE" : "THE SQUAD (IVE)"}`,
+    `Captured: ${capturedAt} (Philippine Time) | Viewing Tab: ${state.activeBanner === "orig" ? "Original IVE (retired — read-only history)" : "THE SQUAD (IVE)"}`,
     "",
     "[SHARED ACCOUNT WALLET]",
     `- Account BP Owned Now: ${fmt(state.currentBp)} BP`,
@@ -1771,7 +1954,7 @@ function buildProgressSummary() {
     `- Account Limited-Time G-Coin: ${fmt(state.limitedGCoin)} G-Coin (${limitedStatus})`,
     ...extraBatchLine,
     "",
-    ...formatBannerReport("BANNER 1: ORIGINAL IVE (Returning Skins — Closes December 16, 2026 8:00 AM Philippine Time)", o, rOrig),
+    ...formatBannerReport("BANNER 1: ORIGINAL IVE (RETIRED — Ended December 16, 2026 8:00 AM Philippine Time)", o, rOrig),
     "",
     ...formatBannerReport("BANNER 2: THE SQUAD (IVE) (An Yujin Guarantee — Closes January 6, 2027 8:00 AM Philippine Time)", s, rSquad),
     "",
@@ -1788,6 +1971,12 @@ function buildProgressSummary() {
     `- Done (already in inventory — ${todoGroups.done.length}): ${todoGroups.done.length ? todoGroups.done.join(", ") : "None"}`,
     `- To Do (remaining unclaimed — ${todoGroups.todo.length}): ${todoGroups.todo.length ? todoGroups.todo.join(", ") : "None"}`,
     `- Unclaimed To-Do Potential Left: +${rSquad.remFreeTickets} tickets | +${fmt(rSquad.remFreeBp)} BP | +${fmt(rSquad.remFreeGCoin)} G-Coin`,
+    "",
+    "[CHRISTMAS DINNER! SPIN TRACKER]",
+    `- Spins Used: ${xs.used} | Spin Tickets on Hand: ${xs.tickets} | Spins Reachable Now: ${xs.reachableNow}`,
+    `- ${xmasReportLine(10, 200, "one_xmas_10")}`,
+    `- ${xmasReportLine(20, 300, "one_xmas_20")}`,
+    `- Random wheel G-Coin drops are separate from these cumulative spin milestones and are tracked as wallet G-Coin, not here.`,
     "",
     "[GOLDEN EGG WEB EVENT]",
     `- Balance Now: ${fmt(state.goldenEggBalance)} Golden Eggs | Include Today: ${state.goldenEggIncludeToday ? "Yes" : "No"} | Daily Erangel Mission: +${state.goldenEggPlayTier}/day`,
@@ -1881,12 +2070,20 @@ function normalizeState(parsed) {
   const doneRaw = p.doneTasks && typeof p.doneTasks === "object" ? p.doneTasks : {};
   const doneTasks = {};
   Object.entries(doneRaw).forEach(([k, v]) => {
-    doneTasks[k] = (v === "plan" || v === "done" || v === "todo") ? v : (v === true ? "done" : "todo");
+    const status = (v === "plan" || v === "done" || v === "todo") ? v : (v === true ? "done" : "todo");
+    if (k === "one_xmas") {
+      // Legacy single Christmas Dinner! task: its 500 G-Coin was never actually
+      // claimed (7 spins used, 6 tickets on hand), so a legacy "done" migrates to
+      // To Do and only a legacy "plan" carries over to the reachable 10-spin reward.
+      if (status === "plan") doneTasks.one_xmas_10 = doneTasks.one_xmas_10 || "plan";
+      return;
+    }
+    doneTasks[k] = status;
   });
   return {
     ...structuredClone(DEFAULT_STATE),
     ...p,
-    activeBanner: p.activeBanner === "orig" ? "orig" : "squad",
+    activeBanner: "squad",
     currentBp: Number(p.currentBp ?? squadSrc.currentBp) || 0,
     currentGCoin: Number(p.currentGCoin ?? squadSrc.currentGCoin) || 0,
     limitedGCoin: Number(p.limitedGCoin ?? squadSrc.limitedGCoin) || 0,
@@ -1905,6 +2102,8 @@ function normalizeState(parsed) {
     starlightSpecialCrates: Math.max(0, Math.floor(Number(p.starlightSpecialCrates) || 0)),
     starlightStatBoosts: Math.max(0, Math.floor(Number(p.starlightStatBoosts) || 0)),
     starlightShopItems: [0, 1, 2].map((i) => !!(Array.isArray(p.starlightShopItems) && p.starlightShopItems[i])),
+    xmasSpinsUsed: Math.max(0, Math.floor(Number(p.xmasSpinsUsed ?? DEFAULT_STATE.xmasSpinsUsed) || 0)),
+    xmasTicketsOnHand: Math.max(0, Math.floor(Number(p.xmasTicketsOnHand ?? DEFAULT_STATE.xmasTicketsOnHand) || 0)),
     orig: normalizeBannerState(p.orig, "none"),
     squad: normalizeBannerState(squadSrc, "max"),
     passPgc: normOptMode(p.passPgc),

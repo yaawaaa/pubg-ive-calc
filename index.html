@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="IVE Calc" />
   <meta name="theme-color" content="#06060a" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
-  <meta name="description" content="Plan every PUBG PC × IVE pull. Track tickets, BP, G-Coin, tokens, milestones and event rewards across Original IVE and THE SQUAD." />
+  <meta name="description" content="Plan every PUBG PC × IVE pull for THE SQUAD. Track tickets, BP, G-Coin, tokens, milestones and event rewards, with retired Original IVE kept as read-only history." />
   <link rel="manifest" href="./manifest.webmanifest?v=18" />
   <link rel="icon" type="image/png" sizes="32x32" href="./ive-favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./ive-icon-192.png" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=63" />
+  <link rel="stylesheet" href="./styles.css?v=64" />
   <title>SUPPLY BAY — PUBG × IVE Pull Planner</title>
 </head>
 <body>
@@ -137,9 +137,9 @@
 
               <div class="banner-switch" role="tablist" aria-label="Choose banner">
                 <button type="button" id="btnBannerOrig" data-banner="orig" class="banner-btn" role="tab" aria-selected="false">
-                  <span class="banner-kicker"><span class="banner-dot dot-orig" aria-hidden="true"></span>Original IVE</span>
-                  <span class="banner-name">Returning skins</span>
-                  <span class="banner-meta">Ends December 16 &bull; 8:00 AM Philippine Time</span>
+                  <span class="banner-kicker"><span class="banner-dot dot-orig" aria-hidden="true"></span>Original IVE &bull; Retired</span>
+                  <span class="banner-name">Returning skins (ended)</span>
+                  <span class="banner-meta">Ended December 16, 2026 &bull; Read-only history</span>
                 </button>
                 <button type="button" id="btnBannerSquad" data-banner="squad" class="banner-btn is-active" role="tab" aria-selected="true">
                   <span class="banner-kicker"><span class="banner-dot dot-squad" aria-hidden="true"></span>THE SQUAD</span>
@@ -246,29 +246,29 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">The plan</h2>
-                <p class="card-desc">December 28 plan (1:38 AM Philippine Time snapshot): Steps 2–3 are bought, Step 4 is on hold until Debut 3 and Debut 4’s Lucky boxes land, and Starter Pack stays planned. The 2,110 G-Coin tally counts both boxes at their 100 + 300 minimums. Fixed text — it does not change when toggling checkboxes.</p>
+                <p class="card-desc">December 28 plan (1:38 AM Philippine Time snapshot): Steps 2–3 are bought, Step 4 is on hold until Debut 3 and Debut 4’s Lucky boxes land, and Starter Pack stays planned. The 2,110 G-Coin tally counts both boxes at their 100 + 300 minimums and leaves out the Christmas Dinner! 10-spin (+200) and 20-spin (+300) milestones. Fixed text — it does not change when toggling checkboxes.</p>
               </div>
               <span class="pill pill-soft">Fixed guide</span>
             </div>
             <div id="staticPlanGrid" class="advisor-grid">
               <div class="advisor-box">
                 <div class="advisor-box-head">
-                  <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE (December 16)</span>
-                  <span class="pill text-ok">Complete</span>
+                  <span class="advisor-title"><span class="banner-dot dot-orig"></span>Stage 1: Original IVE — Retired (December 16)</span>
+                  <span class="pill text-ok">Ended &bull; read-only history</span>
                 </div>
                 <div class="advisor-ledger">
                   <div class="advisor-ledger-row">Original IVE complete — 87 pulls opened (85 guarantee reached)</div>
                   <div class="advisor-ledger-row">An Yujin claimed with the Member Set Selection Ticket</div>
                   <div class="advisor-ledger-row">Gaeul disassembled for +500 Original IVE tokens</div>
                   <div class="advisor-ledger-row">Rei crafted for 2,000 tokens — 13 Original IVE tokens left</div>
-                  <div class="advisor-ledger-total text-ok">= Original IVE is finished. The 13 leftover tokens expired December 21.</div>
+                  <div class="advisor-ledger-total text-ok">= Original IVE is finished and retired. It no longer reserves G-Coin or BP; the 13 leftover tokens expired December 21.</div>
                 </div>
                 <div class="advisor-move">
                   <div class="advisor-move-title">No Further Action Needed</div>
                   <ul class="advisor-list">
                     <li><strong>13 tokens cannot buy anything.</strong> A ticket trade costs 200 tokens and the smallest craft is a 500-token emote, so the 13 left over expired unused on December 21 at 8:00 AM Philippine Time.</li>
                     <li><strong>Rei is crafted and new, so your unique count stays at 3</strong> (the two you keep + Rei). November Reward 2’s 3,000 Bonus G-Coin was claimed December 22 and is already inside the 510 permanent G-Coin in your wallet — do not add it again.</li>
-                    <li><strong>Original IVE tokens only ever bought Original IVE items</strong> and do not carry into THE SQUAD. The 750-token Renegade Emote Set needs THE SQUAD tokens, which are a separate pool.</li>
+                    <li><strong>Original IVE tokens only ever bought Original IVE items</strong> and do not carry into THE SQUAD. The Original IVE tab is kept as read-only history — it can be viewed, not planned — while the 750-token Renegade Emote Set needs THE SQUAD tokens, a separate pool.</li>
                     <li><strong>Stage 2 is the only thing left:</strong> THE SQUAD with 108 tokens, Steps 2–3 bought, Step 4 held, and the Starter Pack still planned.</li>
                   </ul>
                 </div>
@@ -276,27 +276,28 @@
               <div class="advisor-box">
                 <div class="advisor-box-head">
                   <span class="advisor-title"><span class="banner-dot dot-squad"></span>Stage 2: THE SQUAD (January 6)</span>
-                  <span class="pill text-warn">Step 4 on hold &bull; 1,640 gap</span>
+                  <span class="pill text-warn">Step 4 on hold &bull; 1,640 gap at 2,110</span>
                 </div>
                 <div class="advisor-ledger">
-                  <div class="advisor-ledger-row">1,210 (G-Coin in your wallet — 510 permanent + 400 expiring January 11 + 300 expiring January 4)</div>
+                  <div class="advisor-ledger-row">1,210 (G-Coin in your wallet — 510 permanent + 400 expiring January 11 + 300 expiring January 4 from random Christmas Dinner! wheel drops)</div>
                   <div class="advisor-ledger-row">+ 500 (Starter Pack — ₱127, still planned)</div>
                   <div class="advisor-ledger-row">+ 100 (Starlight Debut 3 Lucky box — minimum assumed, 7-day; random, not guaranteed)</div>
                   <div class="advisor-ledger-row">+ 300 (Starlight Debut 4 Lucky box — minimum assumed, 7-day; random, not guaranteed)</div>
-                  <div class="advisor-ledger-total text-warn">= 2,110 planned G-Coin before Step 4 → Step 4 costs 3,750, so you are 1,640 short at the box minimums; combined rolls of 1,640 or more cover it outright</div>
+                  <div class="advisor-ledger-total text-warn">= 2,110 planned G-Coin before Step 4 → Step 4 costs 3,750, so you are 1,640 short at the box minimums; the 10-spin Christmas Dinner! milestone (+200) cuts that to 1,440 and both milestones (+500) to 1,140; combined Lucky box rolls of 1,640 or more cover it outright</div>
                 </div>
                 <div class="advisor-move">
                   <div class="advisor-move-title">Best Move for An Yujin (85 / 85)</div>
                   <ul class="advisor-list">
-                    <li><strong>Hold Step 4; do not buy it yet.</strong> Buy the Starter Pack (₱127, +500 G-Coin + 10,000 BP). After December 28, 10:00 AM Philippine Time claim Debut 3’s Lucky box (100–10,000 G-Coin); around January 2 claim Debut 4’s (300–10,000 G-Coin). Enter the actual rolls and decide on January 2–3. At the 100 + 300 minimums, Step 4 is 1,640 short.</li>
-                    <li><strong>Festive Fiasco premium track is not counted.</strong> Buying it before December 30 adds 400 G-Coin and 30,000 BP, cutting the minimum Step 4 gap to 1,240 — buy it only if you intend to top up for Step 4. The free Festive track (100 G-Coin + 14,000 BP) is already in your wallet; Weekend Heatwave was missed.</li>
-                    <li><strong>Already in your wallet, not added again:</strong> November Reward 2’s 3,000, the 300 from Christmas Dinner! (expires January 4), the free Festive track’s 100, and the 400 expiring January 11 (one Golden Egg week).</li>
-                    <li><strong>BP:</strong> 195,399 now + 10,000 Starter Pack + 2,500 Check-in Event 4 (ends December 30 at 10:00 AM) + 23,000 Weekly Supply (December 30) = 230,899 → 23 Store BP tickets (899 left). Optional Weapon Vault (+30,000 BP) lifts this to 260,899 → 26 tickets.</li>
-                    <li><strong>Pull ledger with Step 4:</strong> 47 inventory tickets (bought Steps 2–3 already included) + 25 from Step 4 + 23 Store BP tickets + 3 milestone tickets (15 and 55) = <strong>98 pulls</strong>. Tokens: 108 owned + 100 from Step 4 + 98 × 15 = 1,678 — enough for the 750-token emote and 500-token gear (1,250); the 2,000-token Member Set is out of reach. Open the 47 inventory tickets before January 6, 8:00 AM Philippine Time.</li>
-                    <li><strong>Skip-Step-4 fallback:</strong> claim Weapon Vault (+30,000 BP) for 26 BP tickets. 47 inventory + 26 BP + 3 milestone tickets + 7 single draws (1,750 G-Coin) = 83 pulls; 3 token trades add 3 more = 86 pulls and leave 798 tokens (750-token emote only, no 500-token gear) and at least 360 G-Coin at box minimums.</li>
+                    <li><strong>Hold Step 4; do not buy it yet.</strong> Buy the Starter Pack (₱127, +500 G-Coin + 10,000 BP). After December 28, 10:00 AM Philippine Time claim Debut 3’s Lucky box (100–10,000 G-Coin); around January 2 claim Debut 4’s (300–10,000 G-Coin). Enter the actual rolls and decide on January 2–3. At the 100 + 300 minimums, Step 4 is 1,640 short; with the 10-spin milestone counted it is still 1,440 short. The 98-pull projection counts as a secured guarantee only once the 3,750 G-Coin is actually funded — until then the app shows the shortfall.</li>
+                    <li><strong>Christmas Dinner! milestones are separate from the 300 random-drop batch already in your wallet.</strong> 7 spins used + 6 spin tickets on hand = 13 total spins reachable now, so 3 more spins claim the 10-spin milestone (+200 G-Coin, 7-day) with 3 tickets left over. The 20-spin milestone (+300 more) needs 7 more spin tickets beyond the 6 on hand. Plan only the +200; count the +300 only if you can get 7 more spin tickets before December 31, 10:00 AM Philippine Time.</li>
+                    <li><strong>Festive Fiasco premium track is skipped in the 2,110 baseline.</strong> Buying it before December 30, 8:00 AM adds 400 G-Coin and 30,000 BP: the Step 4 gap becomes 1,040 with the 10-spin milestone (740 with both), still short at the box minimums — buy it only if you intend to top up for Step 4. The free Festive track (100 G-Coin + 14,000 BP) is already in your wallet; Weekend Heatwave was missed.</li>
+                    <li><strong>Already in your wallet, not added again:</strong> November Reward 2’s 3,000, the random 300 from Christmas Dinner! (expires January 4), the free Festive track’s 100, and the 400 expiring January 11 (one Golden Egg week) = 510 permanent + 400 + 300 = 1,210.</li>
+                    <li><strong>BP:</strong> 195,399 now + 10,000 Starter Pack = 205,399 → 20 Store BP tickets. Planning Check-in Event 4 (+2,500, ends December 30 at 10:00 AM) and Weekly Supply (December 30, +23,000) = 230,899 → 23 tickets (899 left). With the premium track (+30,000) and those two: 260,899 → 26 tickets. Optional Weapon Vault (+30,000 BP): 260,899 → 26 tickets without premium, 290,899 → 29 tickets with premium.</li>
+                    <li><strong>Pull ledger with Step 4 (23 Store BP tickets, premium skipped):</strong> 47 inventory tickets (bought Steps 2–3 already included) + 25 from Step 4 + 23 Store BP tickets + 3 milestone tickets (15 and 55) = <strong>98 pulls</strong>. Tokens (no token trades): 108 owned + 100 from Step 4 + 98 × 15 = 1,678 — enough for the 750-token emote and 500-token gear (1,250); the 2,000-token Member Set is out of reach. With Weapon Vault’s 26 BP tickets → 101 pulls and 1,723 tokens; with premium and Weapon Vault (29 tickets) → 104 pulls and 1,768 tokens. Open the 47 inventory tickets before January 6, 8:00 AM Philippine Time.</li>
+                    <li><strong>Skip-Step-4 fallback:</strong> claim Weapon Vault (+30,000 BP) for 26 BP tickets (no premium). 47 inventory + 26 BP + 3 milestone tickets + 7 single draws (1,750 G-Coin) = 83 pulls; 3 token trades add 3 more = 86 pulls, leaving 798 tokens (750-token emote only, no 500-token gear) and at least 360 G-Coin at box minimums (560 if the 10-spin +200 milestone is claimed).</li>
                     <li><strong>Starlight Trainee:</strong> 14,000 Practice now + 8 daily cycles (December 28 to January 4) × 1,000 = 22,000 by January 5, 10:00 AM → Debut 3 projected December 28 and Debut 4 projected January 2. Debut 5 at 25,000 is 3,000 short (not reachable from the daily pace alone); Debut 6 is out of reach. Counted 400 G-Coin = Debut 3’s 100 minimum + Debut 4’s 300 minimum (random 7-day, not guaranteed); actual rolls replace both once claimed.</li>
-                    <li><strong>Deadlines:</strong> spend the 300 G-Coin batch before it expires on January 4; the banner closes January 6 at 8:00 AM Philippine Time; token crafting ends January 11 at 8:00 AM Philippine Time.</li>
-                    <li><strong>Keep the checklist as a checklist.</strong> To mirror this plan: mark Steps 2–3 Done, Step 4 Plan, Starter Pack Plan, Festive Fiasco free track Done, premium track Skip (Plan only if buying it), Check-in Event 4 and Weekly Supply (December 30) Plan, Christmas Dinner! Done, Weekend Heatwave unplanned, Original IVE tokens 13, November Reward 2 already claimed checked, and Starlight Lucky box G-Coin counted 400.</li>
+                    <li><strong>Deadlines:</strong> spend the 300 random-drop G-Coin batch before it expires on January 4; Christmas Dinner! ends December 31 at 10:00 AM Philippine Time; the banner closes January 6 at 8:00 AM Philippine Time; token crafting ends January 11 at 8:00 AM Philippine Time.</li>
+                    <li><strong>Keep the checklist as a checklist.</strong> To mirror this plan: mark Steps 2–3 Bought, Step 4 Plan to see the gap (Skip if you decide against it), Starter Pack Plan, Festive Fiasco free track Done, premium track Skip (Plan only if buying it), Check-in Event 4 and Weekly Supply (December 30) Plan, Christmas Dinner! 10 Spins Plan (Done once claimed) and 20 Spins left To Do or Plan only if you can get 7 more spin tickets, spins used 7 and spin tickets on hand 6, Weekend Heatwave unplanned, Original IVE tokens 13 at end, November Reward 2 already claimed checked, Starlight Lucky box G-Coin counted 400, G-Coin single draws on Save G-Coin, and token trades on Keep tokens (the 98-pull ledger assumes no token trades; trading spare tokens would add pulls but shrink the token balance).</li>
                   </ul>
                 </div>
               </div>
@@ -396,7 +397,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">Shared wallet</h2>
-                <p class="card-desc">BP and G-Coin are shared by both banners.</p>
+                <p class="card-desc">Account BP and G-Coin are shared. Original IVE is retired, so the wallet now funds THE SQUAD only.</p>
               </div>
             </div>
             <div id="walletControls" class="controls"></div>
@@ -412,7 +413,7 @@
             <div id="limitedBatchChips" class="chips"></div>
           </section>
 
-          <section class="card">
+          <section class="card" id="progressCard">
             <div class="card-head">
               <div>
                 <h2 class="card-title" id="statsSectionTitle">THE SQUAD inventory</h2>
@@ -420,9 +421,10 @@
               </div>
             </div>
             <div id="progressControls" class="controls"></div>
+            <div id="origRecordBox" class="callout hidden" role="status"></div>
           </section>
 
-          <section class="card">
+          <section class="card" id="stepUpCard">
             <div class="card-head">
               <div>
                 <h2 class="card-title">Step-up packs &amp; direct draws</h2>
@@ -450,7 +452,7 @@
             </div>
           </section>
 
-          <section class="card">
+          <section class="card" id="passesCard">
             <div class="card-head">
               <div>
                 <h2 class="card-title">Passes &amp; November IVE</h2>
@@ -458,11 +460,10 @@
               </div>
             </div>
             <div id="origSharedHint" class="callout hidden">
-              <strong>Passes and rewards are shared</strong>
-              Pre-December 16 passes and rewards (<b>PGC 2026 Pass</b> +400 G-Coin,
-              <b>November Reward 1</b> +1,000 Bonus G-Coin on Dec 9, <b>Golden Egg Weeks 1–2</b>,
-              <b>Additional Drops</b> +500 G-Coin) can be planned in
-              <b>THE SQUAD</b> to fund Original IVE Step 4 (<b>Reward 2</b> pays starting Dec 22 for THE SQUAD).
+              <strong>Original IVE is retired — read-only history</strong>
+              Its tab only shows the final record (<b>87 pulls opened</b>, 85-draw guarantee reached, 0 tickets left, 13 tokens left) and reserves no G-Coin or BP.
+              The shared wallet, passes, November IVE rewards, and free December events now count toward
+              <b>THE SQUAD</b> only. Switch to THE SQUAD to plan them.
             </div>
             <div id="squadOnlyStatsWrap" class="stack">
               <div class="bonus-card">
@@ -546,7 +547,7 @@
             </div>
           </section>
 
-          <section class="card">
+          <section class="card" id="tokenTradeCard">
             <div class="card-head">
               <div>
                 <h2 class="card-title">Token trades</h2>
@@ -563,7 +564,7 @@
             </div>
           </section>
 
-          <section class="card">
+          <section class="card" id="customCard">
             <div class="card-head">
               <div>
                 <h2 class="card-title">Custom adjustments</h2>
@@ -613,8 +614,8 @@
           </div>
 
           <section id="origEventsNotice" class="callout hidden">
-            <strong>Original IVE uses separate stats</strong>
-            <p>Original IVE has its own inventory, opened pulls, tokens and Step-Up Packs, while sharing your account BP and G-Coin wallet. Free December event tickets apply only to THE SQUAD.</p>
+            <strong>Original IVE is retired — free events now count only toward THE SQUAD</strong>
+            <p>Original IVE ended December 16, 2026 and is kept as read-only history. The December free events, Golden Egg exchange, RENEGADE missions, check-ins, Weekly Supply, Starlight Trainee, and Christmas Dinner! all feed THE SQUAD planning only — none of them add pulls, tokens, or reserved funds to Original IVE.</p>
             <button id="btnGoSquadEvents" type="button" class="btn btn-primary btn-sm">Switch to THE SQUAD events</button>
           </section>
 
@@ -745,6 +746,17 @@
                 </div>
               </div>
               <div id="oneTimeGrid" class="todo-list"></div>
+
+              <div class="subcard" id="xmasTrackerCard">
+                <div class="subcard-head">
+                  <div>
+                    <h3>Christmas Dinner! spin tracker</h3>
+                    <p>December 24 to December 31 (10:00 AM Philippine Time) &bull; 1 spin ticket = 1 spin. Cumulative spin milestones: 10 total spins = 200 G-Coin (7-day), 20 total spins = 300 more G-Coin (7-day), 30 total spins = Autumn Camo Coat. These milestones are separate from random wheel G-Coin drops &mdash; enter random drops you already hold as expiring G-Coin in Shared wallet, not here.</p>
+                  </div>
+                </div>
+                <div id="xmasTrackerControls" class="controls"></div>
+                <div id="xmasTrackerStatus" class="status-box"></div>
+              </div>
             </section>
 
             <section class="card">
@@ -961,6 +973,6 @@
     <div class="noscript">This planner needs JavaScript to calculate your pulls.</div>
   </noscript>
 
-  <script src="./app.js?v=63" defer></script>
+  <script src="./app.js?v=64" defer></script>
 </body>
 </html>

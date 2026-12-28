@@ -1,19 +1,26 @@
 # SUPPLY BAY — PUBG × IVE Pull Planner
 
 A fan-made pull calculator and grind planner for the PUBG PC × IVE collaboration
-(**Original IVE** and **THE SQUAD**). Track tickets, BP, G-Coin, tokens, milestone
-rewards, Step-Up packs, free December events, the Golden Egg tracker, and both
+(**THE SQUAD**, with the ended **Original IVE** banner kept as read-only
+history). Track tickets, BP, G-Coin, tokens, milestone rewards, Step-Up packs,
+free December events, Christmas Dinner! spins, the Golden Egg tracker, and both
 banner deadlines — with all progress saved locally and optionally synced to a
 private GitHub Gist.
 
 ## Features
 
-- **Dual banner planning** — Original IVE (ends Dec 16, 2026) and THE SQUAD
-  (ends Jan 6, 2027), with a shared BP/G-Coin wallet and automatic reservation of
-  Original IVE costs when planning THE SQUAD.
+- **THE SQUAD planning with retired Original IVE history** — THE SQUAD (ends
+  Jan 6, 2027) is the only active banner and uses the shared BP/G-Coin wallet
+  with nothing reserved for Original IVE. Original IVE (ended Dec 16, 2026) is
+  still viewable as a read-only final record (87 pulls opened, 85-draw guarantee
+  reached, 13 tokens left, expired Dec 21) with its planning controls hidden; it
+  never adds pulls or reserves G-Coin or BP.
 - **85-draw guarantee modeling** — milestone bonuses (15 → +1 ticket,
   55 → +2 tickets), 200-token ticket trades, the 50-ticket Store BP cap, and
-  Step-Up packs are simulated together so the projection is realistic.
+  Step-Up packs are simulated together so the projection is realistic. The
+  guarantee is only shown as secured when the projected pulls reach 85 **and**
+  the planned G-Coin spending is actually funded; otherwise the app shows the
+  G-Coin shortfall (for example "98 projected — 1,440 G-Coin short").
 - **Live deadline countdowns** and an auto-generated "next best moves" list.
 - **Action plan** — dated, Philippine-time checklist of every event and cutoff.
 - **My inventory** — wallet, per-banner inventory, Step-Up packs, passes, token
@@ -157,8 +164,9 @@ simplifications:
   notes spell out the intended claim order (mid-December vs late December).
 - **Expired limited-time G-Coin is excluded** from projections and flagged in
   the G-Coin panel; permanent G-Coin is always counted.
-- **The 50-ticket Store BP cap is applied per banner**, since each Supply Bay
-  has its own limit. Purchases made for one banner still consume shared BP.
+- **The 50-ticket Store BP cap is applied to THE SQUAD**, the only active
+  Supply Bay. Original IVE's 50-ticket cap and its BP/G-Coin spending are frozen
+  as history and no longer reserve anything from the shared wallet.
 - **"Plan" counts an unclaimed reward; "Done" means it is already in your
   inventory** and is therefore not added to the projection. Enter owned
   tickets/tokens/BP/G-Coin in My Inventory.
@@ -168,7 +176,17 @@ simplifications:
   back to To do so they no longer count.
 - **Golden Egg weeks bundle the 400 G-Coin and 5,000 BP exchange items**
   (500 eggs per week). Optional sets cost 300 eggs each; chests/polymers 100 each.
-- **Christmas Dinner! is modeled at +500 G-Coin** (200 at 10 spins + 300 at 20).
+- **Christmas Dinner! is modeled as two cumulative spin milestones** — 10 total
+  spins = +200 G-Coin (7-day) and 20 total spins = +300 more G-Coin (7-day) —
+  tracked separately from random wheel G-Coin drops (which belong in the wallet's
+  expiring G-Coin batches). The spin tracker records spins used and tickets on
+  hand, shows whether each milestone is reachable now, and treats an unplanned
+  milestone as To Do potential only when the tickets on hand can reach it. The
+  20-spin task is tagged Conditional because it usually needs extra spin tickets.
+- **Starlight Lucky G-Coin boxes are random 7-day rewards**, not guaranteed
+  income. The counted amount is adjustable and defaults to the 100 + 300
+  minimums of Debut 3 and Debut 4; the dashboard labels it "counted (not
+  guaranteed)" and the fixed plan card spells out the minimum assumptions.
 - **Step-Up packs are independently selectable.** If the in-game store enforces
   sequential unlocks, only the combinations it allows are actually possible.
 
