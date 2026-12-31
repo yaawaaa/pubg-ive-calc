@@ -20,7 +20,7 @@ private GitHub Gist.
   Step-Up packs are simulated together so the projection is realistic. The
   guarantee is only shown as secured when the projected pulls reach 85 **and**
   the planned G-Coin spending is actually funded; otherwise the app shows the
-  G-Coin shortfall (for example "98 projected — 1,440 G-Coin short").
+  G-Coin shortfall (for example "97 projected — 1,040 G-Coin short").
 - **Live deadline countdowns** and an auto-generated "next best moves" list.
 - **Action plan** — dated, Philippine-time checklist of every event and cutoff.
 - **My inventory** — wallet, per-banner inventory, Step-Up packs, passes, token
@@ -184,9 +184,12 @@ simplifications:
   milestone as To Do potential only when the tickets on hand can reach it. The
   20-spin task is tagged Conditional because it usually needs extra spin tickets.
 - **Starlight Lucky G-Coin boxes are random 7-day rewards**, not guaranteed
-  income. The counted amount is adjustable and defaults to the 100 + 300
-  minimums of Debut 3 and Debut 4; the dashboard labels it "counted (not
-  guaranteed)" and the fixed plan card spells out the minimum assumptions.
+  income. Debut 1, 3, and 4 each give a 100–10,000 G-Coin box (7-day, same
+  odds). The counted amount is adjustable and defaults to 0; enter only actual
+  rolls from boxes you have opened, and the dashboard labels any counted amount
+  "counted (not guaranteed)". Debut 3's roll (200 in the current snapshot) is
+  already inside the wallet's expiring batch and should not be entered again;
+  the fixed plan card spells this out.
 - **Step-Up packs are independently selectable.** If the in-game store enforces
   sequential unlocks, only the combinations it allows are actually possible.
 

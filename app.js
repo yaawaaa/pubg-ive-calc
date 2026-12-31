@@ -63,7 +63,7 @@ const DEFAULT_STATE = {
   goldenEggSets: [false, false, false, false],
   starlightPractice: 0,
   starlightBanked: 0,
-  starlightLuckyGCoin: 400,
+  starlightLuckyGCoin: 0,
   starlightIncludeToday: true,
   starlightDailyTier: 1000,
   starlightPoints: 0,
@@ -94,7 +94,7 @@ const STARLIGHT_DEBUTS = [
   { debut: 1, req: 5000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 2, req: 10000, reward: "Crystalline – M249 skin", sub: "Cumulative Debut reward • weapon skin" },
   { debut: 3, req: 15000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
-  { debut: 4, req: 20000, reward: "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
+  { debut: 4, req: 20000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 5, req: 25000, reward: "LAND LOOT SURVIVE vest", sub: "Cumulative Debut reward • outfit" },
   { debut: 6, req: 30000, reward: "500 G-Coin (7-day)", sub: "Cumulative Debut reward • fixed 7-day G-Coin (needs 30,000 Practice; event max is 33,000 from December 3)", tier: "optional", tierNote: "Needs 30,000 Practice" }
 ];
@@ -489,7 +489,7 @@ function buildControls() {
     [
       { key: "starlightPractice", label: "Invested Practice so far", min: 0, max: 30000, step: 100, editable: true, hint: "(5,000 per Debut)" },
       { key: "starlightBanked", label: "Unspent Practice in bank", min: 0, max: 5000, step: 100, editable: true },
-      { key: "starlightLuckyGCoin", label: "Starlight Lucky box G-Coin counted", min: 0, max: 1000, step: 50, editable: true, hint: "(random 7-day; December 28 plan assumes Debut 3’s 100 + Debut 4’s 300 minimums — not guaranteed)" }
+      { key: "starlightLuckyGCoin", label: "Starlight Lucky box G-Coin counted", min: 0, max: 1000, step: 50, editable: true, hint: "(random 7-day; enter actual rolls only — Debut 3’s 200 is already in the wallet batch; Debut 4 not opened yet)" }
     ].forEach((cfg) => starBox.appendChild(makeSliderRow(cfg)));
   }
 
@@ -1206,7 +1206,7 @@ function updateAll(markDirty = true) {
     starBoxEl.innerHTML = `
       <div><strong>Projected Practice by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedTotal)}</span> (${fmt(stStats.startTotal)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPace)}/day) &rarr; <strong class="${stStats.debutsProjected >= 4 ? "text-ok" : "text-warn"}">${stStats.debutsProjected} / 6 Debuts</strong></div>
       ${debutRows}
-      <div><strong>Lucky G-Coin Boxes are random 7-day rewards, not guaranteed income:</strong> ${res.starlightLuckyGCoin > 0 ? `counted in your plan: ${fmt(res.starlightLuckyGCoin)} G-Coin (adjustable above; the December 28 plan assumes Debut 3’s 100 minimum + Debut 4’s 300 minimum).` : "none are counted in your plan."} Enter the actual rolls when claimed — any amount above the minimums shrinks the Step 4 gap. ${debut6Note}</div>
+      <div><strong>Lucky G-Coin Boxes are random 7-day rewards, not guaranteed income:</strong> ${res.starlightLuckyGCoin > 0 ? `counted in your plan: ${fmt(res.starlightLuckyGCoin)} G-Coin (adjustable above; enter only actual rolls from boxes you have opened).` : "none are counted in your plan."} Enter the actual rolls when claimed — any amount shrinks the Step 4 gap. ${debut6Note}</div>
       <div><strong>Point Shop (/03) by January 5 (10:00 AM):</strong> <span class="mono">${fmt(stStats.projectedPoints)} Points</span> (${fmt(stStats.pointsOwned)} now + ${stStats.activeDays} cycles &times; ${fmt(stStats.dailyPointsPace)}/day) &minus; <span class="mono">${fmt(stStats.plannedPointsCost)}</span> planned = ${pointSurplusText}</div>
     `;
   }
@@ -1340,7 +1340,7 @@ function updateAll(markDirty = true) {
       ${compNoteHtml}
       <div><strong>Mid-December Step 2 target (December 10 to 16):</strong> <span class="mono">${fmt(midPoolTotal)} G-Coin</span> earned in this window. Claim <strong>Additional Drops (500 G-Coin, 7-day expiry)</strong> and <strong>Golden Egg Week 1 (400 G-Coin)</strong> for Step 2, and wait until <strong>December 15 or 16</strong> to claim <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry)</strong> so it rolls forward to Step 3. Starlight Lucky boxes are handled separately below.</div>
       <div><strong>Late-December Step 3 overlap (December 25 to 31):</strong> combine November Reward 1 &amp; Reward 2 Bonus G-Coin + rolled-forward Golden Egg Week 2 + Weeks 3–4 + Christmas Dinner! milestones (+200 at 10 total spins, +300 more at 20 total spins) + Weekend Heatwave + Festive Fiasco Pass + Starter Pack for <strong>Step-Up Pack Step 3 (1,875 G-Coin for 15 tickets and 60 tokens)</strong>. ${step3Status}</div>
-      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income.</strong> ${res.starlightLuckyGCoin > 0 ? `Your plan counts <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin from them (adjustable in the Starlight tracker; the December 28 plan uses Debut 3’s 100 minimum + Debut 4’s 300 minimum).` : "None are currently counted."} Enter the actual rolls when claimed. Debut 6’s 500 G-Coin needs 30,000 Practice and is not counted.</div>
+      <div class="plan-note"><strong>Starlight Lucky G-Coin Boxes (Debuts 1, 3, and 4) are random 7-day rewards, not guaranteed income.</strong> ${res.starlightLuckyGCoin > 0 ? `Your plan counts <span class="mono">${fmt(res.starlightLuckyGCoin)}</span> G-Coin from them (adjustable in the Starlight tracker; enter only actual rolls from opened boxes).` : "None are currently counted."} Enter the actual rolls when claimed — Debut 3’s 200 is already inside the wallet batch, so do not enter it again. Debut 6’s 500 G-Coin needs 30,000 Practice and is not counted.</div>
       <div class="plan-note"><strong>What combines in your Step 3 pool:</strong> ${lateBreakdownText}.</div>
       <div>• <strong>Golden Egg Week 2 (400 G-Coin, 15-day expiry):</strong> claim on <strong>December 15 or 16</strong> (before December 17 at 9:59 AM) so it lasts through December 30 or 31.</div>
       <div>• <strong>Golden Egg Week 3 (400 G-Coin, 15-day expiry) &amp; Reward 2 (December 22):</strong> Reward 2 distributes from December 22 (5-year Bonus G-Coin); claim Golden Egg Week 3 on <strong>December 22 or 23</strong> (before December 24 at 9:59 AM) so it remains active through January 6, 2027.</div>
@@ -1988,7 +1988,7 @@ function buildProgressSummary() {
     `- Invested=${fmt(state.starlightPractice)}, Unspent Bank=${fmt(state.starlightBanked)}, Daily Pace=+${fmt(state.starlightDailyTier)}/day, Include Today=${state.starlightIncludeToday ? "Yes" : "No"}`,
     `- Projected Practice by Jan 5: ${fmt(stStats.projectedTotal)} (${stStats.debutsProjected}/6 Debuts; Pre-Dec 16=${fmt(stStats.preDec16Total)})`,
     `- Cumulative Debut Rewards: ${STARLIGHT_DEBUTS.map((d) => `${d.debut} Debut${d.debut === 1 ? "" : "s"} (${fmt(d.req)} Practice) = ${d.reward}`).join(" | ")}`,
-    `- G-Coin counted from Starlight: ${fmt(rSquad.starlightLuckyGCoin)} (Lucky G-Coin Boxes are random 7-day rewards and not guaranteed; the December 28 plan uses Debut 3’s 100 minimum + Debut 4’s 300 minimum when set to 400; Debut 6's 500 G-Coin needs 30,000 Practice and is not counted)`,
+    `- G-Coin counted from Starlight: ${fmt(rSquad.starlightLuckyGCoin)} (Lucky G-Coin Boxes are random 7-day rewards and not guaranteed; enter only actual rolls from opened boxes — Debut 3's 200 is already in the wallet batch; Debut 6's 500 G-Coin needs 30,000 Practice and is not counted)`,
     `- Point Shop (/03): Points=${fmt(state.starlightPoints)} (+${fmt(stStats.dailyPointsPace)}/day) | Projected=${fmt(stStats.projectedPoints)} vs Planned Cost=${fmt(stStats.plannedPointsCost)} (Crates=${state.starlightSpecialCrates}, StatBoosts=${state.starlightStatBoosts}, Items=${checkedShopItems.length ? checkedShopItems.join(", ") : "None"}, Net=${stStats.pointSurplus >= 0 ? "+" : ""}${fmt(stStats.pointSurplus)})`
   ].join("\n");
 }

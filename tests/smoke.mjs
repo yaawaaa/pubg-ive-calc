@@ -74,6 +74,11 @@ try {
   assert.equal(await page.locator("#todo_one_xmas_10 .todo-title").textContent(), "Christmas Dinner! (10 Spins)");
   assert.equal(await page.locator("#todo_one_xmas_20 .todo-title").textContent(), "Christmas Dinner! (20 Spins)");
   assert.equal(await page.locator("#todo_one_xmas_20 .todo-tier-badge").textContent(), "Conditional (check spin tracker)");
+  // Fresh defaults: Starlight Lucky boxes are random 7-day rewards, so 0 are counted until an actual roll is entered.
+  assert.equal(await page.locator("#num_starlightLuckyGCoin").inputValue(), "0");
+  assert.equal(await page.locator("#lblStarlight").textContent(), "Lucky boxes not counted");
+  assert.match(await page.locator("#starlightTrackerStatus").textContent(), /none are counted in your plan\. Enter the actual rolls when claimed/);
+  assert.equal(await page.evaluate(() => calculateBanner("squad").starlightLuckyGCoin), 0);
   await openTab("overview");
 
   // Theme toggle dark <-> light and persists on reload.
@@ -190,7 +195,7 @@ try {
   assert.equal(await page.evaluate(() => getTaskStatus("one_xmas_10")), "todo");
 
   // Retired Original IVE no longer reserves G-Coin or BP: plan shared sources, then plan THE SQUAD Step 4.
-  // Wallet permanent 2,000 + Golden Egg W1+W2 (800) + Add Drops (500) + Nov Reward 1 (1,000) + Reward 2 (2,000) + Starlight (400) = 6,700.
+  // Wallet permanent 2,000 + Golden Egg W1+W2 (800) + Add Drops (500) + Nov Reward 1 (1,000) + Reward 2 (2,000) = 6,300 (Starlight counted 0 by default).
   await openTab("events");
   await page.locator("#todo_egg_0 [data-val='plan']").click();
   await page.locator("#todo_egg_1 [data-val='plan']").click();
@@ -211,19 +216,20 @@ try {
       origRetired: o.retired, origTotalBp: o.totalBp, origSpent: o.totalGCoinSpent, origStepCost: o.stepCost
     };
   });
-  assert.equal(retiredReserve.squadAvailable, 6700, "Full shared pool counts toward THE SQUAD; nothing is reserved for Original IVE");
-  assert.equal(retiredReserve.squadRemaining, 2950, "6,700 − 3,750 THE SQUAD Step 4 = 2,950 left");
+  assert.equal(retiredReserve.squadAvailable, 6300, "Full shared pool counts toward THE SQUAD; Starlight defaults to 0; nothing is reserved for Original IVE");
+  assert.equal(retiredReserve.squadRemaining, 2550, "6,300 − 3,750 THE SQUAD Step 4 = 2,550 left");
   assert.equal(retiredReserve.origGCoinReserved, 0);
   assert.equal(retiredReserve.origBpReserved, 0);
   assert.equal(retiredReserve.origRetired, true);
   assert.equal(retiredReserve.origTotalBp, 0);
   assert.equal(retiredReserve.origSpent, 0);
   assert.equal(retiredReserve.origStepCost, 0);
-  assert.equal(await page.locator("#sumGCoin").textContent(), "2,950");
+  assert.equal(await page.locator("#sumGCoin").textContent(), "2,550");
   await openTab("overview");
   const gNoteAfterShared = await page.locator("#gcoinWindowNote").textContent();
   assert.doesNotMatch(gNoteAfterShared, /reserved for Original IVE/);
-  assert.match(gNoteAfterShared, /Starlight Lucky boxes counted: 400 G-Coin/);
+  assert.match(gNoteAfterShared, /Starlight Lucky G-Coin Boxes are random and not counted/);
+  assert.doesNotMatch(gNoteAfterShared, /Starlight Lucky boxes counted/);
   assert.match(gNoteAfterShared, /1,300 still on To Do/);
   assert.doesNotMatch(gNoteAfterShared, /paid packs\/pass/, "No pass or Starter Pack planned in this scenario");
   assert.doesNotMatch(await page.locator("#gcoinExpiryPlan").textContent(), /reserved for the Original IVE plan/);
@@ -251,42 +257,51 @@ try {
   assert.match(stage1Ledger, /Rei crafted for 2,000/);
   assert.match(stage1Ledger, /no longer reserves G-Coin or BP/);
   assert.match(stage1Ledger, /13 leftover tokens expired December 21/);
-  assert.match(await page.locator("#advisorCard .card-desc").first().textContent(), /December 28 plan/);
-  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /claimed December 22 and is already inside the 510 permanent G-Coin/);
+  assert.match(await page.locator("#advisorCard .card-desc").first().textContent(), /December 31 plan/);
+  assert.match(await page.locator("#advisorCard .card-desc").first().textContent(), /The 2,710 G-Coin tally is the wallet alone: 1,010 permanent \+ 350 expiring January 11 \+ 1,350 expiring January 7 \(includes the Christmas Dinner! wheel drops and Debut 3’s 200\)/);
+  assert.match(await page.locator("#advisorCard .card-desc").first().textContent(), /No box minimum is assumed/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /claimed December 22 and is already inside the permanent G-Coin/);
+  assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /Starter Pack bought and marked Done/);
   const stage2Ledger = await page.locator("#staticPlanGrid .advisor-ledger").nth(1).textContent();
-  assert.match(stage2Ledger, /1,210 \(G-Coin in your wallet/);
-  assert.match(stage2Ledger, /510 permanent \+ 400 expiring January 11 \+ 300 expiring January 4 from random Christmas Dinner! wheel drops/);
-  assert.match(stage2Ledger, /\+ 500 \(Starter Pack/);
-  assert.match(stage2Ledger, /\+ 100 \(Starlight Debut 3 Lucky box/);
-  assert.match(stage2Ledger, /\+ 300 \(Starlight Debut 4 Lucky box/);
-  assert.match(stage2Ledger, /2,110 planned G-Coin/);
+  assert.match(stage2Ledger, /2,710 \(G-Coin in your wallet — 1,010 permanent \+ 350 expiring January 11 \+ 1,350 expiring January 7, including the Christmas Dinner! wheel drops and Debut 3’s 200\)/);
+  assert.match(stage2Ledger, /\+ 0 \(Starter Pack — bought and marked Done; its \+500 G-Coin and \+10,000 BP are already inside the wallet\)/);
+  assert.match(stage2Ledger, /\+ 0 \(Starlight Lucky boxes counted — Debut 4 not opened yet; random 7-day box, 100–10,000 G-Coin, not guaranteed\)/);
+  assert.match(stage2Ledger, /2,710 planned G-Coin before Step 4/);
   assert.match(stage2Ledger, /Step 4 costs 3,750/);
-  assert.match(stage2Ledger, /1,640 short/);
-  assert.match(stage2Ledger, /10-spin Christmas Dinner! milestone \(\+200\) cuts that to 1,440 and both milestones \(\+500\) to 1,140/);
-  assert.match(stage2Ledger, /combined Lucky box rolls of 1,640 or more cover it outright/);
-  assert.doesNotMatch(stage2Ledger, /5,885|540 top-up/, "Plan card must use the December 28 snapshot, not the Dec 19 tally");
+  assert.match(stage2Ledger, /1,040 short/);
+  assert.match(stage2Ledger, /no Lucky box minimum is counted — Debut 4’s roll of 1,040 or more covers it outright/);
+  assert.doesNotMatch(stage2Ledger, /2,110|1,640|1,440|5,885|540 top-up/, "Plan card must use the December 31 snapshot, not the Dec 28 or Dec 19 tally");
   const stage2Move = await page.locator("#staticPlanGrid .advisor-move").nth(1).textContent();
   assert.match(stage2Move, /Hold Step 4; do not buy it yet/);
-  assert.match(stage2Move, /still 1,440 short/);
-  assert.match(stage2Move, /only once the 3,750 G-Coin is actually funded — until then the app shows the shortfall/);
-  assert.match(stage2Move, /7 spins used \+ 6 spin tickets on hand = 13 total spins reachable now/);
-  assert.match(stage2Move, /needs 7 more spin tickets beyond the 6 on hand/);
-  assert.match(stage2Move, /Plan only the \+200; count the \+300 only if you can get 7 more spin tickets/);
-  assert.match(stage2Move, /1,040 with the 10-spin milestone \(740 with both\)/);
-  assert.match(stage2Move, /\b230,899\b/);
-  assert.match(stage2Move, /23 Store BP tickets/);
-  assert.match(stage2Move, /98 pulls/);
-  assert.match(stage2Move, /1,678/);
-  assert.match(stage2Move, /101 pulls and 1,723 tokens/);
-  assert.match(stage2Move, /104 pulls and 1,768 tokens/);
-  assert.match(stage2Move, /22,000/);
-  assert.match(stage2Move, /Debut 5 at 25,000 is 3,000 short/);
-  assert.match(stage2Move, /Skip-Step-4 fallback/);
-  assert.match(stage2Move, /86 pulls/);
-  assert.match(stage2Move, /798 tokens/);
-  assert.match(stage2Move, /360 G-Coin/);
-  assert.match(stage2Move, /560 if the 10-spin \+200 milestone is claimed/);
-  assert.doesNotMatch(stage2Move, /Christmas Dinner! Done/, "Old wrong Christmas Dinner! claim must be gone");
+  assert.match(stage2Move, /Starter Pack is bought and Done \(its \+500 G-Coin and \+10,000 BP are already inside the wallet\)/);
+  assert.match(stage2Move, /Debut 3’s Lucky box opened at 200 and is already inside the 1,350 batch/);
+  assert.match(stage2Move, /Debut 4’s Lucky box \(100–10,000 G-Coin, 7-day\) is projected for January 3 if you claim the December 31 Starlight daily before January 1, 10:00 AM Philippine Time; otherwise it lands January 4/);
+  assert.match(stage2Move, /only once the full 3,750 G-Coin is funded/);
+  assert.match(stage2Move, /until then the app shows the 1,040 shortfall/);
+  assert.match(stage2Move, /roll 100 \(66%\) leaves a 940 gap → 2× 500\+10 = ₱574\.78/);
+  assert.match(stage2Move, /roll 200 \(33%\) leaves 840 → 1× 500\+10 \+ 4× 100 = ₱520\.35/);
+  assert.match(stage2Move, /roll 400 \(0\.51%\) leaves 640 → ₱403\.87/);
+  assert.match(stage2Move, /roll 1,200\+ → ₱0\. Expected top-up ≈ ₱553\.18/);
+  assert.match(stage2Move, /if Debut 4 is not reached at all, the 1,040 gap takes 1× 1,000\+50 = ₱578\.11/i);
+  assert.match(stage2Move, /100 = 66%, 200 = 33%, 400 = 0\.51%, 600–9,800 = 47 tiers × 0\.01% = 0\.47%, 10,000 = 0\.02% \(sums to 100\.00%\)/);
+  assert.match(stage2Move, /Average roll ≈ 160\.48 G-Coin; chance of 400\+ = 1\.00%, 600\+ = 0\.49%, 1,200\+ = 0\.46%/);
+  assert.match(stage2Move, /refund request is pending with PUBG Support and is not counted/);
+  assert.match(stage2Move, /roll 100 leaves 440 \(₱287\.39\), 200 leaves 340 \(₱232\.96\), 400 leaves 140 \(₱116\.48\), 600\+ is fully funded \(₱0\)/);
+  assert.match(stage2Move, /16,000 Practice invested \(December 31, 6:02 PM; Include Today = No\) projects 20,000 by January 5, 10:00 AM \(4 of 6 Debuts\)/);
+  assert.match(stage2Move, /Claim the December 31 daily before January 1, 10:00 AM and enter it as 17,000 invested with Include Today still No → 21,000 projected → Debut 4 lands January 3; otherwise Debut 4 only lands January 4 \(20,000 projected\)/);
+  assert.match(stage2Move, /Points: 700 now \(\+50\/day\) → 900 projected/);
+  assert.match(stage2Move, /counted at 0; Debut 3’s 200 is already in the wallet, so do not enter it again/);
+  assert.match(stage2Move, /47 inventory tickets \(Steps 1–3 already bought and included\) \+ 25 from Step 4 \+ 22 Store BP tickets \+ 3 milestone tickets \(15 and 55\) = 97 pulls/);
+  assert.match(stage2Move, /108 owned \+ 100 from Step 4 \+ 97 × 15 = 1,663/);
+  assert.match(stage2Move, /220,636 → 22 Store BP tickets \(9,364 BP to the next ticket at 230,000\)/);
+  assert.match(stage2Move, /243,636 BP → 24 tickets → 99 pulls and 1,693 tokens/);
+  assert.match(stage2Move, /Festive Fiasco premium track is skipped/);
+  assert.match(stage2Move, /250,636 BP → 25 BP tickets → 100 pulls and 1,708 tokens/);
+  assert.match(stage2Move, /Starlight ends January 5, 10:00 AM; the banner and Supply Bay close January 6, 8:00 AM/);
+  assert.match(stage2Move, /token crafting closes January 11, 8:00 AM/);
+  assert.match(stage2Move, /spins used 20 and spin tickets on hand 0/);
+  assert.match(stage2Move, /Starlight Lucky box G-Coin counted 0 \(enter Debut 4’s actual roll when claimed\)/);
+  assert.doesNotMatch(stage2Move, /1,640|1,440|2,110|98 pulls|counted 400|Debut 4’s 300/, "Old Dec 28 plan numbers must be gone from the fixed plan card");
   assert.match(await page.locator("#staticPlanGrid .advisor-move").first().textContent(), /No Further Action Needed/);
   const planHtmlBefore = await page.locator("#staticPlanGrid").innerHTML();
   assert.ok((await page.locator("#countdownGrid .countdown-card").count()) >= 1);
@@ -347,13 +362,14 @@ try {
   assert.equal(await page.locator("#todo_star_1 .todo-reward").textContent(), "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)");
   assert.equal(await page.locator("#todo_star_2 .todo-reward").textContent(), "Crystalline – M249 skin");
   assert.equal(await page.locator("#todo_star_3 .todo-reward").textContent(), "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)");
-  assert.equal(await page.locator("#todo_star_4 .todo-reward").textContent(), "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)");
+  assert.equal(await page.locator("#todo_star_4 .todo-reward").textContent(), "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)");
   assert.equal(await page.locator("#todo_star_5 .todo-reward").textContent(), "LAND LOOT SURVIVE vest");
   assert.equal(await page.locator("#todo_star_6 .todo-reward").textContent(), "500 G-Coin (7-day)");
   assert.equal(await page.locator("#todo_star_6 .todo-tier-badge").textContent(), "Needs 30,000 Practice");
   const starGridText = await page.locator("#starlightGrid").textContent();
   assert.doesNotMatch(starGridText, /\+100\+|\+300\+|66%|22%|11%/);
-  assert.equal(await page.locator("#lblStarlight").textContent(), "400 counted (not guaranteed)");
+  assert.doesNotMatch(starGridText, /300–10,000|300-10,000/, "Debut 4 box is 100–10,000 G-Coin, not 300–10,000");
+  assert.equal(await page.locator("#lblStarlight").textContent(), "Lucky boxes not counted");
 
   // Starlight Trainee tracker range slider, stepper +, Point Shop (/03), and numeric input all stay in sync and update projections.
   await page.locator("#starlightTrackerDetails summary").click();
@@ -383,11 +399,12 @@ try {
   const starStatusText = await page.locator("#starlightTrackerStatus").textContent();
   assert.match(starStatusText, /Debut 1 \(5,000 Practice\): Lucky G-Coin Box \(100–10,000 G-Coin, 7-day\)/);
   assert.match(starStatusText, /Debut 2 \(10,000 Practice\): Crystalline – M249 skin/);
-  assert.match(starStatusText, /Debut 4 \(20,000 Practice\): Lucky G-Coin Box \(300–10,000 G-Coin, 7-day\)/);
+  assert.match(starStatusText, /Debut 4 \(20,000 Practice\): Lucky G-Coin Box \(100–10,000 G-Coin, 7-day\)/);
+  assert.doesNotMatch(starStatusText, /300–10,000|300 minimum|Debut 4’s 300/);
   assert.match(starStatusText, /Debut 5 \(25,000 Practice\): LAND LOOT SURVIVE vest/);
   assert.match(starStatusText, /Debut 6 \(30,000 Practice\): 500 G-Coin \(7-day\)/);
   assert.match(starStatusText, /not guaranteed income/);
-  assert.match(starStatusText, /counted in your plan: 200 G-Coin/);
+  assert.match(starStatusText, /counted in your plan: 200 G-Coin \(adjustable above; enter only actual rolls from boxes you have opened\)/);
   assert.match(starStatusText, /Point Shop \(\/03\)/);
   assert.match(starStatusText, /250 planned/);
 
@@ -496,7 +513,7 @@ try {
   // Marking the 20-spin milestone Plan while unreachable adds +300 to the projection but the tracker warns.
   await page.locator("#todo_one_xmas_20 [data-val='plan']").click();
   assert.match(await page.locator("#xmasTrackerStatus").textContent(), /20-spin milestone \(\+300 G-Coin, 7-day\): 13 more spins needed — 6 tickets on hand covers 6, so 7 more spin tickets needed\. Planned — counted as future income\. Warning: tickets on hand do not reach this milestone yet — get 7 more spin tickets or this planned income may not be claimable\./);
-  assert.equal(await page.evaluate(() => calculateBanner("squad").availableGCoin), 2410, "2,110 baseline + 300 planned 20-spin milestone");
+  assert.equal(await page.evaluate(() => calculateBanner("squad").availableGCoin), 2010, "1,210 wallet + 500 Starter + 300 planned 20-spin milestone (Starlight counted 0 at this point)");
   let xmasWarnSummary = await page.evaluate(() => buildProgressSummary());
   assert.match(xmasWarnSummary, /- 20-Spin Milestone \(\+300 G-Coin, 7-day\): 13 more spins needed — 6 tickets on hand covers 6 spins; 7 more spin tickets still needed — Plan \(counted as future income\) — WARNING: tickets on hand do not reach this milestone yet \(7 more spin tickets needed\)/);
   // Done while the tracker shows too few spins also warns and adds no G-Coin.
