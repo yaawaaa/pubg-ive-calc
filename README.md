@@ -20,7 +20,7 @@ private GitHub Gist.
   Step-Up packs are simulated together so the projection is realistic. The
   guarantee is only shown as secured when the projected pulls reach 85 **and**
   the planned G-Coin spending is actually funded; otherwise the app shows the
-  G-Coin shortfall (for example "97 projected — 1,040 G-Coin short").
+  G-Coin shortfall (for example "98 projected — 1,040 G-Coin short").
 - **Live deadline countdowns** and an auto-generated "next best moves" list.
 - **Action plan** — dated, Philippine-time checklist of every event and cutoff.
 - **My inventory** — wallet, per-banner inventory, Step-Up packs, passes, token
@@ -184,12 +184,14 @@ simplifications:
   milestone as To Do potential only when the tickets on hand can reach it. The
   20-spin task is tagged Conditional because it usually needs extra spin tickets.
 - **Starlight Lucky G-Coin boxes are random 7-day rewards**, not guaranteed
-  income. Debut 1, 3, and 4 each give a 100–10,000 G-Coin box (7-day, same
-  odds). The counted amount is adjustable and defaults to 0; enter only actual
-  rolls from boxes you have opened, and the dashboard labels any counted amount
-  "counted (not guaranteed)". Debut 3's roll (200 in the current snapshot) is
-  already inside the wallet's expiring batch and should not be entered again;
-  the fixed plan card spells this out.
+  income. Debut 1 and 3 each give a 100–10,000 G-Coin box; Debut 4 gives a
+  300–10,000 G-Coin box (in-game rates: 300 = 66.31%, 500 = 22.31%,
+  700 = 11.31%, 1,000–8,000 = 0.01% each, 10,000 = 0.02%; average ≈ 393.75
+  G-Coin). The counted amount is adjustable and defaults to 0; enter only
+  actual rolls from boxes you have opened, and the dashboard labels any counted
+  amount "counted (not guaranteed)". Debut 3's roll (200 in the current
+  snapshot) is already inside the wallet's expiring batch and should not be
+  entered again; the fixed plan card spells this out.
 - **Step-Up packs are independently selectable.** If the in-game store enforces
   sequential unlocks, only the combinations it allows are actually possible.
 

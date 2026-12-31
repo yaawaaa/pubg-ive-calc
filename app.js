@@ -94,7 +94,7 @@ const STARLIGHT_DEBUTS = [
   { debut: 1, req: 5000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 2, req: 10000, reward: "Crystalline – M249 skin", sub: "Cumulative Debut reward • weapon skin" },
   { debut: 3, req: 15000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
-  { debut: 4, req: 20000, reward: "Lucky G-Coin Box (100–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
+  { debut: 4, req: 20000, reward: "Lucky G-Coin Box (300–10,000 G-Coin, 7-day)", sub: "Cumulative Debut reward • random 7-day G-Coin box (not counted as guaranteed income)" },
   { debut: 5, req: 25000, reward: "LAND LOOT SURVIVE vest", sub: "Cumulative Debut reward • outfit" },
   { debut: 6, req: 30000, reward: "500 G-Coin (7-day)", sub: "Cumulative Debut reward • fixed 7-day G-Coin (needs 30,000 Practice; event max is 33,000 from December 3)", tier: "optional", tierNote: "Needs 30,000 Practice" }
 ];
